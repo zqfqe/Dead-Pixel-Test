@@ -29,6 +29,8 @@ jobs:
         run: node scripts/verify-production-deployment.mjs "${GITHUB_SHA}"
       - name: Verify GEO answer HTML on the actual published release
         run: node scripts/production-geo-smoke.mjs
+      - name: Audit every live sitemap URL and search crawler policy
+        run: node scripts/production-discovery-audit.mjs
       - name: Install dependencies for optional live browser sweep
         if: ${{ github.event_name == 'workflow_dispatch' }}
         run: npm install --no-audit --no-fund
