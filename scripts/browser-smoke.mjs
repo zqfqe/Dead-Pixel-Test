@@ -178,7 +178,8 @@ await check('/dead-pixel-line-test',async page=>{
 });
 await check('/privacy-policy',async page=>{
  await page.getByRole('heading',{name:'Privacy Policy'}).waitFor({timeout:10000});
- await page.getByText(/does not include Google Analytics, advertising tags/i).waitFor();
+ await page.getByText(/uses Adsterra Social Bar to display ads/i).waitFor();
+ await page.getByRole('link',{name:/Adsterra's privacy policy/i}).waitFor();
  await page.getByText(/browser's local storage/i).waitFor();
 });
 await check('/contact',async page=>{
