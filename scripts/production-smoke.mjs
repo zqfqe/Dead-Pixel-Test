@@ -95,8 +95,8 @@ for (const path of indexed) {
 }
 if (!robots.includes('Sitemap: '+origin+'/sitemap.xml'))
   failures.push('robots.txt does not advertise the production sitemap');
-if (/Disallow:\s*\//i.test(robots))
-  failures.push('robots.txt blocks crawling');
+// Detailed per-crawler rules are verified by production-discovery-audit.mjs.
+// A Disallow rule for an unrelated crawler does not necessarily block search.
 
 const checkRedirect=async(from,to)=>{
   const response=await request(from,'manual');
