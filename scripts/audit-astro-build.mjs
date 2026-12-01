@@ -265,6 +265,23 @@ for(const slug of [
     !blog.datePublished)
   errors.push('Article schema missing grounded author/published/modified date '+slug);
 }
+// Verify the complete migrated workspace inventory, not only its visual layout.
+const migratedWorkspaces=[...enhancedLegacyPaths,'/tests/color-gradient','/tests/audio-sync','/tests/test-patterns'];
+for(const path of migratedWorkspaces){
+ const html=readFileSync(join('dist',path.slice(1)+'.html'),'utf8');
+ const nodes=parseSchemas(html).flatMap(x=>x['@graph']||[x]);
+ const page=nodes.find(x=>x['@type']==='WebPage');
+ const app=nodes.find(x=>x['@type']==='WebApplication');
+ const crumbs=nodes.find(x=>x['@type']==='BreadcrumbList');
+ if(!page||!app||!crumbs||app.creator?.name!=='DeadPixelTest'||page.author?.name!=='DeadPixelTest')
+  errors.push('Missing grounded workspace entities '+path);
+ if(!html.includes('data-tool-provenance')||!html.includes('rel="author"'))
+  errors.push('Missing visible workspace attribution '+path);
+ if(origin&&(page?.url!==origin+path||app?.url!==origin+path||page?.mainEntity?.['@id']!==app?.['@id']))
+  errors.push('Workspace entity URL mismatch '+path);
+ if(page?.citation&&!html.includes('href="'+page.citation+'"'))
+  errors.push('Workspace citation is not visible '+path);
+}
 const aboutHtml=readFileSync(join('dist','about.html'),'utf8');
 if(!aboutHtml.includes('Editorial identity and verifiable changes') ||
    !aboutHtml.includes('href="https://github.com/zqfqe/Dead-Pixel-Test"') ||
