@@ -375,12 +375,14 @@ const staticSeoMeta: Record<string,{title:string;description:string}> = {
 const title=newPage?.title || article?.title || staticSeoMeta[normalized]?.title || legacySeoGuides[normalized]?.seoTitle || (
  normalized==='/tests/color-gradient'?'Color Banding & Gradient Test':
  normalized==='/tests/audio-sync'?'Audio Video Sync Test':
+ normalized==='/tests/test-patterns'?'Screen Test Patterns – Colors, Grids & Grayscale':
  normalized==='/tests/dead-pixel'?'Dead Pixel Test – Free Online Screen Check':
  (MENU_ITEMS.find(m=>m.path===normalized)?.title || normalized.split('/').filter(Boolean).slice(-1)[0]?.replaceAll('-',' ') || 'Screen Test')+' | DeadPixelTest'
 );
 const description=newPage?.description || article?.excerpt || staticSeoMeta[normalized]?.description || legacySeoGuides[normalized]?.intro || (
  normalized==='/tests/color-gradient'?'Check monitor color gradients and possible banding with browser-based test patterns.':
  normalized==='/tests/audio-sync'?'Check apparent audio and video synchronization with a browser-based interactive test.':
+ normalized==='/tests/test-patterns'?'Compare solid colors, grayscale steps, grids and other reference patterns to visually inspect your display. No calibrated hardware measurements.':
  'Free browser-based display and device diagnostics. Manual testing and observation; no hardware certification.'
 );
 const isBR=newPage?.lang==='pt-BR';
@@ -650,10 +652,75 @@ const taskGuide=specificGuidance[normalized];
 const toolGuide=legacyGuides[normalized];
 const useToolWorkspace=Boolean(isLegacy && toolGuide && normalized!=='/tests/dead-pixel');
 const toolHeading=title.replace(/ \| DeadPixelTest$/, '');
+// The existing migrated tools already have individual static guides. Describe
+// them as real browser utilities, with a consistent publisher and only
+// documentation that supports their actual limitations.
+const toolSources: Record<string,{url:string;name:string;context:string}> = {
+  "/tests/response-time": {
+    "url": "https://developer.mozilla.org/en-US/docs/Web/API/Window/requestAnimationFrame",
+    "name": "MDN — Browser animation timing",
+    "context": "Animation callbacks follow browser rendering schedules; they do not measure the panel's physical pixel transition."
+  },
+  "/tools/input-lag": {
+    "url": "https://developer.mozilla.org/en-US/docs/Web/API/Performance/now",
+    "name": "MDN — Browser timing and precision",
+    "context": "Browser timestamps have precision and scheduling limitations; they cannot independently measure end-to-end display latency."
+  },
+  "/tools/reaction-time": {
+    "url": "https://developer.mozilla.org/en-US/docs/Web/API/Performance/now",
+    "name": "MDN — Browser timing and precision",
+    "context": "Browser time measurements include scheduling and input effects, rather than isolating the user's neurological response."
+  },
+  "/tools/double-click-test": {
+    "url": "https://developer.mozilla.org/en-US/docs/Web/API/Element/dblclick_event",
+    "name": "MDN — Double-click events",
+    "context": "The browser interprets rapid clicks as events; an unexpected event does not identify a specific mechanical failure."
+  },
+  "/tools/mouse-polling": {
+    "url": "https://developer.mozilla.org/en-US/docs/Web/API/PointerEvent/getCoalescedEvents",
+    "name": "MDN — Coalesced pointer events",
+    "context": "Browsers can combine pointer updates into fewer events. This is one reason the observed event frequency is not the USB polling rate."
+  },
+  "/tools/keyboard": {
+    "url": "https://developer.mozilla.org/en-US/docs/Web/API/KeyboardEvent",
+    "name": "MDN — Keyboard events",
+    "context": "Keyboard events describe interactions that reach the browser; operating-system shortcuts and key repeat can affect the result."
+  },
+  "/tools/controller": {
+    "url": "https://developer.mozilla.org/en-US/docs/Web/API/Gamepad_API",
+    "name": "MDN — Gamepad API",
+    "context": "The Gamepad API exposes browser-reported button and axis values for compatible devices, not electrical measurements of the controller."
+  },
+  "/tools/touch": {
+    "url": "https://developer.mozilla.org/en-US/docs/Web/API/Pointer_events",
+    "name": "MDN — Pointer events",
+    "context": "Pointer event interfaces describe input delivered to web applications; they are not a hardware diagnostic interface."
+  },
+  "/tools/webcam": {
+    "url": "https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getUserMedia",
+    "name": "MDN — Camera and microphone permissions",
+    "context": "Media device access requires browser permission, and device availability or operating-system settings can prevent access."
+  }
+};
+const toolSource=toolSources[normalized];
+const toolSchema=useToolWorkspace && toolGuide ? {
+ '@context':'https://schema.org',
+ '@graph':[
+  {'@type':'WebPage',name:toolHeading,description,inLanguage:'en',
+   ...(schemaUrl(normalized)?{'@id':schemaUrl(normalized)+'#webpage',url:schemaUrl(normalized),isPartOf:{'@id':schemaUrl('/')+'#website'},mainEntity:{'@id':schemaUrl(normalized)+'#application'}}:{}),
+   author:editorialAuthor,publisher:editorialAuthor,
+   ...(toolSource?{citation:toolSource.url}:{})},
+  {'@type':'WebApplication',name:toolHeading,description:toolGuide.intro,
+   ...(schemaUrl(normalized)?{'@id':schemaUrl(normalized)+'#application',url:schemaUrl(normalized)}:{}),
+   inLanguage:'en',applicationCategory:'UtilitiesApplication',operatingSystem:'Web Browser',
+   creator:editorialAuthor,offers:{'@type':'Offer',price:'0',priceCurrency:'USD'}},
+  breadcrumbs([{name:'Dead Pixel Test',path:'/'},{name:toolHeading,path:normalized}])
+ ]
+}:undefined;
 const toolDirectory=MENU_ITEMS.filter(item=>!item.isHeader && /^\/(tests|tools)\//.test(item.path));
 const canonicalPath=normalized==='/tests/dead-pixel'?'/':newPage?.path||route;
 ---
-<BaseLayout title={title} description={description} canonicalPath={canonicalPath} lang={locale} legacy={isLegacy && !useToolWorkspace} noindex={Boolean((newPage && !newPage.indexable) || normalized==='/tests/dead-pixel')} schema={structuredData}>
+<BaseLayout title={title} description={description} canonicalPath={canonicalPath} lang={locale} legacy={isLegacy && !useToolWorkspace} noindex={Boolean((newPage && !newPage.indexable) || normalized==='/tests/dead-pixel')} schema={structuredData ?? toolSchema}>
 {newPage ? (
   <main id="main-content" tabindex="-1" class="ui-site-main max-w-6xl mx-auto px-4 pt-7 md:px-8 md:pt-10">
     <nav aria-label="Breadcrumb" class="ui-breadcrumb mb-7"><a href={isBR?'/pt-br':'/'}>{isBR?'Início':'Home'}</a><span aria-hidden="true">/</span><span aria-current="page">{newPage.h1}</span></nav>
@@ -864,6 +931,11 @@ const canonicalPath=normalized==='/tests/dead-pixel'?'/':newPage?.path||route;
           <ul class="list-disc space-y-3 pl-5 text-[#344256] leading-7">{toolGuide.limits.map(limit=><li>{limit}</li>)}</ul>
         </div>
       </div>
+      {toolSource && <div class="mt-6 border-t border-[#DCE3EA] pt-4 text-sm leading-7 text-[#344256]">
+        <p>{toolSource.context}</p>
+        <p class="mt-2">Technical reference: <cite><a href={toolSource.url} class="font-semibold text-[#125CC9] underline" target="_blank" rel="noopener noreferrer">{toolSource.name}</a></cite>.</p>
+      </div>}
+      <p class="mt-5 text-xs leading-6 text-[#475569]" data-tool-provenance>Explanation by <a href="/about" rel="author" class="font-semibold text-[#125CC9] underline">DeadPixelTest</a>. <a href="/about#reference-method-heading" class="text-[#125CC9] underline">Testing and source methodology</a>.</p>
       {normalized==='/tests/contrast' && <p class="mt-6"><a class="font-semibold underline text-[#31583F]" href="/screen-contrast-test">Screen Contrast &amp; Grayscale Test</a></p>}
     </section>
     <details id="tool-directory" class="mt-8 scroll-mt-28 rounded-2xl border border-[#DCE3EA] bg-white p-5">
