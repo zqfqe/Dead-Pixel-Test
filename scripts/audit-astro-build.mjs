@@ -5,13 +5,18 @@ const raw=isCloudflarePreview?'':process.env.PUBLIC_SITE_URL?.trim(),origin=raw?
 const priority=['/','/tests/refresh-rate','/tests/local-dimming','/tests/color-gradient','/tests/audio-sync','/tests/test-patterns'];
 const planned=['/laptop-screen-dead-pixel-test/','/dead-pixel-fixer/','/phone-screen-dead-pixel-test/','/what-is-a-dead-pixel/','/dead-pixel-line-test/','/image-retention-test/','/screen-resolution-test/','/screen-contrast-test/','/pt-br/','/pt-br/pixel-morto-notebook/','/pt-br/pixel-morto-iphone/','/pt-br/reparar-pixel-preso/','/pt-br/o-que-e-dead-pixel/','/pt-br/teste-de-cores/'];
 const errors=[],xml=readFileSync('dist/sitemap.xml','utf8'),robots=readFileSync('dist/robots.txt','utf8'),locs=[...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]);
-// Candidate pages are intentionally not index-admitted; assert their policy in every build.
+if(origin&&(locs.length!==53||new Set(locs).size!==53))errors.push('Expected 53 unique sitemap URLs');
+// Owner admitted the three specialist pages on 2026-12-08. Preview/domainless still noindex.
 for(const path of ['/monitor-color-calibration','/oled-screen-test','/hdr-test']){
  const file=join('dist',path.slice(1)+'.html');
  if(!existsSync(file)){errors.push('Missing specialist candidate '+path);continue;}
  const html=readFileSync(file,'utf8');
- if(!/name="robots" content="noindex,nofollow"/.test(html))errors.push('Specialist candidate must remain noindex '+path);
- if(locs.some(loc=>{try{return new URL(loc).pathname.replace(/\/$/,'')===path;}catch{return false;}}))errors.push('Specialist candidate unexpectedly in sitemap '+path);
+ const blocked=/name="robots" content="noindex,nofollow"/.test(html);
+ if(blocked===Boolean(origin))errors.push('Specialist indexing policy mismatch '+path);
+ if(origin&&!locs.includes(origin+path))errors.push('Missing specialist sitemap URL '+path);
+ if(!origin&&locs.some(loc=>{try{return new URL(loc).pathname===path;}catch{return false;}}))errors.push('Preview specialist in sitemap '+path);
+ if(origin&&!html.includes('rel="canonical" href="'+origin+path+'"'))errors.push('Specialist self-canonical missing '+path);
+ if(!origin&&html.includes('rel="canonical"'))errors.push('Preview specialist canonical leaked '+path);
  if((html.match(/<h1[\s>]/gi)||[]).length!==1)errors.push('Specialist candidate must have one H1 '+path);
  if(!html.includes('data-specialist-evidence')||!html.includes('id="specialist-evidence-heading"')||!html.includes('rel="author"'))errors.push('Missing specialist static reference '+path);
  if(!readFileSync('dist/index.html','utf8').includes('href="'+path+'"'))errors.push('Missing homepage specialist link '+path);

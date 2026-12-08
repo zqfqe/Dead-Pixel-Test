@@ -1318,7 +1318,8 @@ for(const [route,message] of [['/','JavaScript is disabled.'],['/pt-br','JavaScr
 }
 for(const route of ['/monitor-color-calibration','/oled-screen-test']){
  await check(route,async page=>{
-  if(await page.locator('meta[name="robots"]').getAttribute('content')!=='noindex,nofollow')throw Error('Candidate must remain noindex');
+  const robots=await page.locator('meta[name="robots"]').evaluateAll(nodes=>nodes[0]?.getAttribute('content')??null);
+  if(Boolean(robots?.includes('noindex'))===Boolean(canonicalOrigin))throw Error('Specialist index admission mismatch');
   const workbench=page.locator('#specialist-workbench');
   await workbench.getByRole('button',{name:'View full-screen pattern'}).click();
   await page.getByRole('dialog',{name:'Visual comparison pattern'}).waitFor();
@@ -1331,7 +1332,8 @@ for(const route of ['/monitor-color-calibration','/oled-screen-test']){
  });
 }
 await check('/hdr-test',async page=>{
- if(await page.locator('meta[name="robots"]').getAttribute('content')!=='noindex,nofollow')throw Error('HDR candidate must remain noindex');
+ const robots=await page.locator('meta[name="robots"]').evaluateAll(nodes=>nodes[0]?.getAttribute('content')??null);
+ if(Boolean(robots?.includes('noindex'))===Boolean(canonicalOrigin))throw Error('HDR index admission mismatch');
  await page.getByRole('heading',{name:'HDR Test',exact:true}).waitFor();
  await page.getByRole('button',{name:'Show HDR PQ pattern (15 seconds)'}).click();
  await page.getByTestId('hdr-decode').getByText('AVIF decoded; output HDR not verified',{exact:true}).waitFor();

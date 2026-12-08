@@ -55,7 +55,7 @@ const robotsText=await rr.text(),sitemap=await sr.text();
 const groups=parseRobots(robotsText);
 if(!groups.length)fail.push('robots.txt has no parseable user-agent group');
 const locs=[...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(x=>x[1]);
-if(locs.length!==50||new Set(locs).size!==50)fail.push('Expected 50 distinct sitemap URLs; found '+locs.length);
+if(locs.length!==53||new Set(locs).size!==53)fail.push('Expected 53 distinct sitemap URLs; found '+locs.length);
 const pages=locs.map(x=>new URL(x));
 for(const url of pages)if(url.origin!==origin||url.hash||url.search)throw Error('Unexpected sitemap origin/query: '+url.href);
 const attr=(tag,key)=>tag.match(new RegExp('\\b'+key+'\\s*=\\s*["\']([^"\']*)["\']','i'))?.[1];

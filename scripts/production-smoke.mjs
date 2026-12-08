@@ -87,7 +87,7 @@ if (robotsRes && !robotsRes.ok) failures.push('robots HTTP '+robotsRes.status);
 const sitemap=sitemapRes?.ok ? await sitemapRes.text() : '';
 const robots=robotsRes?.ok ? await robotsRes.text() : '';
 const locs=[...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]);
-if (locs.length!==50) failures.push('V1.2 sitemap should have 50 indexable URLs; got '+locs.length);
+if (locs.length!==53) failures.push('Expected 53 indexable URLs; got '+locs.length);
 if (new Set(locs).size!==locs.length) failures.push('Duplicate sitemap <loc> entries');
 const datesSeen=new Set();
 for(const entry of sitemap.matchAll(/<url>([\s\S]*?)<\/url>/g)){
@@ -106,9 +106,9 @@ for (const path of indexed) {
 for(const path of ['/monitor-color-calibration','/oled-screen-test','/hdr-test']){
  const response=await request(path);if(!response)continue;
  const html=await response.text();
- if(response.status!==200||response.url!==origin+path)failures.push(path+': candidate HTTP mismatch');
- if(!html.includes('name="robots" content="noindex,nofollow"')||locs.includes(origin+path))failures.push(path+': candidate index gate failed');
- if(!html.includes('data-specialist-evidence')||!html.includes('href="'+origin+path+'"'))failures.push(path+': candidate content/canonical missing');
+ if(response.status!==200||response.url!==origin+path)failures.push(path+': specialist HTTP mismatch');
+ if(/<meta\b[^>]*name=["']robots["'][^>]*content=["'][^"']*noindex/i.test(html)||/\bnoindex\b/i.test(response.headers.get('x-robots-tag')||'')||!locs.includes(origin+path))failures.push(path+': specialist index gate failed');
+ if(!html.includes('data-specialist-evidence')||!html.includes('href="'+origin+path+'"'))failures.push(path+': specialist content/canonical missing');
 }
 if (!robots.includes('Sitemap: '+origin+'/sitemap.xml'))
   failures.push('robots.txt does not advertise the production sitemap');
@@ -141,4 +141,4 @@ if (failures.length) {
   for(const f of failures)console.error('FAIL '+f);
   process.exit(1);
 }
-console.log('PASS live production domain: 15 planned + 5 legacy routes, 50 sitemap URLs, reciprocal hreflang, redirects and HTTP 404.');
+console.log('PASS live production domain: 15 planned + 5 legacy + 3 specialist routes, 53 sitemap URLs, reciprocal hreflang, redirects and HTTP 404.');
