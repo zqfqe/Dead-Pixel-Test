@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import SpecialistEvidence from '../components/SpecialistEvidence.astro';
 import VisualCalibration from '../../components/tests/VisualCalibration';
 ---
 <BaseLayout title="OLED Screen Test – Low Gray, Retention and Banding" description="Inspect OLED low-gray uniformity, near-black detail, retention, gradients and dark-mode text with short visual patterns." canonicalPath="/oled-screen-test" noindex={true}>
@@ -19,5 +20,6 @@ import VisualCalibration from '../../components/tests/VisualCalibration';
       <article class="rounded-xl border border-[#DCE3EA] bg-white p-5"><h2 class="text-xl font-bold">What this cannot prove</h2><p class="mt-3 text-sm leading-6">The test cannot identify panel technology, measure luminance or distinguish permanent burn-in from temporary retention with certainty. Encoded gray percentages are not measured light output.</p></article>
     </section>
     <section class="mt-8 rounded-xl border border-[#DCE3EA] bg-white p-5"><h2 class="text-xl font-bold">Related focused tests</h2><ul class="mt-3 flex flex-wrap gap-4 text-sm"><li><a class="font-semibold underline text-[#31583F]" href="/tests/uniformity">Uniformity test</a></li><li><a class="font-semibold underline text-[#31583F]" href="/image-retention-test">Image retention test</a></li><li><a class="font-semibold underline text-[#31583F]" href="/">Dead pixel test</a></li></ul></section>
-  </main>
+  <SpecialistEvidence path="/oled-screen-test" />
+ </main>
 </BaseLayout>

@@ -93,6 +93,13 @@ for (const loc of locs) {
 for (const path of indexed) {
   if (!locs.includes(origin+path)) failures.push('Sitemap missing published index URL '+path);
 }
+for(const path of ['/monitor-color-calibration','/oled-screen-test','/hdr-test']){
+ const response=await request(path);if(!response)continue;
+ const html=await response.text();
+ if(response.status!==200||response.url!==origin+path)failures.push(path+': candidate HTTP mismatch');
+ if(!html.includes('name="robots" content="noindex,nofollow"')||locs.includes(origin+path))failures.push(path+': candidate index gate failed');
+ if(!html.includes('data-specialist-evidence')||!html.includes('href="'+origin+path+'"'))failures.push(path+': candidate content/canonical missing');
+}
 if (!robots.includes('Sitemap: '+origin+'/sitemap.xml'))
   failures.push('robots.txt does not advertise the production sitemap');
 // Detailed per-crawler rules are verified by production-discovery-audit.mjs.

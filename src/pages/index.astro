@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import DisplayTopicLinks from '../components/DisplayTopicLinks.astro';
 import ScreenInspection from '../../components/tests/ScreenInspection';
 import InspectionWorkspace from '../../components/common/InspectionWorkspace';
 import ToolSearch from '../../components/common/ToolSearch';
@@ -194,6 +195,7 @@ const schema={
       </details>
     </section>
 
+    <DisplayTopicLinks path="/" all />
     <section id="device-inspection" class="ui-section rounded-2xl border border-[#DCE3EA] bg-white p-5 md:p-8" aria-labelledby="inspection-workspace-heading">
       <p class="ui-overline mb-2">WORKSPACE / DEVICE CHECK</p><h2 id="inspection-workspace-heading" class="text-2xl font-bold mb-2">Device inspection checklist</h2><p class="mb-5 max-w-3xl text-sm leading-6 text-[#475569]">Follow a device-specific checklist, attach measurements from individual tools, and keep a local record for comparison.</p>
       <InspectionWorkspace client:visible />

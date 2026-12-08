@@ -13,6 +13,8 @@ for(const path of ['/monitor-color-calibration','/oled-screen-test','/hdr-test']
  if(!/name="robots" content="noindex,nofollow"/.test(html))errors.push('Specialist candidate must remain noindex '+path);
  if(locs.some(loc=>{try{return new URL(loc).pathname.replace(/\/$/,'')===path;}catch{return false;}}))errors.push('Specialist candidate unexpectedly in sitemap '+path);
  if((html.match(/<h1[\s>]/gi)||[]).length!==1)errors.push('Specialist candidate must have one H1 '+path);
+ if(!html.includes('data-specialist-evidence')||!html.includes('id="specialist-evidence-heading"')||!html.includes('rel="author"'))errors.push('Missing specialist static reference '+path);
+ if(!readFileSync('dist/index.html','utf8').includes('href="'+path+'"'))errors.push('Missing homepage specialist link '+path);
 }
 const taskSpecificGuides=new Map([
  ['/laptop-screen-dead-pixel-test/','Laptop screen symptoms: what to check next'],
