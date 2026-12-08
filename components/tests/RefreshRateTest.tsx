@@ -1,6 +1,7 @@
 import React, { useRef, useEffect, useState } from 'react';
 import { useFullscreen } from '../../hooks/useFullscreen';
 import { ChevronLeft } from 'lucide-react';
+import { attachEvidence, inspectionId } from '../../data/inspectionEvidence';
 
 const GRID_COLUMNS = 12;
 const GRID_ROWS = 10;
@@ -61,6 +62,7 @@ const CadenceCheck: React.FC = () => {
     {result && <dl data-testid="cadence-results" className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
       {([['Browser FPS',result.fps.toFixed(1)],['Mean interval',result.mean.toFixed(2)+' ms'],['Median interval',result.median.toFixed(2)+' ms'],['95th percentile',result.p95.toFixed(2)+' ms'],['Long intervals',String(result.long)],['Sample intervals',String(result.count)]]).map(([label,value])=><div key={label} className="rounded-lg bg-white/5 p-3"><dt className="text-xs text-neutral-300">{label}</dt><dd className="mt-1 text-xl font-mono">{value}</dd></div>)}
     </dl>}
+    {result&&inspectionId()&&<button type="button" className="mt-3 rounded-lg border border-white/20 px-4 py-2" onClick={()=>setMessage(attachEvidence('refresh',`Browser FPS ${result.fps.toFixed(1)}; mean ${result.mean.toFixed(2)} ms; median ${result.median.toFixed(2)} ms; P95 ${result.p95.toFixed(2)} ms; ${result.long} long intervals / ${result.count} samples`)?'Measurement attached to inspection.':'Could not attach measurement.')}>Attach to inspection</button>}
     <p className="mt-3 text-xs text-neutral-400">Long intervals exceed 1.5 times the sample median; they are not proof of skipped physical frames. Variable refresh, battery saving and other apps can change results.</p>
   </section>;
 };
