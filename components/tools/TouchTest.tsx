@@ -29,6 +29,10 @@ const COLORS = [
 const TouchTest: React.FC = () => {
   const [touches, setTouches] = useState<TouchPoint[]>([]);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const visited = useRef(new Set<number>());
+  const [coverage,setCoverage] = useState(0);
+  const [peak,setPeak] = useState(0);
+  const [notice,setNotice] = useState('Trace each cell to check observed touch coverage.');
   
   // Persistent tracking for drawing paths
   // Map<TouchIdentifier, {x,y}[]>
@@ -38,7 +42,11 @@ const TouchTest: React.FC = () => {
 
   const clearTouches = React.useCallback(() => {
     pathsRef.current.clear();
+    visited.current.clear();
+    setCoverage(0);
+    setPeak(0);
     setTouches([]);
+    setNotice('Trace each cell to check observed touch coverage.');
   }, []);
   const { isActive, startTest, stopTest } = useFullscreenTest(clearTouches);
 
@@ -46,8 +54,10 @@ const TouchTest: React.FC = () => {
     const width=canvas.clientWidth,height=canvas.clientHeight;
     ctx.clearRect(0,0,width,height);
     ctx.strokeStyle='#333';ctx.lineWidth=1;ctx.beginPath();
-    for(let x=0;x<width;x+=100){ctx.moveTo(x,0);ctx.lineTo(x,height);}
-    for(let y=0;y<height;y+=100){ctx.moveTo(0,y);ctx.lineTo(width,y);}
+    const cellWidth=width/10,cellHeight=height/10;
+    ctx.fillStyle='rgba(94,224,176,0.18)';
+    visited.current.forEach(i=>ctx.fillRect((i%10)*cellWidth,Math.floor(i/10)*cellHeight,cellWidth,cellHeight));
+    for(let i=0;i<=10;i++){ctx.moveTo(i*cellWidth,0);ctx.lineTo(i*cellWidth,height);ctx.moveTo(0,i*cellHeight);ctx.lineTo(width,i*cellHeight);}
     ctx.stroke();
     pathsRef.current.forEach((points,id)=>{
       if(points.length<2)return;
@@ -60,8 +70,7 @@ const TouchTest: React.FC = () => {
     });
   };
   const clearCanvas = () => {
-    pathsRef.current.clear();
-    setTouches([]);
+    clearTouches();
     const canvas=canvasRef.current;
     const ctx=canvas?.getContext('2d');
     if(canvas&&ctx)drawTrails(canvas,ctx);
@@ -72,8 +81,12 @@ const TouchTest: React.FC = () => {
     const canvas=canvasRef.current;
     if(!canvas)return;
     // Restrict touch-action:none to the test canvas; Exit/Clear remain interactive.
+    let previousSize='';
     const resize=()=>{
       const rect=canvas.getBoundingClientRect();
+      const size=rect.width+':'+rect.height;
+      if(previousSize && size!==previousSize){clearTouches();setNotice('Test area changed; coverage reset.');}
+      previousSize=size;
       const dpr=Math.min(3,window.devicePixelRatio||1);
       canvas.width=Math.max(1,Math.round(rect.width*dpr));
       canvas.height=Math.max(1,Math.round(rect.height*dpr));
@@ -85,7 +98,7 @@ const TouchTest: React.FC = () => {
     window.addEventListener('resize',resize);
     resize();
     return ()=>window.removeEventListener('resize',resize);
-  },[isActive]);
+  },[isActive,clearTouches]);
 
   const handleTouch = (event:React.TouchEvent<HTMLCanvasElement>) => {
     if(!isActive)return;
@@ -97,6 +110,7 @@ const TouchTest: React.FC = () => {
     for(let i=0;i<event.targetTouches.length;i++){
       const touch=event.targetTouches[i],id=touch.identifier;
       const x=touch.clientX-rect.left,y=touch.clientY-rect.top;
+      if(rect.width>0 && rect.height>0 && x>=0 && y>=0 && x<rect.width && y<rect.height){visited.current.add(Math.floor(y/rect.height*10)*10+Math.floor(x/rect.width*10));}
       const optionalTouch=touch as Touch & {radiusX?:number;force?:number};
       const force=typeof optionalTouch.force==='number'&&Number.isFinite(optionalTouch.force)?optionalTouch.force:null;
       active.push({id,x,y,radius:optionalTouch.radiusX||10,force,
@@ -113,6 +127,8 @@ const TouchTest: React.FC = () => {
       if(path.length>MAX_POINTS_PER_PATH)path.splice(0,path.length-MAX_POINTS_PER_PATH);
     }
     setTouches(active);
+    setPeak(old=>Math.max(old,active.length));
+    setCoverage(visited.current.size);
     drawTrails(canvas,ctx);
   };
 
@@ -128,9 +144,14 @@ const TouchTest: React.FC = () => {
             <div className="bg-neutral-900/80 backdrop-blur border border-white/10 px-4 py-2 rounded-full text-white font-mono text-sm flex items-center gap-2">
                 <Fingerprint size={16} className="text-blue-400" />
                 <span data-testid="touch-active-count">Points: {touches.length}</span>
+                <span data-testid="touch-peak">Peak: {peak}</span>
             </div>
         </div>
 
+        <div className="absolute bottom-4 left-1/2 -translate-x-1/2 max-w-[90%] w-max rounded-lg bg-neutral-900/90 px-4 py-3 text-center text-white pointer-events-none">
+          <p data-testid="touch-coverage" className="font-mono text-lg">Observed cells: {coverage}/100</p>
+          <p className="text-xs text-neutral-300">{notice} Controls and OS gestures may block some areas. Coverage is not a hardware pass score.</p>
+        </div>
         {/* Active Touch Bubbles (React Overlay for crisp text) */}
         {touches.map(t => (
             <div 
@@ -184,7 +205,7 @@ const TouchTest: React.FC = () => {
     <>
       <SEO 
         title="Touch Screen Test - Multi-Touch & Digitizer Check" 
-        description="Test your smartphone or tablet touch screen. Check for dead zones, ghost touches, and verify multi-touch support (up to 10 fingers)."
+        description="Check observed touch paths, possible dead zones and simultaneous contacts in your browser. Device and OS limits apply."
         canonical="/tools/touch"
         keywords={['touch screen test', 'multi touch test', 'digitizer test', 'android screen test', 'ipad screen test', 'dead zone test']}
         breadcrumbs={[
@@ -198,7 +219,7 @@ const TouchTest: React.FC = () => {
               "@type": "WebApplication",
               "name": "Multi-Touch Screen Tester",
               "url": "https://deadpixeltest.cc/tools/touch",
-              "description": "Visualize touch inputs to detect dead zones, ghost touches, and test multi-touch capabilities (up to 10 points).",
+              "description": "Visualize browser-received touch inputs and inspect observed grid coverage and simultaneous contacts.",
               "applicationCategory": "UtilitiesApplication",
               "operatingSystem": "Web Browser",
               "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
@@ -210,14 +231,14 @@ const TouchTest: React.FC = () => {
                 "name": "How to check for Ghost Touches?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Open the test and leave your hands off the screen. If you see circles appearing or lines drawing themselves, your digitizer is registering 'ghost touches'."
+                  "text": "Open the test and leave your hands off the screen. Unexpected touch events may indicate a problem; repeat the test in another app before drawing a hardware conclusion."
                 }
               }, {
                 "@type": "Question",
                 "name": "How to check for Dead Zones?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Drag your finger across the entire screen, painting a grid. If there are areas where the line breaks or doesn't draw, you have found a dead zone."
+                  "text": "Drag your finger across the entire screen, painting a grid. If a path repeatedly breaks, retest that area in another application; browser or operating-system gestures may also interrupt input."
                 }
               }]
             }
@@ -227,18 +248,18 @@ const TouchTest: React.FC = () => {
       <div className="flex flex-col">
         <TestIntro
           title="Touch Screen Test"
-          description="Test your digitizer for dead zones, phantom touches, and multi-touch capability. Supports pressure sensitivity on compatible devices (iPad/Surface)."
+          description="Inspect touch paths, possible blind spots and simultaneous contacts. A 100-cell grid records browser-received events, not hardware health."
           startButtonText="Start Touch Test"
           onStart={startTest}
         >
           <InfoCard title="Multi-Touch Check">
             <p>
-              Try placing 10 fingers on the screen at once. High-quality digitizers support 10+ points. Budget devices may ghost or merge points when more than 5 fingers are used.
+              Try several simultaneous touches and compare the peak count with your device specifications. Browser and OS limits may affect the observed count.
             </p>
           </InfoCard>
           <InfoCard title="Linearity Test">
             <p>
-              Use a ruler (plastic, not metal) to draw a straight diagonal line slowly. If the line becomes wavy or jagged ("jitter"), the digitizer's grid resolution is low or noisy.
+              Draw slow horizontal and diagonal paths with your finger. Repeat apparent gaps or jitter in another app before attributing them to the screen.
             </p>
           </InfoCard>
         </TestIntro>
