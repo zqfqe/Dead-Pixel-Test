@@ -3,6 +3,7 @@ import { useFullscreenTest } from '../../hooks/useFullscreenTest';
 import { ChevronLeft, RotateCcw, Hand, Fingerprint, Maximize2, Smartphone, Tablet, Zap, Layers, HelpCircle } from 'lucide-react';
 import { TestIntro, InfoCard } from '../common/TestIntro';
 import { SEO } from '../common/SEO';
+import { attachEvidence, inspectionId } from '../../data/inspectionEvidence';
 
 interface TouchPoint {
   id: number;
@@ -151,6 +152,7 @@ const TouchTest: React.FC = () => {
         <div className="absolute bottom-4 left-1/2 -translate-x-1/2 max-w-[90%] w-max rounded-lg bg-neutral-900/90 px-4 py-3 text-center text-white pointer-events-none">
           <p data-testid="touch-coverage" className="font-mono text-lg">Observed cells: {coverage}/100</p>
           <p className="text-xs text-neutral-300">{notice} Controls and OS gestures may block some areas. Coverage is not a hardware pass score.</p>
+          {inspectionId()&&<button type="button" disabled={!coverage} className="pointer-events-auto mt-2 rounded border border-white/30 px-3 py-2 disabled:opacity-50" onClick={()=>setNotice(attachEvidence('touch',`Observed ${coverage}/100 cells; peak ${peak} simultaneous contacts`)?'Attached to inspection.':'Could not attach evidence.')}>Attach to inspection</button>}
         </div>
         {/* Active Touch Bubbles (React Overlay for crisp text) */}
         {touches.map(t => (
