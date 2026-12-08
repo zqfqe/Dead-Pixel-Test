@@ -7,6 +7,64 @@ const GRID_ROWS = 10;
 const GRID_SLOTS = GRID_COLUMNS * GRID_ROWS;
 const SHUTTER_DENOMINATORS = [5, 10, 15, 20, 25, 30, 40, 50, 60, 80, 100, 125, 160, 200, 250];
 
+type Cadence = { fps: number; mean: number; median: number; p95: number; long: number; count: number };
+const CadenceCheck: React.FC = () => {
+  const [running,setRunning] = useState(false);
+  const [result,setResult] = useState<Cadence|null>(null);
+  const [message,setMessage] = useState('Ready for a 5-second sample after a 1-second warm-up.');
+  useEffect(() => {
+    if (!running) return;
+    let id = 0, timer = 0, start = -1, previous = -1, finished = false;
+    const samples: number[] = [];
+    const signature = () => [window.innerWidth,window.innerHeight,window.screen.width,window.screen.height,window.screenX,window.screenY,window.devicePixelRatio].join(':');
+    const initial = signature();
+    const stop = (reason: string) => {
+      if (finished) return;
+      finished = true;
+      cancelAnimationFrame(id);
+      window.clearTimeout(timer);
+      setMessage(reason);
+      setRunning(false);
+    };
+    const visibility = () => { if (document.hidden) stop('Sample cancelled: tab hidden. Start again with this tab visible.'); };
+    const resize = () => stop('Display or window changed. Start a new sample.');
+    const tick = (t: number) => {
+      if (document.hidden || signature() !== initial) { resize(); return; }
+      if (start < 0) start = t;
+      if (previous >= start + 1000 && t > previous) samples.push(t-previous);
+      previous = t;
+      if (t-start >= 6000) {
+        if (samples.length < 20) { stop('Too few callbacks for a useful sample. Try again.'); return; }
+        const sorted = [...samples].sort((a,b)=>a-b);
+        const mid = Math.floor(sorted.length/2);
+        const median = sorted.length%2 ? sorted[mid] : (sorted[mid-1]+sorted[mid])/2;
+        const mean = samples.reduce((a,b)=>a+b,0)/samples.length;
+        setResult({fps:1000/mean,mean,median,p95:sorted[Math.ceil(sorted.length*.95)-1],long:samples.filter(x=>x>median*1.5).length,count:samples.length});
+        stop('Sample complete. Long intervals may reflect browser or system scheduling.');
+        return;
+      }
+      id=requestAnimationFrame(tick);
+    };
+    document.addEventListener('visibilitychange',visibility);
+    window.addEventListener('resize',resize);
+    timer=window.setTimeout(()=>stop('Sample timed out. Keep this tab visible and try again.'),12000);
+    id=requestAnimationFrame(tick);
+    return () => { finished=true; cancelAnimationFrame(id); window.clearTimeout(timer); document.removeEventListener('visibilitychange',visibility); window.removeEventListener('resize',resize); };
+  },[running]);
+  return <section className="mb-6 rounded-xl border border-white/15 p-4 sm:p-6" aria-label="Browser refresh rate sample">
+    <h2 className="text-lg font-semibold">Refresh rate quick check</h2>
+    <p className="mt-2 text-sm text-neutral-300">Measure animation callback cadence without fullscreen. Keep the window on one display. This is not a physical panel Hz measurement.</p>
+    <div className="mt-4 flex flex-wrap items-center gap-3">
+      <button type="button" className="ui-primary-button rounded-lg bg-[#DDF58A] px-4 py-3 font-bold text-[#172419]" onClick={()=>{if(running){setRunning(false);setMessage('Sample cancelled.');}else{setResult(null);setMessage('Sampling… keep this tab visible and still.');setRunning(true);}}}>{running?'Cancel sample':'Measure browser refresh rate'}</button>
+      <p role="status" className="text-sm text-neutral-300">{message}</p>
+    </div>
+    {result && <dl data-testid="cadence-results" className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
+      {([['Browser FPS',result.fps.toFixed(1)],['Mean interval',result.mean.toFixed(2)+' ms'],['Median interval',result.median.toFixed(2)+' ms'],['95th percentile',result.p95.toFixed(2)+' ms'],['Long intervals',String(result.long)],['Sample intervals',String(result.count)]]).map(([label,value])=><div key={label} className="rounded-lg bg-white/5 p-3"><dt className="text-xs text-neutral-300">{label}</dt><dd className="mt-1 text-xl font-mono">{value}</dd></div>)}
+    </dl>}
+    <p className="mt-3 text-xs text-neutral-400">Long intervals exceed 1.5 times the sample median; they are not proof of skipped physical frames. Variable refresh, battery saving and other apps can change results.</p>
+  </section>;
+};
+
 const RefreshRateTest: React.FC<{embedded?: boolean}> = ({embedded = false}) => {
   const { enterFullscreen, exitFullscreen } = useFullscreen();
   const [isActive, setIsActive] = useState(false);
@@ -185,6 +243,7 @@ const RefreshRateTest: React.FC<{embedded?: boolean}> = ({embedded = false}) => 
   return (
     <div>
       {!embedded && <h1 className="mb-5 text-3xl font-bold">Refresh Rate &amp; Frame Skipping Test</h1>}
+      <CadenceCheck />
       <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
         <button ref={startButtonRef} type="button" onClick={startTest} className="ui-primary-button min-h-[44px] rounded-lg bg-[#DDF58A] px-5 py-3 font-bold text-[#172419] hover:bg-[#E9FAB1] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
           Start frame skipping test
