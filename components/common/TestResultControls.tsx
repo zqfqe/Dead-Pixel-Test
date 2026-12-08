@@ -1,6 +1,7 @@
 import React from 'react';
 import { CheckCircle2, AlertTriangle, ClipboardList } from 'lucide-react';
 import { useTestReport } from '../../contexts/TestReportContext';
+import { attachEvidence, inspectionId } from '../../data/inspectionEvidence';
 
 interface TestResultControlsProps {
   testId: string;
@@ -23,6 +24,8 @@ export const TestResultControls: React.FC<TestResultControlsProps> = ({ testId, 
       notes: conditions,
       timestamp: Date.now()
     });
+    const key:Record<string,string>={ghosting:'motion',uniformity:'uniformity','color-gradient':'color',gradient:'color'};
+    if(inspectionId()&&key[testId]) attachEvidence(key[testId],conditions||testName,newStatus==='pass'?'clear':newStatus==='fail'?'issue':'na');
     // Optional: Trigger haptic
     if (navigator.vibrate) navigator.vibrate(20);
   };
