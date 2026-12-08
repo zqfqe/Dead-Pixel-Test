@@ -247,9 +247,20 @@ await check('/screen-contrast-test',async page=>{
  await hdr.getByTestId('hdr-decode').getByText('AVIF decoded; output HDR not verified',{exact:true}).waitFor();
  await hdr.getByRole('button',{name:'Hide HDR pattern'}).click();
  await hdr.getByRole('button',{name:'Gamut reference'}).click();
- await hdr.getByRole('button',{name:'Show HDR PQ pattern (15 seconds)'}).click();
+ await hdr.getByRole('button',{name:'Show gamut reference (15 seconds)'}).click();
  await hdr.getByText('Display-P3 (if supported)',{exact:true}).waitFor();
+ if(await hdr.locator('img').count())throw Error('Gamut mode unexpectedly loaded PQ image');
  await hdr.getByRole('button',{name:'Hide HDR pattern'}).click();
+ await hdr.getByRole('button',{name:'PQ highlights'}).click();
+ await hdr.getByLabel('100–1000 nominal nits').check();
+ await hdr.getByRole('button',{name:'Show HDR PQ pattern (15 seconds)'}).click();
+ await hdr.getByTestId('hdr-decode').getByText('AVIF decoded; output HDR not verified',{exact:true}).waitFor();
+ await hdr.getByRole('img',{name:/800, 1000 nominal nits/}).waitFor();
+ await page.keyboard.press('Escape');
+ await hdr.getByRole('button',{name:'Show HDR PQ pattern (15 seconds)'}).waitFor();
+ const download=page.waitForEvent('download');
+ await hdr.getByRole('button',{name:'Export HDR observations JSON'}).click();
+ if((await download).suggestedFilename()!=='hdr-visual-observations.json')throw Error('Incorrect HDR report filename');
 });
 await check('/tests/refresh-rate',async page=>{
   // The timing canvas must be disposed when the user leaves the test.
@@ -1316,6 +1327,13 @@ for(const route of ['/monitor-color-calibration','/oled-screen-test']){
   }
  });
 }
+await check('/hdr-test',async page=>{
+ if(await page.locator('meta[name="robots"]').getAttribute('content')!=='noindex,nofollow')throw Error('HDR candidate must remain noindex');
+ await page.getByRole('heading',{name:'HDR Test',exact:true}).waitFor();
+ await page.getByRole('button',{name:'Show HDR PQ pattern (15 seconds)'}).click();
+ await page.getByTestId('hdr-decode').getByText('AVIF decoded; output HDR not verified',{exact:true}).waitFor();
+ await page.getByRole('button',{name:'Hide HDR pattern'}).click();
+});
 await browser.close();
 if(failures.length){console.error(failures.join('\n'));process.exit(1);}
 console.log('PASS all '+checksPassed+' Chromium browser scenarios, including orientation/resize rechecks and compact controls');
