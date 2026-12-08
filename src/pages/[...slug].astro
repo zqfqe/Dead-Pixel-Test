@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import SiteInformation from '../components/SiteInformation.astro';
 import DisplayTopicLinks from '../components/DisplayTopicLinks.astro';
+import ReferenceFigure from '../components/ReferenceFigure.astro';
 import contentDates from '../../data/contentDates.json';
 import focusedAnswers from '../../data/focusedAnswers.json';
 import App, { ToolWorkspace } from '../../App';
@@ -933,7 +934,7 @@ const canonicalPath=normalized==='/tests/dead-pixel'?'/':newPage?.path||route;
       </div>
     </header>
     {normalized==='/tests/uniformity' && <section id="oled-panel-check" class="mt-8 rounded-xl border border-[#DCE3EA] bg-white p-5 md:p-8"><h2 class="mb-3 text-2xl font-bold">Backlight bleed and OLED low-gray test</h2><p class="mb-4 text-sm text-[#344256]">Inspect a black screen, low-gray encoded levels and grayscale patterns; note suspect positions and viewing conditions. No automatic hardware diagnosis.</p><VisualCalibration client:only="react" mode="panel" /></section>}
-    {focusedAnswer&&<section data-focused-answer class="mt-8 rounded-xl border border-[#DCE3EA] bg-white p-5 md:p-7" aria-labelledby="focused-answer-heading"><p class="text-xs font-bold uppercase tracking-wide text-[#31583F]">IN BRIEF / DIRECT ANSWER</p><h2 id="focused-answer-heading" class="mt-2 text-xl font-bold">{focusedAnswer.question}</h2><p class="mt-3 text-sm leading-7 text-[#344256]">{focusedAnswer.answer}</p><ul class="mt-3 list-disc space-y-2 pl-5 text-sm leading-6">{focusedAnswer.checks.map(check=><li>{check}</li>)}</ul><p class="mt-4 text-sm leading-6"><strong>What this cannot prove:</strong> {focusedAnswer.limit}</p><p class="mt-3 text-xs text-[#475569]">Content updated <time datetime={contentModified}>December 8, 2026</time> by <a href="/about" rel="author" class="underline">DeadPixelTest</a>.</p></section>}
+    {focusedAnswer&&<section data-focused-answer class="mt-8 rounded-xl border border-[#DCE3EA] bg-white p-5 md:p-7" aria-labelledby="focused-answer-heading"><p class="text-xs font-bold uppercase tracking-wide text-[#31583F]">IN BRIEF / DIRECT ANSWER</p><h2 id="focused-answer-heading" class="mt-2 text-xl font-bold">{focusedAnswer.question}</h2><p class="mt-3 text-sm leading-7 text-[#344256]">{focusedAnswer.answer}</p><ul class="mt-3 list-disc space-y-2 pl-5 text-sm leading-6">{focusedAnswer.checks.map(check=><li>{check}</li>)}</ul><p class="mt-4 text-sm leading-6"><strong>What this cannot prove:</strong> {focusedAnswer.limit}</p><ReferenceFigure path={normalized} /><p class="mt-3 text-xs text-[#475569]">Content updated <time datetime={contentModified}>December 8, 2026</time> by <a href="/about" rel="author" class="underline">DeadPixelTest</a>.</p></section>}
     <section id="tool-guide" aria-labelledby="tool-guide-heading" class="ui-content-section mt-8 rounded-2xl border border-[#DCE3EA] bg-white p-5 md:p-8">
       <h2 id="tool-guide-heading" class="text-2xl font-bold">{toolGuide.heading}</h2>
       <p class="mt-3 max-w-3xl text-[#344256] leading-7">{toolGuide.intro}</p>

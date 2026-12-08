@@ -1,0 +1,27 @@
+{
+  "/tests/uniformity": {
+    "src": "/media/references/encoded-gray.svg",
+    "alt": "Eight-bit grayscale patches 0, 3, 5, 13, 26, 51, 128 and 255. These are digital codes, not physical light levels.",
+    "caption": "Original digital gray reference diagram. Use the interactive test for a full-screen comparison."
+  },
+  "/tests/gamma": {
+    "src": "/media/references/clipping-reference.svg",
+    "alt": "Digital clipping comparison codes 0, 2, 4, 8, 16, 239, 247, 251, 253 and 255. Browser preview only.",
+    "caption": "Original digital near-black and near-white reference diagram; this is not a measured gamma curve."
+  },
+  "/monitor-color-calibration": {
+    "src": "/media/references/clipping-reference.svg",
+    "alt": "Digital clipping comparison codes 0, 2, 4, 8, 16, 239, 247, 251, 253 and 255. Browser preview only.",
+    "caption": "Compare adjacent digital dark and light reference codes. Use the guided workbench for the full set of visual patterns."
+  },
+  "/oled-screen-test": {
+    "src": "/media/references/encoded-gray.svg",
+    "alt": "Eight-bit grayscale patches 0, 3, 5, 13, 26, 51, 128 and 255. These are digital codes, not physical light levels.",
+    "caption": "Original 8-bit gray reference diagram; percent labels refer to encoded signal values."
+  },
+  "/hdr-test": {
+    "src": "/media/references/pq-reference-map.svg",
+    "alt": "Six nominal encoded luminance labels 100, 200, 400, 600, 800, 1000 cd/m². This is a schematic SDR image, not an HDR test.",
+    "caption": "Illustration of the six nominal PQ labels. This SDR diagram is not the encoded HDR test image; open the interactive PQ pattern to compare the actual asset."
+  }
+}

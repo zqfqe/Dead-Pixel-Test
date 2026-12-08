@@ -108,6 +108,14 @@ for(const [path,entry] of Object.entries(focusedAnswers)){
   if(!html.includes('data-focused-answer')||!html.includes(entry.question)||!html.includes('datetime="'+contentDates.modified[path]+'"')||page?.dateModified!==contentDates.modified[path])failures.push('Focused GEO evidence mismatch '+path);
  }catch(error){failures.push(path+' focused GEO: '+error)}
 }
+for(const path of ['/monitor-color-calibration','/oled-screen-test','/hdr-test']){
+ try{
+  const response=await fetch(origin+path,{cache:'no-store',signal:AbortSignal.timeout(15000)});
+  if(!response.ok)throw Error('HTTP '+response.status);
+  const html=await response.text(),nodes=graph(html),page=nodes.find(n=>n['@type']==='WebPage'),app=nodes.find(n=>n['@type']==='WebApplication');
+  if(!page||!app||page.url!==origin+path||page.mainEntity?.['@id']!==app['@id']||!html.includes('data-original-reference')||!html.includes('href="'+page.citation+'"'))failures.push('Specialist GEO reference/schema mismatch '+path);
+ }catch(error){failures.push(path+' specialist GEO: '+error)}
+}
 if(failures.length){
   for(const problem of failures)console.error('FAIL '+problem);
   process.exit(1);

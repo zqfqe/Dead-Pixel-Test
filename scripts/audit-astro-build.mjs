@@ -239,6 +239,19 @@ if(!logoTag || !/\balt="DeadPixelTest home"/.test(logoTag))
  errors.push('Homepage brand image missing functional alt');
 if(!homeHtml.includes('<span aria-hidden="true">DeadPixelTest</span>'))
  errors.push('Homepage brand accessible link name may be duplicated');
+// All JSON-LD blocks must parse; reject unsupported rating claims and malformed JSON.
+for(const path of [...locs.map(loc=>new URL(loc).pathname),'/monitor-color-calibration','/oled-screen-test','/hdr-test']){
+ const file=join('dist',path==='/'?'index.html':path.slice(1)+'.html');if(!existsSync(file))continue;
+ const html=readFileSync(file,'utf8');
+ for(const match of html.matchAll(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)){
+  try{const data=JSON.parse(match[1]);for(const node of data['@graph']||[data])if(node.aggregateRating||node.review||node.ratingValue)errors.push('Unsupported rating claims '+path);}catch{errors.push('Invalid JSON-LD '+path);}
+ }
+}
+const referenceFigures=JSON.parse(readFileSync('data/referenceFigures.json','utf8'));
+for(const [path,figure] of Object.entries(referenceFigures)){
+ const html=readFileSync(join('dist',path.slice(1)+'.html'),'utf8');
+ if(!html.includes('data-original-reference')||!html.includes('src="'+figure.src+'"')||!existsSync(join('dist',figure.src.slice(1))))errors.push('Missing original reference figure '+path);
+}
 const homepageReview=homeHtml.match(/<time\b[^>]*datetime="2026-11-09"[^>]*>November 9, 2026<\/time>/);
 if(!homepageReview || !homeHtml.includes('data-editorial-review') ||
    !homeHtml.includes('href="/about" rel="author"') ||
@@ -307,6 +320,13 @@ for(const path of migratedWorkspaces){
   errors.push('Workspace entity URL mismatch '+path);
  if(page?.citation&&!html.includes('href="'+page.citation+'"'))
   errors.push('Workspace citation is not visible '+path);
+}
+for(const path of ['/monitor-color-calibration','/oled-screen-test','/hdr-test']){
+ const html=readFileSync(join('dist',path.slice(1)+'.html'),'utf8'),nodes=parseSchemas(html).flatMap(s=>s['@graph']||[s]);
+ const page=nodes.find(n=>n['@type']==='WebPage'),app=nodes.find(n=>n['@type']==='WebApplication');
+ if(!page||!app||page.author?.name!=='DeadPixelTest'||app.creator?.name!=='DeadPixelTest'||page.dateModified!=='2026-12-08')errors.push('Specialist schema attribution missing '+path);
+ if(!html.includes('href="'+page?.citation+'"')||!html.includes('datetime="2026-12-08"'))errors.push('Specialist schema not backed by visible reference '+path);
+ if(origin&&(page?.url!==origin+path||page?.mainEntity?.['@id']!==app?.['@id']||!nodes.some(n=>n['@type']==='BreadcrumbList')))errors.push('Specialist schema identity mismatch '+path);
 }
 const aboutHtml=readFileSync(join('dist','about.html'),'utf8');
 if(!aboutHtml.includes('Editorial identity and verifiable changes') ||
