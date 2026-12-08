@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ScreenInspection from '../../components/tests/ScreenInspection';
+import InspectionWorkspace from '../../components/common/InspectionWorkspace';
 import { SEO_LANDING_PAGES } from '../../data/seoLandingPages';
 import { BLOG_POSTS } from '../../data/blog';
 import { MENU_ITEMS } from '../../data/menu';
@@ -188,6 +189,10 @@ const schema={
       </details>
     </section>
 
+    <section id="device-inspection" class="ui-section rounded-2xl border border-[#DCE3EA] bg-white p-5 md:p-8" aria-labelledby="inspection-workspace-heading">
+      <h2 id="inspection-workspace-heading" class="text-2xl font-bold mb-4">Device inspection checklist</h2>
+      <InspectionWorkspace client:visible />
+    </section>
     <section class="ui-editorial-grid ui-section">
       <article class="ui-editorial-card">
         <p class="ui-overline">UNDERSTAND / 01</p>
