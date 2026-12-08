@@ -101,6 +101,9 @@ await check('/',async page=>{
   await section.getByRole('button',{name:'Start inspection'}).click();
   await section.getByLabel('Device alias').fill('Smoke monitor');
   await section.getByLabel('Observation',{exact:true}).first().selectOption('clear');
+  await section.getByTestId('inspection-count-clear').getByText('1',{exact:true}).waitFor();
+  await section.getByRole('navigation',{name:'Jump to inspection check'}).getByRole('button',{name:/Resolution/}).click();
+  if(!(await page.evaluate(()=>document.activeElement?.closest('[id="inspection-check-resolution"]')!==null)))throw Error('Jump did not focus resolution observation');
   await section.getByRole('button',{name:'Save session'}).click();
   await section.getByText(/Saved on this browser/).waitFor();
   await page.reload();

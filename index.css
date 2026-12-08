@@ -399,3 +399,16 @@ html.cadence-sampling *,html.cadence-sampling *::before,html.cadence-sampling *:
 @media(min-width:800px){.lab-workbench-layout{grid-template-columns:minmax(190px,.85fr) minmax(0,2fr);gap:18px}.lab-step-list{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:390px){.lab-step-list{grid-template-columns:minmax(0,1fr)}.lab-step-button{min-height:48px}.lab-actions .lab-primary{flex-basis:100%}.lab-preview-caption{font-size:.6rem}.lab-step-name{font-size:.8rem}}
 @media(prefers-reduced-motion:reduce){.lab-workbench *{transition:none!important;scroll-behavior:auto!important}}
+
+/* Inspection workspace shares the same instrument hierarchy and focus behavior. */
+.lab-inspection-setup,.lab-inspection-summary{border-color:#D6E2D8!important;background:#F3F7F1!important}
+.lab-inspection-counts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.lab-count{min-width:0;background:#fff;border:1px solid #D6E2D8;border-radius:10px;padding:12px;display:grid;gap:5px}
+.lab-count-value{font-size:1.6rem;font-weight:780;letter-spacing:-.04em;font-variant-numeric:tabular-nums;color:#24392D;line-height:1.1}
+.lab-count[data-status=issue] .lab-count-value{color:#9B402F}
+.lab-count-label{font-size:.75rem;color:#52665A;line-height:1.3;overflow-wrap:anywhere}
+.lab-step-button[aria-current=step]{background:#E5F1DF;border-color:#7C9F80;box-shadow:inset 3px 0 #31583F}
+.lab-inspection-card{min-width:0;overflow-wrap:anywhere}
+.lab-inspection-card>div:first-child{align-items:center}
+.lab-report-actions{border-top:1px solid #D6E2D8;padding-top:16px}
+@media(max-width:639px){.lab-inspection-counts{grid-template-columns:repeat(2,minmax(0,1fr))}.lab-report-actions .lab-primary{flex-basis:100%}}

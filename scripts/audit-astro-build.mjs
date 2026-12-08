@@ -5,6 +5,15 @@ const raw=isCloudflarePreview?'':process.env.PUBLIC_SITE_URL?.trim(),origin=raw?
 const priority=['/','/tests/refresh-rate','/tests/local-dimming','/tests/color-gradient','/tests/audio-sync','/tests/test-patterns'];
 const planned=['/laptop-screen-dead-pixel-test/','/dead-pixel-fixer/','/phone-screen-dead-pixel-test/','/what-is-a-dead-pixel/','/dead-pixel-line-test/','/image-retention-test/','/screen-resolution-test/','/screen-contrast-test/','/pt-br/','/pt-br/pixel-morto-notebook/','/pt-br/pixel-morto-iphone/','/pt-br/reparar-pixel-preso/','/pt-br/o-que-e-dead-pixel/','/pt-br/teste-de-cores/'];
 const errors=[],xml=readFileSync('dist/sitemap.xml','utf8'),robots=readFileSync('dist/robots.txt','utf8'),locs=[...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]);
+// Candidate pages are intentionally not index-admitted; assert their policy in every build.
+for(const path of ['/monitor-color-calibration','/oled-screen-test','/hdr-test']){
+ const file=join('dist',path.slice(1)+'.html');
+ if(!existsSync(file)){errors.push('Missing specialist candidate '+path);continue;}
+ const html=readFileSync(file,'utf8');
+ if(!/name="robots" content="noindex,nofollow"/.test(html))errors.push('Specialist candidate must remain noindex '+path);
+ if(locs.some(loc=>{try{return new URL(loc).pathname.replace(/\/$/,'')===path;}catch{return false;}}))errors.push('Specialist candidate unexpectedly in sitemap '+path);
+ if((html.match(/<h1[\s>]/gi)||[]).length!==1)errors.push('Specialist candidate must have one H1 '+path);
+}
 const taskSpecificGuides=new Map([
  ['/laptop-screen-dead-pixel-test/','Laptop screen symptoms: what to check next'],
  ['/pt-br/pixel-morto-notebook/','Pixel morto no notebook: como interpretar o sintoma'],
