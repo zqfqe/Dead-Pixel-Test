@@ -1,0 +1,29 @@
+import React,{useEffect,useState} from 'react';
+import {attachEvidence,inspectionId} from '../../data/inspectionEvidence';
+// Original 128×32, 10-bit full-range AVIF, BT.2020 nonconstant luminance, SMPTE ST 2084.
+// Encoded grayscale patches at nominal 100, 200, 400, 600 cd/m² (not measured output).
+// ffprobe verified yuv444p10le, pc, bt2020nc, smpte2084, bt2020.
+const PQ='data:image/avif;base64,AAAAIGZ0eXBhdmlmAAAAAGF2aWZtaWYxbWlhZk1BMUEAAAD5bWV0YQAAAAAAAAAvaGRscgAAAAAAAAAAcGljdAAAAAAAAAAAAAAAAFBpY3R1cmVIYW5kbGVyAAAAAA5waXRtAAAAAAABAAAAHmlsb2MAAAAARAAAAQABAAAAAQAAASEAAAAnAAAAKGlpbmYAAAAAAAEAAAAaaW5mZQIAAAAAAQAAYXYwMUNvbG9yAAAAAGppcHJwAAAAS2lwY28AAAAUaXNwZQAAAAAAAACAAAAAIAAAABBwaXhpAAAAAAMKCgoAAAAMYXYxQ4EgQAAAAAATY29scm5jbHgACQAQAAmAAAAAF2lwbWEAAAAAAAAAAQABBAECgwQAAAAvbWRhdAoJOBk//bwkQCZAMhoQAABUJVgr6QlQQL/Pl//6HHf83e433GXBLg==';
+export default function HDRCheck(){
+ const [cap,setCap]=useState({display:'Unknown',video:'Unknown',gamut:'Unknown'});
+ const [show,setShow]=useState(false);
+ const [decode,setDecode]=useState('Not attempted');
+ const [notice,setNotice]=useState('');
+ useEffect(()=>{
+  const queries=['(dynamic-range: high)','(dynamic-range: standard)','(video-dynamic-range: high)','(video-dynamic-range: standard)','(color-gamut: rec2020)','(color-gamut: p3)','(color-gamut: srgb)'].map(q=>matchMedia(q));
+  const read=()=>setCap({display:queries[0].matches?'High reported':queries[1].matches?'Standard reported':'Unknown',video:queries[2].matches?'High reported':queries[3].matches?'Standard reported':'Unknown',gamut:queries[4].matches?'Rec.2020 reported':queries[5].matches?'P3 reported':queries[6].matches?'sRGB reported':'Unknown'});
+  read();queries.forEach(q=>q.addEventListener?.('change',read));window.addEventListener('resize',read);
+  return()=>{queries.forEach(q=>q.removeEventListener?.('change',read));window.removeEventListener('resize',read);};
+ },[]);
+ useEffect(()=>{if(!show)return;const stop=()=>setShow(false);const hidden=()=>{if(document.hidden)stop();};const escape=(e:KeyboardEvent)=>{if(e.key==='Escape')stop();};const timer=window.setTimeout(stop,15000);document.addEventListener('visibilitychange',hidden);window.addEventListener('keydown',escape);return()=>{clearTimeout(timer);document.removeEventListener('visibilitychange',hidden);window.removeEventListener('keydown',escape);};},[show]);
+ return <div className="space-y-4">
+  <p className="text-sm text-slate-600">Browser-reported capabilities are not proof that HDR is active. Color-gamut queries do not measure panel coverage or accuracy.</p>
+  <dl className="grid gap-3 sm:grid-cols-3">{[['Display dynamic range',cap.display],['Video dynamic range',cap.video],['Reported gamut',cap.gamut]].map(([k,v])=><div key={k} className="rounded-xl border border-slate-200 p-4"><dt className="text-xs text-slate-500">{k}</dt><dd className="mt-2 font-semibold text-slate-900">{v}</dd></div>)}</dl>
+  <button type="button" className="min-h-[44px] rounded-lg bg-[#31583F] px-4 py-2 font-semibold text-white" onClick={()=>{if(show){setShow(false);}else{setDecode('Loading PQ image');setShow(true);}}}>{show?'Hide HDR pattern':'Show HDR PQ pattern (15 seconds)'}</button>
+  {show&&<div className="max-w-sm rounded-xl border border-slate-200 bg-black p-3 text-white"><img src={PQ} width={128} height={32} className="w-full h-auto" alt="Four encoded PQ grayscale patches: 100, 200, 400 and 600 nominal nits" onLoad={()=>setDecode('AVIF decoded; output HDR not verified')} onError={()=>{setDecode('AVIF decoding unavailable');setShow(false);}}/><div className="mt-2 grid grid-cols-4 text-center text-xs"><span>100</span><span>200</span><span>400</span><span>600</span></div></div>}
+  <p role="status" data-testid="hdr-decode" className="text-sm font-medium text-slate-700">{decode}</p>
+  <p className="text-sm text-slate-600">The original 10-bit AVIF uses BT.2020 / PQ. Numbers label encoded reference luminance only, not actual screen nits. SDR tone mapping can make the pattern visible even without HDR. Use ordinary brightness; the small pattern closes automatically. Do not use it to calibrate brightness or certify a panel.</p>
+  {inspectionId()&&<button type="button" className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold" onClick={()=>setNotice(attachEvidence('hdr',`Display: ${cap.display}; video: ${cap.video}; gamut: ${cap.gamut}; ${decode}`)?'HDR observations attached.':'Could not attach.')}>Attach to inspection</button>}
+  {notice&&<p role="status">{notice}</p>}
+ </div>;
+}
