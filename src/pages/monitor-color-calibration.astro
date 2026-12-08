@@ -1,0 +1,23 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import VisualCalibration from '../../components/tests/VisualCalibration';
+---
+<BaseLayout title="Monitor Color Calibration – Guided Visual Display Check" description="Compare near-black, white clipping, gamma, neutral color and grayscale with guided visual patterns and before/after observations." canonicalPath="/monitor-color-calibration" noindex={true}>
+  <main id="main-content" tabindex="-1" class="ui-site-main max-w-6xl mx-auto px-4 pt-7 md:px-8 md:pt-10">
+    <nav aria-label="Breadcrumb" class="ui-breadcrumb mb-7"><a href="/">Home</a><span aria-hidden="true">/</span><span aria-current="page">Monitor Color Calibration</span></nav>
+    <header class="rounded-2xl border border-[#34433D] bg-[#17221F] px-5 py-7 text-white md:px-9 md:py-10">
+      <p class="text-xs font-bold uppercase tracking-widest text-[#DCEFD0]">Display Lab / Guided test</p>
+      <h1 class="mt-3 text-3xl font-bold tracking-tight md:text-5xl">Monitor Color Calibration</h1>
+      <p class="mt-4 max-w-3xl text-base leading-7 text-[#DCE8E0]">Compare six visual references before and after changing your display settings. Use the monitor menu; the browser does not change its calibration.</p>
+    </header>
+    <section id="specialist-workbench" aria-label="Monitor Color Calibration workbench" class="mt-5 min-w-0 rounded-2xl border border-[#DCE3EA] bg-white p-4 md:p-7">
+      <VisualCalibration client:only="react" mode="calibration" />
+      <noscript><p>Enable JavaScript to open the interactive patterns and record observations.</p></noscript>
+    </section>
+    <section class="mt-8 grid gap-4 md:grid-cols-2">
+      <article class="rounded-xl border border-[#DCE3EA] bg-white p-5"><h2 class="text-xl font-bold">How to run the check</h2><ol class="mt-3 list-decimal space-y-3 pl-5 text-sm leading-6"><li>Choose the intended display and stable ambient lighting.</li><li>Record original settings and compare near-black and near-white patches.</li><li>Compare gamma and neutral color references, then grayscale and gradient.</li><li>Record your observations before and after changes and export the report.</li></ol></article>
+      <article class="rounded-xl border border-[#DCE3EA] bg-white p-5"><h2 class="text-xl font-bold">What this cannot prove</h2><p class="mt-3 text-sm leading-6">These patterns do not produce an ICC profile, measure color accuracy or establish a white point in kelvin. Use a colorimeter for measured calibration.</p></article>
+    </section>
+    <section class="mt-8 rounded-xl border border-[#DCE3EA] bg-white p-5"><h2 class="text-xl font-bold">Related focused tests</h2><ul class="mt-3 flex flex-wrap gap-4 text-sm"><li><a class="font-semibold underline text-[#31583F]" href="/screen-contrast-test">Contrast test</a></li><li><a class="font-semibold underline text-[#31583F]" href="/tests/gamma">Gamma test</a></li><li><a class="font-semibold underline text-[#31583F]" href="/tests/color-gradient">Gradient test</a></li></ul></section>
+  </main>
+</BaseLayout>

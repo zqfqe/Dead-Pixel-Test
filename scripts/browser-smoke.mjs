@@ -1302,6 +1302,20 @@ for(const [route,message] of [['/','JavaScript is disabled.'],['/pt-br','JavaScr
   console.error('FAIL browser: no-JS '+route+': '+error.message);
  }finally{await context.close();}
 }
+for(const route of ['/monitor-color-calibration','/oled-screen-test']){
+ await check(route,async page=>{
+  if(await page.locator('meta[name="robots"]').getAttribute('content')!=='noindex,nofollow')throw Error('Candidate must remain noindex');
+  const workbench=page.locator('#specialist-workbench');
+  await workbench.getByRole('button',{name:'View full-screen pattern'}).click();
+  await page.getByRole('dialog',{name:'Visual comparison pattern'}).waitFor();
+  await page.getByRole('button',{name:'Exit pattern'}).click();
+  await workbench.getByLabel('Step observation').selectOption('clear');
+  if(route==='/oled-screen-test'){
+    await workbench.getByRole('button',{name:/Dark-mode text/}).click();
+    await workbench.getByRole('heading',{name:'Dark-mode text / edge clarity'}).waitFor();
+  }
+ });
+}
 await browser.close();
 if(failures.length){console.error(failures.join('\n'));process.exit(1);}
 console.log('PASS all '+checksPassed+' Chromium browser scenarios, including orientation/resize rechecks and compact controls');

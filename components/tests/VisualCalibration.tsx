@@ -4,7 +4,7 @@ import {attachEvidence,inspectionId} from '../../data/inspectionEvidence';
 import {codeGray,gray,graySteps,nearBlack,nearWhite,gammaReference,lowGray} from '../../data/visualPatterns';
 type Outcome='unrecorded'|'clear'|'issue'|'na';
 const outcomeLabels:Record<Outcome,string>={unrecorded:'Not recorded',clear:'No issue observed',issue:'Issue observed',na:'Not applicable'};
-type Pattern='black'|'white'|'gamma'|'neutral'|'steps'|'gradient'|'bleed'|'oled'|'bands'|'retention-gray'|'retention-color';
+type Pattern='black'|'white'|'gamma'|'neutral'|'steps'|'gradient'|'bleed'|'oled'|'bands'|'retention-gray'|'retention-color'|'dark-text';
 const calibration:{id:Pattern;name:string;guide:string}[]=[
 {id:'black',name:'Near-black / brightness',guide:'With ordinary room lighting and normal screen brightness, look for separable dark patches. Adjust the monitor controls if needed; do not force every patch to be visible.'},
 {id:'white',name:'Near-white / contrast',guide:'Look for distinguishable bright patches. Reduce contrast if several patches merge. Keep bright patterns brief.'},
@@ -20,10 +20,11 @@ const panel:{id:Pattern;name:string;guide:string}[]=[
 {id:'retention-gray',name:'Mid-gray retention check',guide:'Look for persistent outlines of menus or logos on a neutral mid-gray field. A brief check cannot distinguish temporary retention from permanent burn-in.'},
 {id:'retention-color',name:'Solid-color retention check',guide:'Inspect one red, green or blue field at ordinary brightness. Compare suspect outlines with the gray field.'},
 ...calibration.filter(s=>s.id==='steps'||s.id==='gradient')];
+const oledPanel=[panel[1],panel[2],panel[3],panel[4],panel[5],...calibration.filter(s=>s.id==='steps'||s.id==='gradient'),{id:'dark-text' as const,name:'Dark-mode text / edge clarity',guide:'Read the static text at your usual viewing distance and zoom. Look for colored edges or distracting fringing; browser font rendering and scaling can contribute.'}];
 type Mark={pattern:string;code:number;x:number;y:number};
 const button='min-h-[44px] rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-100';
-export default function VisualCalibration({mode='calibration'}:{mode?:'calibration'|'panel'}){
- const steps=mode==='calibration'?calibration:panel;
+export default function VisualCalibration({mode='calibration'}:{mode?:'calibration'|'panel'|'oled'}){
+ const steps=mode==='calibration'?calibration:mode==='oled'?oledPanel:panel;
  const [index,setIndex]=useState(0),[level,setLevel]=useState(5),[gamma,setGamma]=useState(2.2);
  const [outcomes,setOutcomes]=useState<Partial<Record<Pattern,Outcome>>>({});
  const [retentionColor,setRetentionColor]=useState<'red'|'green'|'blue'>('red');
@@ -37,6 +38,7 @@ export default function VisualCalibration({mode='calibration'}:{mode?:'calibrati
  const renderPattern=(id:Pattern)=>{
   if(id==='bleed'||id==='oled')return <div className="absolute inset-0" style={{background:gray(stepCode)}}/>;
   if(id==='retention-gray'||id==='retention-color')return <div className="absolute inset-0" style={{background:id==='retention-gray'?gray(128):({red:'#800000',green:'#008000',blue:'#000080'}[retentionColor])}}/>;
+  if(id==='dark-text')return <div className="absolute inset-0 grid place-content-center gap-2 bg-[#080808] px-4 text-center text-[#ddd]"><p className="text-xs">Small text · Aa Bb 0123456789</p><p className="text-lg font-medium">Medium text · RGB / OLED</p><p className="text-2xl font-bold">Display clarity</p></div>;
   if(id==='gradient')return <div className="absolute inset-0" style={{background:'linear-gradient(to right, #000, #fff)'}}/>;
   if(id==='gamma')return <div className="absolute inset-0 flex items-center justify-center gap-0 bg-[#333]"><div className="w-1/3 h-1/2" style={{backgroundColor:'#fff',backgroundImage:'conic-gradient(#000 25%,#fff 0 50%,#000 0 75%,#fff 0)',backgroundSize:'2px 2px'}}/><div className="w-1/3 h-1/2" style={{background:gray(gammaReference(gamma))}}/></div>;
   const colors=id==='black'?nearBlack.map(gray):id==='white'?nearWhite.map(gray):id==='steps'?graySteps.map(gray):id==='bands'?[0,1,2,5,10,20].map(p=>gray(codeGray(p))):['#505050','#808080','#B0B0B0','#B00000','#00B000','#0000B0'];
@@ -61,7 +63,7 @@ export default function VisualCalibration({mode='calibration'}:{mode?:'calibrati
   </div>
   <label className="block text-sm font-semibold">Viewing conditions (brightness, distance, angle, ambient light)<input className="mt-1 block min-h-[44px] w-full rounded-lg border border-slate-300 px-3 text-sm font-normal" value={conditions} maxLength={300} onChange={e=>setConditions(e.target.value)}/></label>
   {!!marks.length&&<div className="rounded-lg border border-slate-200 p-3 text-sm"><strong>{marks.length} manually marked positions</strong><ul className="mt-2 space-y-1">{marks.map((m,i)=><li key={i} className="flex justify-between gap-2">{m.pattern} · RGB {m.code} · {Math.round(m.x*100)}% x, {Math.round(m.y*100)}% y <button type="button" className="underline" onClick={()=>setMarks(old=>old.filter((_,j)=>i!==j))}>Remove {i+1}</button></li>)}</ul></div>}
-  <div className="flex flex-wrap gap-2"><button type="button" className={button} disabled={!seen.length} onClick={download}>Export visual observations JSON</button>{inspectionId()&&<button type="button" className={button} disabled={!seen.length} onClick={()=>setNotice(attachEvidence(mode==='panel'?'uniformity':'calibration',`Visual ${mode}: ${seen.length}/${steps.length} patterns viewed; ${marks.length} marked positions. Conditions: ${conditions}; observations: ${steps.map(s=>s.name+': '+outcomeLabels[outcomes[s.id]||'unrecorded']+' '+(after[s.id]||before[s.id]||'')).join('; ')}`)?'Attached to inspection.':'Could not attach evidence.')}>Attach visual observations</button>}</div><p role="status" className="text-sm text-slate-600">{notice}</p>
+  <div className="flex flex-wrap gap-2"><button type="button" className={button} disabled={!seen.length} onClick={download}>Export visual observations JSON</button>{inspectionId()&&<button type="button" className={button} disabled={!seen.length} onClick={()=>setNotice(attachEvidence(mode==='calibration'?'calibration':'uniformity',`Visual ${mode}: ${seen.length}/${steps.length} patterns viewed; ${marks.length} marked positions. Conditions: ${conditions}; observations: ${steps.map(s=>s.name+': '+outcomeLabels[outcomes[s.id]||'unrecorded']+' '+(after[s.id]||before[s.id]||'')).join('; ')}`)?'Attached to inspection.':'Could not attach evidence.')}>Attach visual observations</button>}</div><p role="status" className="text-sm text-slate-600">{notice}</p>
   {isActive&&<div role="dialog" aria-label="Visual comparison pattern" aria-modal="true" className="fixed inset-0 z-[100] bg-black overflow-hidden">
     <div className="absolute inset-0" onClick={mark} data-testid="visual-pattern">{renderPattern(step.id)}{marking&&marks.filter(m=>m.pattern===step.id&&m.code===stepCode).map((m,i)=><span key={i} className="absolute block w-5 h-5 rounded-full border-2 border-yellow-400 pointer-events-none -translate-x-1/2 -translate-y-1/2" style={{left:m.x*100+'%',top:m.y*100+'%'}}/>)}</div>
     <div className="absolute flex flex-wrap items-center gap-2 left-3 top-[max(12px,env(safe-area-inset-top))] right-3 pointer-events-none"><button data-fullscreen-test-exit type="button" className="pointer-events-auto min-h-[44px] rounded-lg bg-neutral-900 text-white px-4 py-2 font-semibold" onClick={stopTest}>Exit pattern</button>{['bleed','oled'].includes(step.id)&&<button type="button" className="pointer-events-auto min-h-[44px] rounded-lg bg-neutral-900 text-white px-3 py-2" aria-pressed={marking} onClick={()=>setMarking(v=>!v)}>{marking?'Stop marking':'Mark suspect area'}</button>}<span className="bg-neutral-900 text-white text-xs p-2 rounded">{step.name} · 20s max</span></div>
