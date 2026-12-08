@@ -21,6 +21,10 @@ const GhostingTest: React.FC = () => {
   const [pattern, setPattern] = useLocalStorage<Pattern>('ghosting-pattern', 'ufo');
   const [preset, setPreset] = useLocalStorage<Preset>('ghosting-preset', 'default');
   
+  const [compareCadence,setCompareCadence]=useState(false);
+  const [paused,setPaused]=useState(false);
+  const pausedRef=useRef(false);
+  useEffect(()=>{pausedRef.current=paused;},[paused]);
   const [fps, setFps] = useState(0);
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
 
@@ -29,6 +33,7 @@ const GhostingTest: React.FC = () => {
     setDirection('horizontal');
     setPattern('ufo');
     setPreset('default');
+    setCompareCadence(false);setPaused(false);
   };
 
   // Preset Configurations
@@ -56,6 +61,8 @@ const GhostingTest: React.FC = () => {
     let frameCount = 0;
     let lastFpsTime = lastTime;
     let pos = 0; // Generic position (x or y)
+    let elapsed=0;
+    const lanes=[{target:30,at:-Infinity,position:0},{target:60,at:-Infinity,position:0},{target:0,at:-Infinity,position:0}];
 
     const resize = () => {
       canvas.width = window.innerWidth;
@@ -105,7 +112,7 @@ const GhostingTest: React.FC = () => {
     };
 
     const render = (time: number) => {
-      const deltaTime = (time - lastTime) / 1000;
+      const deltaTime = Math.min(0.1,Math.max(0,(time - lastTime) / 1000));
       lastTime = time;
 
       // FPS Calculation
@@ -127,15 +134,17 @@ const GhostingTest: React.FC = () => {
       ctx.fillRect(0, 0, w, h);
 
       // 2. Update Position
-      pos += speed * deltaTime;
-      if (pos > limit + 150) pos = -150;
+      if(!pausedRef.current){elapsed+=deltaTime;pos=(elapsed*speed)%(limit+300)-150;}
+      const targets=[30,60,0];
+      if(compareCadence){for(const lane of lanes){if(!pausedRef.current&&(lane.target===0||elapsed-lane.at>=1/lane.target-0.0005)){lane.position=pos;lane.at=elapsed;}}}
 
       // 3. Draw Lanes (3 Lanes)
       const laneCount = 3;
       
       for (let i = 0; i < laneCount; i++) {
-         const laneColor = theme.lanes[i];
-         const objectColor = (preset === 'default' && i === 0) ? 'red' : (preset === 'default' && i === 1) ? 'green' : theme.obj;
+         const laneColor = compareCadence?'#202020':theme.lanes[i];
+         const objectColor = compareCadence?'white':(preset === 'default' && i === 0) ? 'red' : (preset === 'default' && i === 1) ? 'green' : theme.obj;
+         const lanePos=compareCadence?lanes[i].position:pos;
          
          if (isVert) {
             // Vertical Columns
@@ -143,15 +152,15 @@ const GhostingTest: React.FC = () => {
             const cx = i * colW + colW / 2;
             
             // Draw background strip if default mode
-            if (preset === 'default') {
+            if (preset === 'default'||compareCadence) {
                ctx.fillStyle = laneColor;
                ctx.fillRect(i * colW, 0, colW, h);
             }
 
             // Draw Object
-            if (pattern === 'ufo') drawUFO(cx, pos, objectColor);
-            else if (pattern === 'text') drawText(cx, pos, objectColor);
-            else drawBlock(cx, pos, objectColor);
+            if (pattern === 'ufo') drawUFO(cx, lanePos, objectColor);
+            else if (pattern === 'text') drawText(cx, lanePos, objectColor);
+            else drawBlock(cx, lanePos, objectColor);
 
          } else {
             // Horizontal Rows
@@ -159,18 +168,19 @@ const GhostingTest: React.FC = () => {
             const cy = i * rowH + rowH / 2;
 
              // Draw background strip if default mode
-            if (preset === 'default') {
+            if (preset === 'default'||compareCadence) {
                ctx.fillStyle = laneColor;
                ctx.fillRect(0, i * rowH, w, rowH);
             }
 
             // Draw Object
-            if (pattern === 'ufo') drawUFO(pos, cy, objectColor);
-            else if (pattern === 'text') drawText(pos, cy, objectColor);
-            else drawBlock(pos, cy, objectColor);
+            if (pattern === 'ufo') drawUFO(lanePos, cy, objectColor);
+            else if (pattern === 'text') drawText(lanePos, cy, objectColor);
+            else drawBlock(lanePos, cy, objectColor);
          }
       }
 
+      if(compareCadence){ctx.fillStyle='#C5F277';ctx.font='14px monospace';ctx.textAlign='left';ctx.textBaseline='top';targets.forEach((t,i)=>ctx.fillText(t?t+' updates/s target':'Native callbacks',isVert?i*w/3+8:12,isVert?95:i*h/3+Math.min(90,h/10)));}
       // 4. Draw Static Grid Lines (for reference)
       ctx.strokeStyle = 'rgba(255,255,255,0.1)';
       ctx.lineWidth = 1;
@@ -195,7 +205,7 @@ const GhostingTest: React.FC = () => {
       window.removeEventListener('resize', resize);
       cancelAnimationFrame(animationFrameId);
     };
-  }, [isActive, speed, direction, pattern, preset]);
+  }, [isActive, speed, direction, pattern, preset, compareCadence]);
 
   // Render Fullscreen Tool
   if (isActive) {
@@ -241,6 +251,7 @@ const GhostingTest: React.FC = () => {
                 </div>
 
                 <div className="p-5 space-y-8 flex-1">
+                   <div className="space-y-3"><label className="flex items-center gap-2 text-sm font-semibold"><input type="checkbox" checked={compareCadence} onChange={e=>setCompareCadence(e.target.checked)}/> Compare update rates</label><p className="text-xs text-neutral-600">Identical colors and speed; 30 and 60 target updates/s versus native browser callbacks. Actual updates may be lower and uneven, especially on slower displays.</p><button type="button" aria-pressed={paused} onClick={()=>setPaused(v=>!v)} className="min-h-[44px] w-full rounded-lg border border-neutral-300 px-3 text-sm font-semibold">{paused?'Resume motion':'Pause motion'}</button></div>
                    {/* Speed Control */}
                    <div className="space-y-3">
                       <div className="flex justify-between items-end">
@@ -332,7 +343,7 @@ const GhostingTest: React.FC = () => {
                 {/* Footer Report Actions */}
                 <div className="p-5 border-t border-neutral-100 bg-neutral-50 space-y-4">
                   
-                  <TestResultControls testId="ghosting" testName="Ghosting / Motion Blur" conditions={`${speed} CSS px/s; ${direction}; ${pattern}; ${preset}; browser FPS estimate ${fps || "not sampled"}`} />
+                  <TestResultControls testId="ghosting" testName="Ghosting / Motion Blur" conditions={`${speed} CSS px/s; ${direction}; ${pattern}; ${preset}; ${compareCadence?'30/60/native comparison':'standard lanes'}; browser FPS estimate ${fps || "not sampled"}`} />
 
                   <button 
                     onClick={resetSettings}

@@ -7,6 +7,8 @@ const PQ='data:image/avif;base64,AAAAIGZ0eXBhdmlmAAAAAGF2aWZtaWYxbWlhZk1BMUEAAAD
 export default function HDRCheck(){
  const [cap,setCap]=useState({display:'Unknown',video:'Unknown',gamut:'Unknown'});
  const [show,setShow]=useState(false);
+ const [mode,setMode]=useState<'pq'|'compare'|'gamut'>('pq');
+ const [observation,setObservation]=useState('');
  const [decode,setDecode]=useState('Not attempted');
  const [notice,setNotice]=useState('');
  const [linked,setLinked]=useState(false);
@@ -21,11 +23,15 @@ export default function HDRCheck(){
  return <div className="space-y-4">
   <p className="text-sm text-slate-600">Browser-reported capabilities are not proof that HDR is active. Color-gamut queries do not measure panel coverage or accuracy.</p>
   <dl className="grid gap-3 sm:grid-cols-3">{[['Display dynamic range',cap.display],['Video dynamic range',cap.video],['Reported gamut',cap.gamut]].map(([k,v])=><div key={k} className="rounded-xl border border-slate-200 p-4"><dt className="text-xs text-slate-500">{k}</dt><dd className="mt-2 font-semibold text-slate-900">{v}</dd></div>)}</dl>
+  <fieldset className="rounded-xl border border-slate-200 p-3"><legend className="px-2 text-sm font-semibold">Reference mode</legend><div className="flex flex-wrap gap-2">{(['pq','compare','gamut'] as const).map(m=><button key={m} type="button" disabled={show} aria-pressed={mode===m} onClick={()=>{setMode(m);setDecode('Not attempted');}} className={'min-h-[44px] rounded-lg border border-slate-300 px-3 text-sm '+(mode===m?'bg-[#EDF5E9] font-bold':'bg-white')}>{({pq:'PQ highlights',compare:'SDR / PQ reference',gamut:'Gamut reference'})[m]}</button>)}</div></fieldset>
   <button type="button" className="min-h-[44px] rounded-lg bg-[#31583F] px-4 py-2 font-semibold text-white" onClick={()=>{if(show){setShow(false);}else{setDecode('Loading PQ image');setShow(true);}}}>{show?'Hide HDR pattern':'Show HDR PQ pattern (15 seconds)'}</button>
+  {show&&mode==='compare'&&<div className="max-w-sm rounded-xl border border-slate-200 bg-black p-3 text-white"><p className="mb-2 text-xs">SDR encoded RGB reference (not matched luminance)</p><div className="grid h-16 grid-cols-4">{[128,170,212,255].map(n=><div key={n} style={{backgroundColor:'rgb('+n+','+n+','+n+')'}}/>)}</div><div className="grid grid-cols-4 text-center text-xs">{[128,170,212,255].map(n=><span key={n}>{n}</span>)}</div></div>}
+  {show&&mode==='gamut'&&<div className="max-w-sm rounded-xl border border-slate-200 bg-white p-3"><p className="text-xs text-slate-600">CSS sRGB and Display-P3 reference (may be clipped or mapped). No measured gamut coverage.</p>{['red','green','blue'].map((name,i)=><div key={name} className="mt-2 grid grid-cols-2 gap-1"><div className="h-12 rounded" style={{backgroundColor:['rgb(255,0,0)','rgb(0,255,0)','rgb(0,0,255)'][i]}}/><div className="h-12 rounded border border-slate-300" style={{backgroundColor:['color(display-p3 1 0 0)','color(display-p3 0 1 0)','color(display-p3 0 0 1)'][i]}}/></div>)}<div className="grid grid-cols-2 text-center text-xs"><span>sRGB</span><span>Display-P3 (if supported)</span></div></div>}
   {show&&<div className="max-w-sm rounded-xl border border-slate-200 bg-black p-3 text-white"><img src={PQ} width={128} height={32} className="w-full h-auto" alt="Four encoded PQ grayscale patches: 100, 200, 400 and 600 nominal nits" onLoad={()=>setDecode('AVIF decoded; output HDR not verified')} onError={()=>{setDecode('AVIF decoding unavailable');setShow(false);}}/><div className="mt-2 grid grid-cols-4 text-center text-xs"><span>100</span><span>200</span><span>400</span><span>600</span></div></div>}
   <p role="status" data-testid="hdr-decode" className="text-sm font-medium text-slate-700">{decode}</p>
   <p className="text-sm text-slate-600">The original 10-bit AVIF uses BT.2020 / PQ. Numbers label encoded reference luminance only, not actual screen nits. SDR tone mapping can make the pattern visible even without HDR. Use ordinary brightness; the small pattern closes automatically. Do not use it to calibrate brightness or certify a panel.</p>
-  {linked&&<button type="button" className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold" onClick={()=>setNotice(attachEvidence('hdr',`Display: ${cap.display}; video: ${cap.video}; gamut: ${cap.gamut}; ${decode}`)?'HDR observations attached.':'Could not attach.')}>Attach to inspection</button>}
+  <label className="block text-sm font-semibold">Visual observations<textarea className="mt-1 block w-full rounded-lg border border-slate-300 p-2 font-normal" rows={2} maxLength={500} value={observation} onChange={e=>setObservation(e.target.value)} placeholder="Which patches look distinct? Any apparent clipping or tint?"/></label>
+  {linked&&<button type="button" className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold" onClick={()=>setNotice(attachEvidence('hdr',`Display: ${cap.display}; video: ${cap.video}; gamut: ${cap.gamut}; ${decode}; mode ${mode}; visual notes ${observation}`)?'HDR observations attached.':'Could not attach.')}>Attach to inspection</button>}
   {notice&&<p role="status">{notice}</p>}
  </div>;
 }

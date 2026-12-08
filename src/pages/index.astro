@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ScreenInspection from '../../components/tests/ScreenInspection';
 import InspectionWorkspace from '../../components/common/InspectionWorkspace';
+import ToolSearch from '../../components/common/ToolSearch';
 import { SEO_LANDING_PAGES } from '../../data/seoLandingPages';
 import { BLOG_POSTS } from '../../data/blog';
 import { MENU_ITEMS } from '../../data/menu';
@@ -38,6 +39,7 @@ for (const item of MENU_ITEMS) {
  }
 }
 const additionalToolCount=moreToolGroups.reduce((total,g)=>total+g.items.length,0);
+const searchableTools=[{title:'Dead pixel test',path:'/',description:'Screen inspection'},...topLinks.map(t=>({title:t.name,path:t.path.replace(/\/$/,'')||'/',description:t.sub})),...moreToolGroups.flatMap(g=>g.items.map(t=>({...t,group:g.title})))];
 const isCloudflarePreview = process.env.CF_PAGES === '1' && !!process.env.CF_PAGES_BRANCH && process.env.CF_PAGES_BRANCH !== 'main';
 const publicSiteUrl=!isCloudflarePreview && import.meta.env.PUBLIC_SITE_URL ? new URL(import.meta.env.PUBLIC_SITE_URL).origin : undefined;
 // This date describes the human-reviewed explanatory material, not the site's
@@ -171,6 +173,7 @@ const schema={
         <div><p class="ui-overline">EXPLORE / SCREEN & DEVICE TOOLS</p><h2 id="tool-library-heading">More display and device tests</h2></div>
         <p>Choose the test that matches what you see. Each opens its own guided workflow.</p>
       </div>
+      <ToolSearch client:visible tools={searchableTools}/>
       <div class="ui-tools-grid">
         {topLinks.map((link,i) => <a href={link.path.replace(/\/$/,'') || '/'} class:list={["ui-feature-card",i===0?"ui-feature-card-primary":""]}>
           <div class="ui-feature-card-top"><span class="ui-card-index">{String(i+1).padStart(2,'0')} / {i<7?'SCREEN CHECK':'DEVICE TOOL'}</span><span class="ui-card-arrow" aria-hidden="true">↗</span></div>
