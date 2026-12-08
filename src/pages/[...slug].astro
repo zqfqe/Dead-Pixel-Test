@@ -4,6 +4,7 @@ import SiteInformation from '../components/SiteInformation.astro';
 import App, { ToolWorkspace } from '../../App';
 import ScreenInspection from '../../components/tests/ScreenInspection';
 import RefreshRateTest from '../../components/tests/RefreshRateTest';
+import HDRCheck from '../../components/tests/HDRCheck';
 import LocalDimmingTest from '../../components/tests/LocalDimmingTest';
 import { BLOG_POSTS } from '../../data/blog';
 import { MENU_ITEMS } from '../../data/menu';
@@ -841,6 +842,7 @@ const canonicalPath=normalized==='/tests/dead-pixel'?'/':newPage?.path||route;
       </div>
       <p class="mt-4 text-sm leading-7 text-[#344256]">{isBR?'Regras de troca variam por fabricante e modelo.':'Return policies vary by manufacturer and model.'} <a href={isBR?'https://www.dell.com/support/kbdoc/pt-br/000126004/diretrizes-de-pixels-da-tela-dell':'https://www.dell.com/support/kbdoc/en-us/000126004/dell-display-pixel-guidelines'} target="_blank" rel="noopener noreferrer" class="font-semibold text-[#125CC9] underline underline-offset-4">{symptomDecision.source}</a>.</p>
     </section>}
+    {normalized==='/screen-contrast-test' && <section id="hdr-test" class="mt-12 rounded-xl border border-[#DCE3EA] bg-white p-5 md:p-8"><h2 class="mb-3 text-2xl font-bold">HDR capability &amp; PQ image test</h2><p class="mb-5 text-[#344256]">Check browser-reported dynamic range and inspect a real HDR-encoded image. This is a visual check, not a measurement of panel luminance.</p><HDRCheck client:visible /><p class="mt-4 text-sm"><a class="underline text-[#125CC9]" href="https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@media/dynamic-range" target="_blank" rel="noopener noreferrer">Browser dynamic-range documentation</a></p></section>}
     {normalized==='/image-retention-test' && <section class="mt-12 rounded-xl border border-[#DCE3EA] bg-white p-6" aria-label="Manufacturer OLED care resources">
       <h2 class="text-2xl font-bold text-[#101827]">Manufacturer OLED panel-care guides</h2>
       <p class="mt-3 max-w-3xl leading-7 text-[#344256]">Built-in Pixel Refresh and Image Cleaning are device-specific maintenance functions, not features of this website. Check your model's manual before using them. The visual patterns above cannot repair image retention, determine permanent burn-in, or replace warranty service.</p>
