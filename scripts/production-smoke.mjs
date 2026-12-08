@@ -1,6 +1,8 @@
 // Live HTTP/SEO invariants for the verified custom domain. These checks do
 // not prove that a particular GitHub commit has finished deploying or that
 // Google has indexed or ranked a page.
+import {readFileSync} from 'node:fs';
+const contentDates=JSON.parse(readFileSync('data/contentDates.json','utf8'));
 const origin = 'https://deadpixeltest.cc';
 const configured = process.env.PUBLIC_SITE_URL?.trim();
 if (configured && new URL(configured).origin !== origin) {
@@ -87,11 +89,26 @@ const robots=robotsRes?.ok ? await robotsRes.text() : '';
 const locs=[...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]);
 if (locs.length!==50) failures.push('V1.2 sitemap should have 50 indexable URLs; got '+locs.length);
 if (new Set(locs).size!==locs.length) failures.push('Duplicate sitemap <loc> entries');
+const datesSeen=new Set();
+for(const entry of sitemap.matchAll(/<url>([\s\S]*?)<\/url>/g)){
+ const loc=entry[1].match(/<loc>([^<]+)<\/loc>/)?.[1];if(!loc)continue;
+ const path=new URL(loc).pathname,actual=entry[1].match(/<lastmod>([^<]+)<\/lastmod>/)?.[1];
+ if(actual!==contentDates.modified[path])failures.push('Invalid sitemap lastmod '+path);
+ if(actual)datesSeen.add(path);
+}
+for(const path of Object.keys(contentDates.modified))if(!datesSeen.has(path))failures.push('Missing dated URL '+path);
 for (const loc of locs) {
   if (!loc.startsWith(origin+'/')) failures.push('Sitemap contains wrong origin: '+loc);
 }
 for (const path of indexed) {
   if (!locs.includes(origin+path)) failures.push('Sitemap missing published index URL '+path);
+}
+for(const path of ['/monitor-color-calibration','/oled-screen-test','/hdr-test']){
+ const response=await request(path);if(!response)continue;
+ const html=await response.text();
+ if(response.status!==200||response.url!==origin+path)failures.push(path+': candidate HTTP mismatch');
+ if(!html.includes('name="robots" content="noindex,nofollow"')||locs.includes(origin+path))failures.push(path+': candidate index gate failed');
+ if(!html.includes('data-specialist-evidence')||!html.includes('href="'+origin+path+'"'))failures.push(path+': candidate content/canonical missing');
 }
 if (!robots.includes('Sitemap: '+origin+'/sitemap.xml'))
   failures.push('robots.txt does not advertise the production sitemap');

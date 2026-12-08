@@ -1,5 +1,8 @@
 // Run only after verifying the expected commit's /site-release.json marker.
 // This tests production *content*, not just route existence or canonical tags.
+import {readFileSync} from 'node:fs';
+const contentDates=JSON.parse(readFileSync('data/contentDates.json','utf8'));
+const focusedAnswers=JSON.parse(readFileSync('data/focusedAnswers.json','utf8'));
 const origin = 'https://deadpixeltest.cc';
 const pages=[
   '/', '/laptop-screen-dead-pixel-test', '/dead-pixel-fixer',
@@ -40,7 +43,7 @@ const inspect=async(path)=>{
     const brand=typed.find(x=>x['@type']==='Organization' && x.name==='DeadPixelTest');
     const validAuthor=entry?.author?.name==='DeadPixelTest' ||
       (Boolean(brand?.['@id']) && entry?.author?.['@id']===brand['@id']);
-    if(!entry || !validAuthor || entry.dateModified!=='2026-11-09')
+    if(!entry || !validAuthor || entry.dateModified!==(contentDates.modified[path]||'2026-11-09'))
       failures.push(path+' source data has missing author or dateModified');
     if(path==='/'){
       const app=typed.find(x=>x['@type']==='WebApplication');
@@ -95,6 +98,23 @@ for(const slug of [
       !html.includes('Reviewed <time datetime="2026-11-09">November 9, 2026</time>'))
     failures.push('Blog editorial schema/content mismatch '+slug);
  }catch(error){failures.push('Blog provenance check '+slug+': '+String(error))}
+}
+for(const [path,entry] of Object.entries(focusedAnswers)){
+ try{
+  const response=await fetch(origin+path,{cache:'no-store',signal:AbortSignal.timeout(15000)});
+  if(!response.ok)throw Error('HTTP '+response.status);
+  const html=await response.text();
+  const page=graph(html).find(node=>node['@type']==='WebPage');
+  if(!html.includes('data-focused-answer')||!html.includes(entry.question)||!html.includes('datetime="'+contentDates.modified[path]+'"')||page?.dateModified!==contentDates.modified[path])failures.push('Focused GEO evidence mismatch '+path);
+ }catch(error){failures.push(path+' focused GEO: '+error)}
+}
+for(const path of ['/monitor-color-calibration','/oled-screen-test','/hdr-test']){
+ try{
+  const response=await fetch(origin+path,{cache:'no-store',signal:AbortSignal.timeout(15000)});
+  if(!response.ok)throw Error('HTTP '+response.status);
+  const html=await response.text(),nodes=graph(html),page=nodes.find(n=>n['@type']==='WebPage'),app=nodes.find(n=>n['@type']==='WebApplication');
+  if(!page||!app||page.url!==origin+path||page.mainEntity?.['@id']!==app['@id']||!html.includes('data-original-reference')||!html.includes('href="'+page.citation+'"'))failures.push('Specialist GEO reference/schema mismatch '+path);
+ }catch(error){failures.push(path+' specialist GEO: '+error)}
 }
 if(failures.length){
   for(const problem of failures)console.error('FAIL '+problem);

@@ -1,0 +1,7 @@
+---
+import {DISPLAY_TOPICS,relatedDisplayTests} from '../../data/displayTopics';
+interface Props {path:string; all?:boolean}
+const {path,all=false}=Astro.props;
+const related=relatedDisplayTests(path);
+---
+{(all||related.length>0)&&<section data-display-topic-links class="mt-8 rounded-xl border border-[#DCE3EA] bg-white p-5 md:p-7" aria-label="Choose a related display test"><h2 class="text-xl font-bold">{all?'Choose the test that matches your screen problem':'Choose the next focused test'}</h2><p class="mt-2 text-sm leading-6 text-[#344256]">Start with the symptom or setting you want to check.</p><div class="mt-4 grid gap-5 md:grid-cols-3">{(all?DISPLAY_TOPICS:[{title:'Related checks',links:related}]).map(group=><div><h3 class="text-sm font-semibold text-[#31583F]">{group.title}</h3><ul class="mt-3 space-y-3">{group.links.filter(link=>link[0]!==path).map(([href,label,description])=><li><a class="font-semibold text-[#31583F] underline underline-offset-4" href={href}>{label}</a><p class="mt-1 text-sm leading-5 text-[#475569]">{description}</p></li>)}</ul></div>)}</div></section>}

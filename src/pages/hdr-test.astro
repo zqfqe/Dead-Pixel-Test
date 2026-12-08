@@ -1,13 +1,19 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import SpecialistEvidence from '../components/SpecialistEvidence.astro';
+import {specialistSchema} from '../../data/specialistSchema';
 import HDRCheck from '../../components/tests/HDRCheck';
+const preview=process.env.CF_PAGES==='1'&&!!process.env.CF_PAGES_BRANCH&&process.env.CF_PAGES_BRANCH!=='main';
+const origin=!preview&&import.meta.env.PUBLIC_SITE_URL?new URL(import.meta.env.PUBLIC_SITE_URL).origin:undefined;
+const schema=specialistSchema(origin,"/hdr-test","HDR Test – Browser HDR Capability and PQ Highlights","Check browser-reported HDR and wide-gamut support, compare encoded PQ highlights and SDR references, and record visual observations.","https://github.com/zqfqe/Dead-Pixel-Test/blob/main/components/tests/HDRCheck.tsx","/media/references/pq-reference-map.svg");
 ---
-<BaseLayout title="HDR Test – Browser HDR Capability and PQ Highlights" description="Check browser-reported HDR and wide-gamut support, compare encoded PQ highlights and SDR references, and record visual observations." canonicalPath="/hdr-test" noindex={true}>
+<BaseLayout title="HDR Test – Browser HDR Capability and PQ Highlights" description="Check browser-reported HDR and wide-gamut support, compare encoded PQ highlights and SDR references, and record visual observations." canonicalPath="/hdr-test" noindex={true} schema={schema}>
  <main id="main-content" tabindex="-1" class="ui-site-main max-w-6xl mx-auto px-4 pt-7 md:px-8 md:pt-10">
   <nav aria-label="Breadcrumb" class="ui-breadcrumb mb-7"><a href="/">Home</a><span aria-hidden="true">/</span><span aria-current="page">HDR Test</span></nav>
   <header class="lab-specialist-hero rounded-2xl border border-[#34433D] bg-[#17221F] px-5 py-7 text-white md:px-9 md:py-10"><p class="text-xs font-bold uppercase tracking-widest text-[#DCEFD0]">Display Lab / HDR</p><h1 class="mt-3 text-3xl font-bold tracking-tight md:text-5xl">HDR Test</h1><p class="mt-4 max-w-3xl leading-7 text-[#DCE8E0]">Compare browser-reported capabilities and original encoded PQ highlight references. This is a visual check, not a measurement of display brightness.</p></header>
   <section id="hdr-test" aria-label="HDR test workbench" class="mt-5 min-w-0 rounded-2xl border border-[#DCE3EA] bg-white p-4 md:p-7"><HDRCheck client:load /><noscript><p>Enable JavaScript to view capabilities and reference patterns.</p></noscript></section>
   <section class="mt-8 grid gap-4 md:grid-cols-2"><article class="rounded-xl border border-[#DCE3EA] bg-white p-5"><h2 class="text-xl font-bold">How to run the HDR check</h2><ol class="mt-3 list-decimal space-y-3 pl-5 text-sm leading-6"><li>Move the browser to the display you want to check and review operating-system HDR settings.</li><li>Read the browser capability reports. Select the smaller reference first and use ordinary brightness.</li><li>Compare PQ patches, then SDR and CSS color references. Record what is visible.</li><li>Repeat after a display setting change under the same conditions; export observations.</li></ol></article><article class="rounded-xl border border-[#DCE3EA] bg-white p-5"><h2 class="text-xl font-bold">What this cannot prove</h2><p class="mt-3 text-sm leading-6">AVIF decoding, a high dynamic-range media query and visible highlights do not prove physical HDR output. SDR tone mapping, operating-system settings and browser color processing can change the result. Encoded nominal luminance values are not measured screen brightness.</p></article></section>
   <section class="mt-8 rounded-xl border border-[#DCE3EA] bg-white p-5"><h2 class="text-xl font-bold">Related focused tests</h2><ul class="mt-3 flex flex-wrap gap-4 text-sm"><li><a href="/screen-contrast-test" class="font-semibold underline text-[#31583F]">Contrast test</a></li><li><a href="/tests/local-dimming" class="font-semibold underline text-[#31583F]">Local dimming test</a></li><li><a href="/tests/color-gradient" class="font-semibold underline text-[#31583F]">Gradient test</a></li></ul></section>
+ <SpecialistEvidence path="/hdr-test" />
  </main>
 </BaseLayout>

@@ -1,6 +1,10 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import SiteInformation from '../components/SiteInformation.astro';
+import DisplayTopicLinks from '../components/DisplayTopicLinks.astro';
+import ReferenceFigure from '../components/ReferenceFigure.astro';
+import contentDates from '../../data/contentDates.json';
+import focusedAnswers from '../../data/focusedAnswers.json';
 import App, { ToolWorkspace } from '../../App';
 import ScreenInspection from '../../components/tests/ScreenInspection';
 import RefreshRateTest from '../../components/tests/RefreshRateTest';
@@ -706,12 +710,15 @@ const toolSources: Record<string,{url:string;name:string;context:string}> = {
   }
 };
 const toolSource=toolSources[normalized];
+const focusedAnswer=(focusedAnswers as Record<string,{question:string;answer:string;checks:string[];limit:string}>)[normalized];
+const contentModified=(contentDates.modified as Record<string,string>)[normalized];
 const toolSchema=useToolWorkspace && toolGuide ? {
  '@context':'https://schema.org',
  '@graph':[
   {'@type':'WebPage',name:toolHeading,description,inLanguage:'en',
    ...(schemaUrl(normalized)?{'@id':schemaUrl(normalized)+'#webpage',url:schemaUrl(normalized),isPartOf:{'@id':schemaUrl('/')+'#website'},mainEntity:{'@id':schemaUrl(normalized)+'#application'}}:{}),
    author:editorialAuthor,publisher:editorialAuthor,
+   ...(contentModified?{dateModified:contentModified}:{}),
    ...(toolSource?{citation:toolSource.url}:{})},
   {'@type':'WebApplication',name:toolHeading,description:toolGuide.intro,
    ...(schemaUrl(normalized)?{'@id':schemaUrl(normalized)+'#application',url:schemaUrl(normalized)}:{}),
@@ -881,6 +888,7 @@ const canonicalPath=normalized==='/tests/dead-pixel'?'/':newPage?.path||route;
       <span class="text-[#475569]">{isBR?'Outros idiomas:':'Other language:'}</span>
       <a href={switchLocaleHref} hreflang={isBR?'en':'pt-BR'} class="ui-locale-action min-h-[44px] rounded-lg border border-[#DCE3EA] px-4 py-3">{isBR?(localePair?'English':'English (home page)'):(localePair?'Português (Brasil)':'Português (página inicial)')}</a>
     </nav>
+    {!isBR&&<DisplayTopicLinks path={normalized} />}
     <section class="ui-content-section mt-12" aria-label={isBR?'Testes relacionados':'Related tests'}>
       <p class="ui-overline">{isBR?'PRÓXIMO / OUTRAS FERRAMENTAS':'NEXT / OTHER TOOLS'}</p>
       <h2 class="text-2xl font-bold mb-5">{isBR?'Testes relacionados':'Related tests'}</h2>
@@ -900,6 +908,7 @@ const canonicalPath=normalized==='/tests/dead-pixel'?'/':newPage?.path||route;
       <p class="text-[#475569] leading-8">{article.excerpt}</p>
       <div class="mt-8 blog-article" set:html={article.content} />
     </article>
+    <DisplayTopicLinks path={normalized} />
     <a href="/" class="inline-block text-[#125CC9] mt-5">Open the dead pixel test →</a>
   </main>
 ) : blogIndex ? (
@@ -925,6 +934,7 @@ const canonicalPath=normalized==='/tests/dead-pixel'?'/':newPage?.path||route;
       </div>
     </header>
     {normalized==='/tests/uniformity' && <section id="oled-panel-check" class="mt-8 rounded-xl border border-[#DCE3EA] bg-white p-5 md:p-8"><h2 class="mb-3 text-2xl font-bold">Backlight bleed and OLED low-gray test</h2><p class="mb-4 text-sm text-[#344256]">Inspect a black screen, low-gray encoded levels and grayscale patterns; note suspect positions and viewing conditions. No automatic hardware diagnosis.</p><VisualCalibration client:only="react" mode="panel" /></section>}
+    {focusedAnswer&&<section data-focused-answer class="mt-8 rounded-xl border border-[#DCE3EA] bg-white p-5 md:p-7" aria-labelledby="focused-answer-heading"><p class="text-xs font-bold uppercase tracking-wide text-[#31583F]">IN BRIEF / DIRECT ANSWER</p><h2 id="focused-answer-heading" class="mt-2 text-xl font-bold">{focusedAnswer.question}</h2><p class="mt-3 text-sm leading-7 text-[#344256]">{focusedAnswer.answer}</p><ul class="mt-3 list-disc space-y-2 pl-5 text-sm leading-6">{focusedAnswer.checks.map(check=><li>{check}</li>)}</ul><p class="mt-4 text-sm leading-6"><strong>What this cannot prove:</strong> {focusedAnswer.limit}</p><ReferenceFigure path={normalized} /><p class="mt-3 text-xs text-[#475569]">Content updated <time datetime={contentModified}>December 8, 2026</time> by <a href="/about" rel="author" class="underline">DeadPixelTest</a>.</p></section>}
     <section id="tool-guide" aria-labelledby="tool-guide-heading" class="ui-content-section mt-8 rounded-2xl border border-[#DCE3EA] bg-white p-5 md:p-8">
       <h2 id="tool-guide-heading" class="text-2xl font-bold">{toolGuide.heading}</h2>
       <p class="mt-3 max-w-3xl text-[#344256] leading-7">{toolGuide.intro}</p>
@@ -945,6 +955,7 @@ const canonicalPath=normalized==='/tests/dead-pixel'?'/':newPage?.path||route;
       <p class="mt-5 text-xs leading-6 text-[#475569]" data-tool-provenance>Explanation by <a href="/about" rel="author" class="font-semibold text-[#125CC9] underline">DeadPixelTest</a>. <a href="/about#reference-method-heading" class="text-[#125CC9] underline">Testing and source methodology</a>.</p>
       {normalized==='/tests/contrast' && <p class="mt-6"><a class="font-semibold underline text-[#31583F]" href="/screen-contrast-test">Screen Contrast &amp; Grayscale Test</a></p>}
     </section>
+    <DisplayTopicLinks path={normalized} />
     <details id="tool-directory" class="mt-8 scroll-mt-28 rounded-2xl border border-[#DCE3EA] bg-white p-5">
       <summary class="cursor-pointer py-2 font-semibold">Browse all tools</summary>
       <nav aria-label="Tool directory" class="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">

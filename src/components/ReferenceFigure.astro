@@ -1,0 +1,6 @@
+---
+import references from '../../data/referenceFigures.json';
+interface Props {path:string}
+const entry=(references as Record<string,{src:string;alt:string;caption:string}>)[Astro.props.path];
+---
+{entry&&<figure data-original-reference class="mt-5"><img src={entry.src} alt={entry.alt} width="960" height="240" loading="lazy" decoding="async" class="w-full h-auto rounded-lg"/><figcaption class="mt-2 text-sm leading-6 text-[#475569]">{entry.caption} <a href={entry.src} download class="font-semibold underline">Download reference diagram (SVG)</a>.</figcaption></figure>}

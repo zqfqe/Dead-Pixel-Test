@@ -13,6 +13,8 @@ for(const path of ['/monitor-color-calibration','/oled-screen-test','/hdr-test']
  if(!/name="robots" content="noindex,nofollow"/.test(html))errors.push('Specialist candidate must remain noindex '+path);
  if(locs.some(loc=>{try{return new URL(loc).pathname.replace(/\/$/,'')===path;}catch{return false;}}))errors.push('Specialist candidate unexpectedly in sitemap '+path);
  if((html.match(/<h1[\s>]/gi)||[]).length!==1)errors.push('Specialist candidate must have one H1 '+path);
+ if(!html.includes('data-specialist-evidence')||!html.includes('id="specialist-evidence-heading"')||!html.includes('rel="author"'))errors.push('Missing specialist static reference '+path);
+ if(!readFileSync('dist/index.html','utf8').includes('href="'+path+'"'))errors.push('Missing homepage specialist link '+path);
 }
 const taskSpecificGuides=new Map([
  ['/laptop-screen-dead-pixel-test/','Laptop screen symptoms: what to check next'],
@@ -70,7 +72,21 @@ for(const path of [...priority,...planned]){
 }
 if(origin){if(!robots.includes(origin+'/sitemap.xml'))errors.push('robots sitemap mismatch');}
 else if(locs.length||/Sitemap:/i.test(robots))errors.push('Domainless sitemap/robots leaks an origin');
-if(xml.includes('<lastmod>'))errors.push('Unverified lastmod');
+const contentDates=JSON.parse(readFileSync('data/contentDates.json','utf8'));
+const focusedAnswers=JSON.parse(readFileSync('data/focusedAnswers.json','utf8'));
+const modifiedSeen=new Set();
+for(const entry of xml.matchAll(/<url>([\s\S]*?)<\/url>/g)){
+ const loc=entry[1].match(/<loc>([^<]+)<\/loc>/)?.[1];if(!loc)continue;
+ const path=new URL(loc).pathname;
+ const actual=entry[1].match(/<lastmod>([^<]+)<\/lastmod>/)?.[1];
+ if(actual!==contentDates.modified[path])errors.push('Unverified or missing lastmod '+path);
+ if(actual)modifiedSeen.add(path);
+}
+if(origin)for(const path of Object.keys(contentDates.modified))if(!modifiedSeen.has(path))errors.push('Missing dated sitemap entry '+path);
+for(const [path,entry] of Object.entries(focusedAnswers)){
+ const html=readFileSync(join('dist',path.slice(1)+'.html'),'utf8');
+ if(!html.includes('data-focused-answer')||!html.includes(entry.question)||!html.includes('What this cannot prove:')||!html.includes('datetime="'+contentDates.modified[path]+'"'))errors.push('Missing focused answer or provenance '+path);
+}
 
 if(origin){
  // Every advertised Sitemap location must be a real, indexable, self-canonical static HTML page.
@@ -223,6 +239,19 @@ if(!logoTag || !/\balt="DeadPixelTest home"/.test(logoTag))
  errors.push('Homepage brand image missing functional alt');
 if(!homeHtml.includes('<span aria-hidden="true">DeadPixelTest</span>'))
  errors.push('Homepage brand accessible link name may be duplicated');
+// All JSON-LD blocks must parse; reject unsupported rating claims and malformed JSON.
+for(const path of [...locs.map(loc=>new URL(loc).pathname),'/monitor-color-calibration','/oled-screen-test','/hdr-test']){
+ const file=join('dist',path==='/'?'index.html':path.slice(1)+'.html');if(!existsSync(file))continue;
+ const html=readFileSync(file,'utf8');
+ for(const match of html.matchAll(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)){
+  try{const data=JSON.parse(match[1]);for(const node of data['@graph']||[data])if(node.aggregateRating||node.review||node.ratingValue)errors.push('Unsupported rating claims '+path);}catch{errors.push('Invalid JSON-LD '+path);}
+ }
+}
+const referenceFigures=JSON.parse(readFileSync('data/referenceFigures.json','utf8'));
+for(const [path,figure] of Object.entries(referenceFigures)){
+ const html=readFileSync(join('dist',path.slice(1)+'.html'),'utf8');
+ if(!html.includes('data-original-reference')||!html.includes('src="'+figure.src+'"')||!existsSync(join('dist',figure.src.slice(1))))errors.push('Missing original reference figure '+path);
+}
 const homepageReview=homeHtml.match(/<time\b[^>]*datetime="2026-11-09"[^>]*>November 9, 2026<\/time>/);
 if(!homepageReview || !homeHtml.includes('data-editorial-review') ||
    !homeHtml.includes('href="/about" rel="author"') ||
@@ -245,7 +274,7 @@ if(origin){
      appNode.creator?.['@id']!==orgNode?.['@id'])
   errors.push('Application missing its actual source repository and creator identity');
  if(!webNode || webNode.author?.['@id']!==orgNode?.['@id'] ||
-     webNode.dateModified!=='2026-11-09' ||
+     webNode.dateModified!==contentDates.modified['/'] ||
      webNode.citation!=='https://www.dell.com/support/kbdoc/en-us/000126004/dell-display-pixel-guidelines')
   errors.push('Homepage WebPage metadata not grounded in visible review / citation');
 }
@@ -284,12 +313,20 @@ for(const path of migratedWorkspaces){
  const crumbs=nodes.find(x=>x['@type']==='BreadcrumbList');
  if(!page||!app||!crumbs||app.creator?.name!=='DeadPixelTest'||page.author?.name!=='DeadPixelTest')
   errors.push('Missing grounded workspace entities '+path);
+ if(contentDates.modified[path]&&page?.dateModified!==contentDates.modified[path])errors.push('Workspace modified date mismatch '+path);
  if(!html.includes('data-tool-provenance')||!html.includes('rel="author"'))
   errors.push('Missing visible workspace attribution '+path);
  if(origin&&(page?.url!==origin+path||app?.url!==origin+path||page?.mainEntity?.['@id']!==app?.['@id']))
   errors.push('Workspace entity URL mismatch '+path);
  if(page?.citation&&!html.includes('href="'+page.citation+'"'))
   errors.push('Workspace citation is not visible '+path);
+}
+for(const path of ['/monitor-color-calibration','/oled-screen-test','/hdr-test']){
+ const html=readFileSync(join('dist',path.slice(1)+'.html'),'utf8'),nodes=parseSchemas(html).flatMap(s=>s['@graph']||[s]);
+ const page=nodes.find(n=>n['@type']==='WebPage'),app=nodes.find(n=>n['@type']==='WebApplication');
+ if(!page||!app||page.author?.name!=='DeadPixelTest'||app.creator?.name!=='DeadPixelTest'||page.dateModified!=='2026-12-08')errors.push('Specialist schema attribution missing '+path);
+ if(!html.includes('href="'+page?.citation+'"')||!html.includes('datetime="2026-12-08"'))errors.push('Specialist schema not backed by visible reference '+path);
+ if(origin&&(page?.url!==origin+path||page?.mainEntity?.['@id']!==app?.['@id']||!nodes.some(n=>n['@type']==='BreadcrumbList')))errors.push('Specialist schema identity mismatch '+path);
 }
 const aboutHtml=readFileSync(join('dist','about.html'),'utf8');
 if(!aboutHtml.includes('Editorial identity and verifiable changes') ||

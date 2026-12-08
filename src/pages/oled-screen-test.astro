@@ -1,8 +1,13 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import SpecialistEvidence from '../components/SpecialistEvidence.astro';
+import {specialistSchema} from '../../data/specialistSchema';
 import VisualCalibration from '../../components/tests/VisualCalibration';
+const preview=process.env.CF_PAGES==='1'&&!!process.env.CF_PAGES_BRANCH&&process.env.CF_PAGES_BRANCH!=='main';
+const origin=!preview&&import.meta.env.PUBLIC_SITE_URL?new URL(import.meta.env.PUBLIC_SITE_URL).origin:undefined;
+const schema=specialistSchema(origin,"/oled-screen-test","OLED Screen Test – Low Gray, Retention and Banding","Inspect OLED low-gray uniformity, near-black detail, retention, gradients and dark-mode text with short visual patterns.","https://github.com/zqfqe/Dead-Pixel-Test/blob/main/data/visualPatterns.ts","/media/references/encoded-gray.svg");
 ---
-<BaseLayout title="OLED Screen Test – Low Gray, Retention and Banding" description="Inspect OLED low-gray uniformity, near-black detail, retention, gradients and dark-mode text with short visual patterns." canonicalPath="/oled-screen-test" noindex={true}>
+<BaseLayout title="OLED Screen Test – Low Gray, Retention and Banding" description="Inspect OLED low-gray uniformity, near-black detail, retention, gradients and dark-mode text with short visual patterns." canonicalPath="/oled-screen-test" noindex={true} schema={schema}>
   <main id="main-content" tabindex="-1" class="ui-site-main max-w-6xl mx-auto px-4 pt-7 md:px-8 md:pt-10">
     <nav aria-label="Breadcrumb" class="ui-breadcrumb mb-7"><a href="/">Home</a><span aria-hidden="true">/</span><span aria-current="page">OLED Screen Test</span></nav>
     <header class="lab-specialist-hero rounded-2xl border border-[#34433D] bg-[#17221F] px-5 py-7 text-white md:px-9 md:py-10">
@@ -19,5 +24,6 @@ import VisualCalibration from '../../components/tests/VisualCalibration';
       <article class="rounded-xl border border-[#DCE3EA] bg-white p-5"><h2 class="text-xl font-bold">What this cannot prove</h2><p class="mt-3 text-sm leading-6">The test cannot identify panel technology, measure luminance or distinguish permanent burn-in from temporary retention with certainty. Encoded gray percentages are not measured light output.</p></article>
     </section>
     <section class="mt-8 rounded-xl border border-[#DCE3EA] bg-white p-5"><h2 class="text-xl font-bold">Related focused tests</h2><ul class="mt-3 flex flex-wrap gap-4 text-sm"><li><a class="font-semibold underline text-[#31583F]" href="/tests/uniformity">Uniformity test</a></li><li><a class="font-semibold underline text-[#31583F]" href="/image-retention-test">Image retention test</a></li><li><a class="font-semibold underline text-[#31583F]" href="/">Dead pixel test</a></li></ul></section>
-  </main>
+  <SpecialistEvidence path="/oled-screen-test" />
+ </main>
 </BaseLayout>
