@@ -81,6 +81,31 @@ await check('/tests/refresh-rate',async page=>{
  if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2))throw Error('Refresh-rate layout overflows');
 },{mobile:true});
 await check('/tests/refresh-rate',async page=>{
+  const measure=page.getByRole('button',{name:'Measure browser refresh rate'});
+  await measure.click();
+  await page.getByTestId('cadence-results').waitFor({timeout:15000});
+  await page.getByText('95th percentile',{exact:true}).waitFor();
+  await measure.click();
+  await page.getByRole('button',{name:'Cancel sample'}).click();
+  if(await page.getByTestId('cadence-results').count())throw Error('Stale cadence result after restart');
+});
+await check('/',async page=>{
+  const section=page.locator('#device-inspection');
+  await section.scrollIntoViewIfNeeded();
+  await section.getByRole('button',{name:'Start inspection'}).click();
+  await section.getByLabel('Device alias').fill('Smoke monitor');
+  await section.getByLabel('Observation',{exact:true}).first().selectOption('clear');
+  await section.getByRole('button',{name:'Save session'}).click();
+  await section.getByText(/Saved on this browser/).waitFor();
+  await page.reload();
+  await section.scrollIntoViewIfNeeded();
+  const saved=section.getByLabel('Saved sessions');
+  await saved.locator('option').nth(1).waitFor({state:'attached'});
+  await saved.selectOption({index:1});
+  if(await section.getByLabel('Device alias').inputValue()!=='Smoke monitor')throw Error('Inspection session not restored');
+  if(await section.getByLabel('Observation',{exact:true}).first().inputValue()!=='clear')throw Error('Observation not restored');
+});
+await check('/tests/refresh-rate',async page=>{
   // The timing canvas must be disposed when the user leaves the test.
   const start=page.getByRole('button',{name:'Start frame skipping test'});
   await start.waitFor({timeout:12000});
