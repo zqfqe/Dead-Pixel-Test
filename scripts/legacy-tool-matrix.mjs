@@ -152,14 +152,23 @@ try{
    await canvas.waitFor();
    await page.evaluate(()=>{
      const el=document.querySelector('[data-testid="touch-test-canvas"]');
-     const a=new Touch({identifier:1,target:el,clientX:80,clientY:120,force:0});
-     const b=new Touch({identifier:2,target:el,clientX:140,clientY:190,force:0.7});
+     const rect=el.getBoundingClientRect();
+     const a=new Touch({identifier:1,target:el,clientX:rect.left+rect.width*.15,clientY:rect.top+rect.height*.25,force:0});
+     const b=new Touch({identifier:2,target:el,clientX:rect.left+rect.width*.75,clientY:rect.top+rect.height*.65,force:0.7});
      el.dispatchEvent(new TouchEvent('touchstart',{bubbles:true,touches:[a,b],targetTouches:[a,b],changedTouches:[a,b]}));
    });
    await count.getByText('Points: 2').waitFor();
    await page.getByTestId('touch-peak').getByText('Peak: 2').waitFor();
-   const coverage=await page.getByTestId('touch-coverage').textContent();
-   if(!coverage||!/Observed cells: [1-9]\\d*\/100/.test(coverage))throw Error('Touch coverage not updated');
+   await page.getByTestId('touch-coverage').getByText('Observed cells: 2/100',{exact:true}).waitFor();
+   // Repeated contact in the same two cells must not inflate the coverage.
+   await page.evaluate(()=>{
+     const el=document.querySelector('[data-testid="touch-test-canvas"]');
+     const rect=el.getBoundingClientRect();
+     const a=new Touch({identifier:1,target:el,clientX:rect.left+rect.width*.15,clientY:rect.top+rect.height*.25,force:0});
+     const b=new Touch({identifier:2,target:el,clientX:rect.left+rect.width*.75,clientY:rect.top+rect.height*.65,force:0.7});
+     el.dispatchEvent(new TouchEvent('touchmove',{bubbles:true,touches:[a,b],targetTouches:[a,b],changedTouches:[a,b]}));
+   });
+   await page.getByTestId('touch-coverage').getByText('Observed cells: 2/100',{exact:true}).waitFor();
    await page.getByText('F:0.00').waitFor();
    const blocked=await page.evaluate(()=>{
      const e=new TouchEvent('touchmove',{bubbles:true,cancelable:true});

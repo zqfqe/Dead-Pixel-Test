@@ -141,7 +141,7 @@ const TouchTest: React.FC = () => {
         <canvas ref={canvasRef} data-testid="touch-test-canvas" aria-label="Multi-touch tracing area" className="absolute inset-0 w-full h-full touch-none" onTouchStart={handleTouch} onTouchMove={handleTouch} onTouchEnd={handleTouch} onTouchCancel={handleTouch} />
 
         {/* HUD Info */}
-        <div className="absolute top-4 left-1/2 -translate-x-1/2 flex gap-4 pointer-events-none">
+        <div className="absolute top-[max(4.75rem,calc(env(safe-area-inset-top)+4.5rem))] sm:top-4 left-1/2 -translate-x-1/2 flex gap-4 pointer-events-none">
             <div className="bg-neutral-900/80 backdrop-blur border border-white/10 px-4 py-2 rounded-full text-white font-mono text-sm flex items-center gap-2">
                 <Fingerprint size={16} className="text-blue-400" />
                 <span data-testid="touch-active-count">Points: {touches.length}</span>
@@ -149,7 +149,7 @@ const TouchTest: React.FC = () => {
             </div>
         </div>
 
-        <div className="absolute bottom-4 left-1/2 -translate-x-1/2 max-w-[90%] w-max rounded-lg bg-neutral-900/90 px-4 py-3 text-center text-white pointer-events-none">
+        <div className="absolute bottom-[max(1rem,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 max-w-[90%] w-max rounded-lg bg-neutral-900/90 px-4 py-3 text-center text-white pointer-events-none">
           <p data-testid="touch-coverage" className="font-mono text-lg">Observed cells: {coverage}/100</p>
           <p className="text-xs text-neutral-300">{notice} Controls and OS gestures may block some areas. Coverage is not a hardware pass score.</p>
           {inspectionId()&&<button type="button" disabled={!coverage} className="pointer-events-auto mt-2 rounded border border-white/30 px-3 py-2 disabled:opacity-50" onClick={()=>setNotice(attachEvidence('touch',`Observed ${coverage}/100 cells; peak ${peak} simultaneous contacts`)?'Attached to inspection.':'Could not attach evidence.')}>Attach to inspection</button>}
@@ -185,16 +185,16 @@ const TouchTest: React.FC = () => {
         <div className="test-exit-position absolute z-[70]">
           <button 
             data-fullscreen-test-exit onClick={stopTest}
-            className="flex items-center gap-2 bg-neutral-900/90 backdrop-blur text-white px-4 py-2 rounded-full shadow-lg border border-neutral-700 font-medium text-sm"
+            className="flex min-h-[44px] items-center gap-2 bg-neutral-900/90 backdrop-blur text-white px-4 py-2 rounded-full shadow-lg border border-neutral-700 font-medium text-sm"
           >
             <ChevronLeft size={16} /> Exit
           </button>
         </div>
 
-        <div className="absolute top-6 right-6 z-[60]">
+        <div className="absolute top-[max(1rem,env(safe-area-inset-top))] right-[max(1rem,env(safe-area-inset-right))] z-[60]">
           <button 
             onClick={clearCanvas}
-            className="flex items-center gap-2 bg-neutral-900/90 backdrop-blur text-white px-4 py-2 rounded-full shadow-lg border border-neutral-700 font-medium text-sm"
+            className="flex min-h-[44px] items-center gap-2 bg-neutral-900/90 backdrop-blur text-white px-4 py-2 rounded-full shadow-lg border border-neutral-700 font-medium text-sm"
           >
             <RotateCcw size={16} /> Clear
           </button>
