@@ -2,7 +2,7 @@ import React, { useRef, useEffect, useState } from 'react';
 import { useFullscreen } from '../../hooks/useFullscreen';
 import { ChevronLeft } from 'lucide-react';
 import { attachEvidence, inspectionId } from '../../data/inspectionEvidence';
-import {summarizeFrames,timingEnvelope,frameCsv,type FrameStats} from '../../data/frameTiming';
+import {summarizeFrames,timingEnvelope,frameCsv,frameHistogram,type FrameStats} from '../../data/frameTiming';
 
 const GRID_COLUMNS = 12;
 const GRID_ROWS = 10;
@@ -61,6 +61,7 @@ const CadenceCheck: React.FC = () => {
   },[running,duration,target]);
   const stats=result?.stats;
   const buckets=result?timingEnvelope(result.intervals):[];
+  const distribution=result?frameHistogram(result.intervals):[];
   const scaleMax=result?Math.max(result.stats.max,result.target?1000/result.target:0,1):1;
   const x=(i:number)=>45+i/Math.max(1,(result?.intervals.length||1)-1)*535;
   const y=(v:number)=>148-v/scaleMax*120;
@@ -90,6 +91,7 @@ const CadenceCheck: React.FC = () => {
       </svg>
       <p className="text-xs text-neutral-400">Each bucket preserves its shortest and longest intervals. {result.target?'Dashed line: '+result.target+' Hz reference ('+(1000/result.target).toFixed(2)+' ms).':'No target Hz selected.'}</p>
     </figure>
+    <figure data-testid="cadence-distribution" className="mt-4 rounded-xl border border-white/10 bg-neutral-950 p-3"><figcaption className="text-sm font-semibold">Frame interval distribution</figcaption><div className="mt-3 space-y-2">{distribution.map(b=><div className="grid grid-cols-[6rem_1fr_3rem] items-center gap-2 text-xs" key={b.label}><span>{b.label}</span><div className="h-2 rounded-full bg-white/10 overflow-hidden"><div className="h-full bg-[#C5F277]" style={{width:(100*b.count/stats.count)+'%'}}/></div><span className="text-right font-mono">{b.count}</span></div>)}</div><p className="mt-3 text-xs text-neutral-400">Counts of observed browser callback intervals; bins include their lower edge and exclude the upper edge.</p></figure>
     <div className="mt-3 flex flex-wrap gap-2"><button type="button" className="min-h-[44px] rounded-lg border border-white/20 px-4 py-2" onClick={download}>Download interval CSV</button>
     {inspectionId()&&<button type="button" className="min-h-[44px] rounded-lg border border-white/20 px-4 py-2" onClick={()=>setMessage(attachEvidence('refresh',`Browser FPS ${stats.fps.toFixed(1)}; mean ${stats.mean.toFixed(2)} ms; median ${stats.median.toFixed(2)} ms; P95 ${stats.p95.toFixed(2)} ms; SD ${stats.stddev.toFixed(2)} ms; ${stats.long} long intervals / ${stats.count} samples`)?'Measurement attached to inspection.':'Could not attach measurement.')}>Attach to inspection</button>}</div>
     {previousResult&&<p className="mt-3 text-sm text-neutral-300">Previous sample: {previousResult.stats.fps.toFixed(1)} FPS, P95 {previousResult.stats.p95.toFixed(2)} ms ({previousResult.seconds} s). Compare only under equivalent display and browser conditions.</p>}</>}

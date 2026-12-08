@@ -17,3 +17,10 @@ export function timingEnvelope(values:readonly number[],limit=360){
 export function frameCsv(values:readonly number[]){
  let elapsed=0;return 'interval_index,elapsed_ms,interval_ms\n'+values.map((v,i)=>{elapsed+=v;return [i+1,elapsed.toFixed(6),v.toFixed(6)].join(',');}).join('\n')+'\n';
 }
+
+// Bounded distribution of observed intervals, preserving every sample.
+export function frameHistogram(values:readonly number[]){
+ const edges=[4,8,12,16,17,20,25,33.4,50];
+ const bins=edges.map((edge,i)=>({label:(i?edges[i-1]:0)+'–'+edge+' ms',count:0}));bins.push({label:'≥50 ms',count:0});
+ for(const value of values){if(!Number.isFinite(value)||value<=0)continue;const index=edges.findIndex(edge=>value<edge);bins[index<0?edges.length:index].count++;}return bins;
+}

@@ -136,7 +136,7 @@ const GhostingTest: React.FC = () => {
       // 2. Update Position
       if(!pausedRef.current){elapsed+=deltaTime;pos=(elapsed*speed)%(limit+300)-150;}
       const targets=[30,60,0];
-      if(compareCadence){for(const lane of lanes){if(!pausedRef.current&&(lane.target===0||elapsed-lane.at>=1/lane.target-0.0005)){lane.position=pos;lane.at=elapsed;}}}
+      if(compareCadence){for(const lane of lanes){if(!pausedRef.current&&(lane.target===0||Math.floor(elapsed*lane.target+1e-6)>lane.at)){lane.position=pos;lane.at=lane.target?Math.floor(elapsed*lane.target+1e-6):elapsed;}}}
 
       // 3. Draw Lanes (3 Lanes)
       const laneCount = 3;

@@ -16,3 +16,7 @@ assert.deepEqual([1,2,5,10].map(codeGray),[3,5,13,26]);
 assert.equal(graySteps.length,21);assert.equal(graySteps[0],0);assert.equal(graySteps[20],255);
 assert.equal(gammaReference(2.2),186);
 console.log('PASS visual pattern RGB reference math');
+
+import {frameHistogram} from '../data/frameTiming';
+const histogram=frameHistogram([4,8,16,16.9,17,50,Infinity,0]);assert.equal(histogram.reduce((s,b)=>s+b.count,0),6);assert.equal(histogram[4].count,2);assert.equal(histogram[9].count,1);
+console.log('PASS frame interval distribution and boundaries');

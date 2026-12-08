@@ -86,6 +86,7 @@ await check('/tests/refresh-rate',async page=>{
   await page.getByTestId('cadence-results').waitFor({timeout:15000});
   await page.getByText('95th percentile',{exact:true}).waitFor();
   await page.getByTestId('cadence-chart').waitFor();
+  await page.getByTestId('cadence-distribution').waitFor();
   await page.getByText('Std. deviation',{exact:true}).waitFor();
   const csv=page.waitForEvent('download');
   await page.getByRole('button',{name:'Download interval CSV'}).click();
@@ -162,6 +163,59 @@ await check('/',async page=>{
   const resolutionCard=section.getByText('Resolution',{exact:true}).locator('..').locator('..');
   if(await resolutionCard.getByLabel('Observation',{exact:true}).inputValue()!=='untested')throw Error('Attachment must not infer a pass');
  }finally{await popup.close();}
+});
+await check('/',async page=>{
+ const search=page.getByRole('searchbox',{name:'Find a display or device test'});
+ await search.scrollIntoViewIfNeeded();await search.fill('refresh rate');
+ await page.getByText(/matching tests/).waitFor();
+ const box=search.locator('..').locator('..');
+ await box.getByRole('link',{name:/Refresh Rate/}).first().waitFor();
+ await search.fill('zznonexistenttool');await box.getByText('0 matching tests').waitFor();
+ await box.getByRole('button',{name:'Clear search'}).click();
+ if(await search.inputValue()!=='')throw Error('Tool search not reset');
+});
+await check('/',async page=>{
+ const section=page.locator('#device-inspection');await section.scrollIntoViewIfNeeded();
+ await section.getByRole('button',{name:'Start inspection'}).click();
+ await section.getByLabel('Device alias').fill('Recoverable OLED');
+ await section.getByLabel('Keep a recoverable draft on this browser').check();
+ await page.waitForFunction(()=>JSON.parse(localStorage.getItem('deadpixeltest-inspections-v1:draft')||'null')?.device==='Recoverable OLED');
+ await page.reload();await section.scrollIntoViewIfNeeded();
+ await section.getByRole('button',{name:'Restore local draft'}).click();
+ if(await section.getByLabel('Device alias').inputValue()!=='Recoverable OLED')throw Error('Draft not restored');
+ const input=section.getByLabel('Import inspection JSON');
+ await input.setInputFiles({name:'invalid.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({schemaVersion:99}))});
+ await section.getByText(/Import failed:/).waitFor();
+ page.once('dialog',d=>d.accept());
+ const report={schemaVersion:1,kind:'user_observed_device_inspection',certified:false,session:{id:'import-example',created:'2026-12-08T00:00:00Z',profile:'gaming',device:'Imported monitor',conditions:'Normal brightness',checks:{pixels:{status:'clear',note:'Compared colors'}}}};
+ await input.setInputFiles({name:'inspection.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(report))});
+ await section.getByText(/Report opened as a new local copy/).waitFor();
+ if(await section.getByLabel('Device alias').inputValue()!=='Imported monitor')throw Error('Imported report not restored');
+ const link=section.getByRole('link',{name:'Open test in new tab'}).first();
+ const href=await link.getAttribute('href');
+ if(new URL(href,base).searchParams.get('inspection')==='import-example')throw Error('Imported session reused foreign ID');
+});
+await check('/tools/touch',async page=>{
+ await page.getByRole('button',{name:'Event observation',exact:true}).click();
+ await page.getByRole('button',{name:'Start Touch Test'}).click();
+ await page.getByTestId('touch-event-stats').waitFor();
+ await page.evaluate(()=>{const el=document.querySelector('[data-testid="touch-test-canvas"]');const r=el.getBoundingClientRect();const touch=new Touch({identifier:7,target:el,clientX:r.left+r.width*.4,clientY:r.top+r.height*.4});el.dispatchEvent(new TouchEvent('touchstart',{bubbles:true,touches:[touch],targetTouches:[touch],changedTouches:[touch]}));});
+ await page.getByTestId('touch-event-stats').getByText(/Events: 1/).waitFor();
+ await page.getByRole('button',{name:'Clear',exact:true}).click();
+ await page.getByTestId('touch-event-stats').getByText(/Events: 0/).waitFor();
+ await page.getByRole('button',{name:'Exit',exact:true}).click();
+},{mobile:true});
+await check('/screen-contrast-test',async page=>{
+ const hdr=page.locator('#hdr-test');await hdr.scrollIntoViewIfNeeded();
+ await hdr.getByRole('button',{name:'SDR / PQ reference'}).click();
+ await hdr.getByRole('button',{name:'Show HDR PQ pattern (15 seconds)'}).click();
+ await hdr.getByText('SDR encoded RGB reference (not matched luminance)').waitFor();
+ await hdr.getByTestId('hdr-decode').getByText('AVIF decoded; output HDR not verified',{exact:true}).waitFor();
+ await hdr.getByRole('button',{name:'Hide HDR pattern'}).click();
+ await hdr.getByRole('button',{name:'Gamut reference'}).click();
+ await hdr.getByRole('button',{name:'Show HDR PQ pattern (15 seconds)'}).click();
+ await hdr.getByText('Display-P3 (if supported)',{exact:true}).waitFor();
+ await hdr.getByRole('button',{name:'Hide HDR pattern'}).click();
 });
 await check('/tests/refresh-rate',async page=>{
   // The timing canvas must be disposed when the user leaves the test.
