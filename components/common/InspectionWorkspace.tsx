@@ -9,7 +9,7 @@ type Status='untested'|'clear'|'issue'|'na';
 type Session={id:string;created:string;profile:Profile;device:string;conditions:string;checks:Record<string,{status:Status;note:string}>};
 const empty=(profile:Profile):Session=>({id:globalThis.crypto?.randomUUID?.()||Date.now().toString(36),created:new Date().toISOString(),profile,device:'',conditions:'',checks:{}});
 const labels:Record<Status,string>={untested:'Not tested',clear:'No issue observed',issue:'Issue observed',na:'Not applicable'};
-function read():Session[]{try{const parsed:unknown=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(parsed)?parsed.filter((x):x is Session=>!!x&&typeof x.id==='string'&&typeof x.created==='string'&&Object.hasOwn(profiles,x.profile)&&typeof x.device==='string'&&typeof x.conditions==='string'&&!!x.checks&&typeof x.checks==='object').slice(0,20):[];}catch{return [];}}
+function read():Session[]{try{const parsed:unknown=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(parsed)?parsed.filter((x):x is Session=>!!x&&typeof x.id==='string'&&typeof x.created==='string'&&Object.prototype.hasOwnProperty.call(profiles,x.profile)&&typeof x.device==='string'&&typeof x.conditions==='string'&&!!x.checks&&typeof x.checks==='object').slice(0,20):[];}catch{return [];}}
 export default function InspectionWorkspace(){
  const [saved,setSaved]=useState<Session[]>([]);
  const [draft,setDraft]=useState<Session|null>(null);
