@@ -72,7 +72,21 @@ for(const path of [...priority,...planned]){
 }
 if(origin){if(!robots.includes(origin+'/sitemap.xml'))errors.push('robots sitemap mismatch');}
 else if(locs.length||/Sitemap:/i.test(robots))errors.push('Domainless sitemap/robots leaks an origin');
-if(xml.includes('<lastmod>'))errors.push('Unverified lastmod');
+const contentDates=JSON.parse(readFileSync('data/contentDates.json','utf8'));
+const focusedAnswers=JSON.parse(readFileSync('data/focusedAnswers.json','utf8'));
+const modifiedSeen=new Set();
+for(const entry of xml.matchAll(/<url>([\s\S]*?)<\/url>/g)){
+ const loc=entry[1].match(/<loc>([^<]+)<\/loc>/)?.[1];if(!loc)continue;
+ const path=new URL(loc).pathname;
+ const actual=entry[1].match(/<lastmod>([^<]+)<\/lastmod>/)?.[1];
+ if(actual!==contentDates.modified[path])errors.push('Unverified or missing lastmod '+path);
+ if(actual)modifiedSeen.add(path);
+}
+if(origin)for(const path of Object.keys(contentDates.modified))if(!modifiedSeen.has(path))errors.push('Missing dated sitemap entry '+path);
+for(const [path,entry] of Object.entries(focusedAnswers)){
+ const html=readFileSync(join('dist',path.slice(1)+'.html'),'utf8');
+ if(!html.includes('data-focused-answer')||!html.includes(entry.question)||!html.includes('What this cannot prove:')||!html.includes('datetime="'+contentDates.modified[path]+'"'))errors.push('Missing focused answer or provenance '+path);
+}
 
 if(origin){
  // Every advertised Sitemap location must be a real, indexable, self-canonical static HTML page.
@@ -247,7 +261,7 @@ if(origin){
      appNode.creator?.['@id']!==orgNode?.['@id'])
   errors.push('Application missing its actual source repository and creator identity');
  if(!webNode || webNode.author?.['@id']!==orgNode?.['@id'] ||
-     webNode.dateModified!=='2026-11-09' ||
+     webNode.dateModified!==contentDates.modified['/'] ||
      webNode.citation!=='https://www.dell.com/support/kbdoc/en-us/000126004/dell-display-pixel-guidelines')
   errors.push('Homepage WebPage metadata not grounded in visible review / citation');
 }
@@ -286,6 +300,7 @@ for(const path of migratedWorkspaces){
  const crumbs=nodes.find(x=>x['@type']==='BreadcrumbList');
  if(!page||!app||!crumbs||app.creator?.name!=='DeadPixelTest'||page.author?.name!=='DeadPixelTest')
   errors.push('Missing grounded workspace entities '+path);
+ if(contentDates.modified[path]&&page?.dateModified!==contentDates.modified[path])errors.push('Workspace modified date mismatch '+path);
  if(!html.includes('data-tool-provenance')||!html.includes('rel="author"'))
   errors.push('Missing visible workspace attribution '+path);
  if(origin&&(page?.url!==origin+path||app?.url!==origin+path||page?.mainEntity?.['@id']!==app?.['@id']))

@@ -1,0 +1,49 @@
+{
+  "/tests/uniformity": {
+    "question": "How do I tell screen uniformity problems from viewing-angle glow?",
+    "answer": "Compare black, white and neutral-gray fields from your normal viewing position, then change your angle slightly. A glow that varies with viewing angle is different evidence from a fixed patch. Neither observation alone identifies a defective panel.",
+    "checks": [
+      "Compare the same field at ordinary brightness and unchanged room lighting.",
+      "Record the location and whether it changes when your head moves.",
+      "For OLED, compare multiple low-gray values rather than assuming all dark patches are burn-in."
+    ],
+    "limit": "The browser does not measure luminance uniformity or identify IPS glow or backlight bleed automatically."
+  },
+  "/tests/gamma": {
+    "question": "Can I measure monitor gamma with an online visual pattern?",
+    "answer": "A gamma reference can help you compare the apparent brightness of a patterned region and a solid region. View at the intended scale and distance, then choose the closest visual reference. This is an approximate visual comparison rather than a measured transfer function.",
+    "checks": [
+      "Use the intended display and avoid unintended zoom or scaling changes.",
+      "Compare references under stable lighting before changing any display setting."
+    ],
+    "limit": "Color management, scaling, dithering, eyesight and display processing can affect the comparison; it does not produce a calibrated gamma measurement."
+  },
+  "/tests/color-gradient": {
+    "question": "What does visible banding in a color gradient mean?",
+    "answer": "Banding is visible stepping between tones expected to look continuous. Compare a neutral gray ramp with color ramps and repeat in another display mode or application before attributing the effect to the panel.",
+    "checks": [
+      "Compare horizontal and vertical smooth gradients.",
+      "Distinguish deliberate stepped patterns from unintended bands.",
+      "Check color profiles and HDR settings if applications disagree."
+    ],
+    "limit": "A browser gradient cannot isolate panel bit depth from graphics processing, color management or dithering."
+  },
+  "/tests/response-time": {
+    "question": "How can I compare monitor ghosting without measuring response time?",
+    "answer": "Observe a moving reference against different backgrounds at the same target speed. Look for trailing edges, dark smearing or overshoot and compare display settings under the same conditions.",
+    "checks": [
+      "Keep the reference speed, viewing distance and browser window consistent.",
+      "Compare the same motion pattern before and after an overdrive setting change."
+    ],
+    "limit": "Browser animation and a visual trail do not measure physical gray-to-gray response time or MPRT."
+  },
+  "/tools/input-lag": {
+    "question": "Can a browser input lag test measure end-to-end display latency?",
+    "answer": "No. Browser event timestamps and rendering callbacks can describe parts of the software timing path. The time from a physical input to emitted screen light requires a separate measurement method.",
+    "checks": [
+      "Compare the same browser and input device under similar conditions.",
+      "Interpret changes in browser timing as observations, not measured hardware latency."
+    ],
+    "limit": "Input hardware, operating-system scheduling, scanout and panel response are not independently isolated by the browser."
+  }
+}

@@ -1,4 +1,5 @@
-import {writeFileSync} from 'node:fs';
+import {writeFileSync,readFileSync} from 'node:fs';
+const contentDates=JSON.parse(readFileSync('data/contentDates.json','utf8')) as {modified:Record<string,string>};
 import {MENU_ITEMS} from '../data/menu';
 import {BLOG_POSTS} from '../data/blog';
 import {SEO_LANDING_PAGES, pageAlternates} from '../data/seoLandingPages';
@@ -34,7 +35,9 @@ if(origin){
 const entries=[...allPaths].sort().map(path=>{
  const alternates=pageAlternates(path);
  const links=alternates.map(item=>'<xhtml:link rel="alternate" hreflang="'+item.lang+'" href="'+escapeXml(canonical(item.path))+'"/>').join('');
- return '  <url><loc>'+escapeXml(canonical(path))+'</loc>'+links+'</url>';
+ const date=contentDates.modified[path.replace(/\/+$/,'')||'/'];
+ if(date&&!/^\d{4}-\d{2}-\d{2}$/.test(date))throw Error('Invalid content date '+path);
+ return '  <url><loc>'+escapeXml(canonical(path))+'</loc>'+(date?'<lastmod>'+date+'</lastmod>':'')+links+'</url>';
 });
 const xml='<?xml version="1.0" encoding="UTF-8"?>\n'+
  '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'+

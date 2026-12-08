@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import contentDates from '../../data/contentDates.json';
 import DisplayTopicLinks from '../components/DisplayTopicLinks.astro';
 import ScreenInspection from '../../components/tests/ScreenInspection';
 import InspectionWorkspace from '../../components/common/InspectionWorkspace';
@@ -74,7 +75,7 @@ const schema={
    isPartOf:{'@id':publicSiteUrl+'/#website'},
    mainEntity:{'@id':appRef},
    author:organizationReference,publisher:organizationReference,
-   dateModified:editorialReviewDate,citation:manufacturerReference
+   dateModified:contentDates.modified['/'],citation:manufacturerReference
   }]:[]),
   {'@type':'WebApplication',
    name:'Dead Pixel Test — Screen Visual Inspection',
@@ -195,6 +196,7 @@ const schema={
       </details>
     </section>
 
+    <section data-evidence-method class="mt-8 rounded-xl border border-[#DCE3EA] bg-white p-5 md:p-7" aria-labelledby="evidence-method-heading"><h2 id="evidence-method-heading" class="text-xl font-bold">What a screen test can tell you</h2><dl class="mt-4 grid gap-4 md:grid-cols-3"><div><dt class="font-semibold">Visual observations</dt><dd class="mt-2 text-sm leading-6 text-[#344256]">Static patterns help you record what you see, such as a dot, line, tint or persistent outline. They do not automatically diagnose the display.</dd></div><div><dt class="font-semibold">Browser-reported values</dt><dd class="mt-2 text-sm leading-6 text-[#344256]">Screen CSS dimensions, dynamic-range queries and animation cadence describe browser behavior, not native panel resolution, measured brightness or physical refresh rate.</dd></div><div><dt class="font-semibold">Physical measurements</dt><dd class="mt-2 text-sm leading-6 text-[#344256]">A colorimeter, photodiode or suitable camera and timing reference may be needed to establish hardware performance. The website cannot substitute for such measurements.</dd></div></dl><p class="mt-4 text-xs text-[#475569]">Content updated <time datetime={contentDates.modified['/']}>December 8, 2026</time>. <a href="/about#reference-method-heading" class="underline">Testing and source methodology</a>.</p></section>
     <DisplayTopicLinks path="/" all />
     <section id="device-inspection" class="ui-section rounded-2xl border border-[#DCE3EA] bg-white p-5 md:p-8" aria-labelledby="inspection-workspace-heading">
       <p class="ui-overline mb-2">WORKSPACE / DEVICE CHECK</p><h2 id="inspection-workspace-heading" class="text-2xl font-bold mb-2">Device inspection checklist</h2><p class="mb-5 max-w-3xl text-sm leading-6 text-[#475569]">Follow a device-specific checklist, attach measurements from individual tools, and keep a local record for comparison.</p>

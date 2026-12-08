@@ -1,0 +1,10 @@
+{
+  "modified": {
+    "/": "2026-12-08",
+    "/tests/uniformity": "2026-12-08",
+    "/tests/gamma": "2026-12-08",
+    "/tests/color-gradient": "2026-12-08",
+    "/tests/response-time": "2026-12-08",
+    "/tools/input-lag": "2026-12-08"
+  }
+}
