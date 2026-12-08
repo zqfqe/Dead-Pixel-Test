@@ -9,7 +9,9 @@ export default function HDRCheck(){
  const [show,setShow]=useState(false);
  const [decode,setDecode]=useState('Not attempted');
  const [notice,setNotice]=useState('');
+ const [linked,setLinked]=useState(false);
  useEffect(()=>{
+  setLinked(Boolean(inspectionId()));
   const queries=['(dynamic-range: high)','(dynamic-range: standard)','(video-dynamic-range: high)','(video-dynamic-range: standard)','(color-gamut: rec2020)','(color-gamut: p3)','(color-gamut: srgb)'].map(q=>matchMedia(q));
   const read=()=>setCap({display:queries[0].matches?'High reported':queries[1].matches?'Standard reported':'Unknown',video:queries[2].matches?'High reported':queries[3].matches?'Standard reported':'Unknown',gamut:queries[4].matches?'Rec.2020 reported':queries[5].matches?'P3 reported':queries[6].matches?'sRGB reported':'Unknown'});
   read();queries.forEach(q=>q.addEventListener?.('change',read));window.addEventListener('resize',read);
@@ -23,7 +25,7 @@ export default function HDRCheck(){
   {show&&<div className="max-w-sm rounded-xl border border-slate-200 bg-black p-3 text-white"><img src={PQ} width={128} height={32} className="w-full h-auto" alt="Four encoded PQ grayscale patches: 100, 200, 400 and 600 nominal nits" onLoad={()=>setDecode('AVIF decoded; output HDR not verified')} onError={()=>{setDecode('AVIF decoding unavailable');setShow(false);}}/><div className="mt-2 grid grid-cols-4 text-center text-xs"><span>100</span><span>200</span><span>400</span><span>600</span></div></div>}
   <p role="status" data-testid="hdr-decode" className="text-sm font-medium text-slate-700">{decode}</p>
   <p className="text-sm text-slate-600">The original 10-bit AVIF uses BT.2020 / PQ. Numbers label encoded reference luminance only, not actual screen nits. SDR tone mapping can make the pattern visible even without HDR. Use ordinary brightness; the small pattern closes automatically. Do not use it to calibrate brightness or certify a panel.</p>
-  {inspectionId()&&<button type="button" className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold" onClick={()=>setNotice(attachEvidence('hdr',`Display: ${cap.display}; video: ${cap.video}; gamut: ${cap.gamut}; ${decode}`)?'HDR observations attached.':'Could not attach.')}>Attach to inspection</button>}
+  {linked&&<button type="button" className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold" onClick={()=>setNotice(attachEvidence('hdr',`Display: ${cap.display}; video: ${cap.video}; gamut: ${cap.gamut}; ${decode}`)?'HDR observations attached.':'Could not attach.')}>Attach to inspection</button>}
   {notice&&<p role="status">{notice}</p>}
  </div>;
 }
