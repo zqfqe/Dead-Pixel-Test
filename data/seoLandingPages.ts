@@ -72,9 +72,9 @@ export const SEO_LANDING_PAGES: SeoLandingPage[] = [
   },
   {
     path:'/image-retention-test/',lang:'en', indexable:true,
-    title:'Image Retention Test – Check Screen Persistence',
-    description:'Use neutral gray and brief solid-color patterns to visually inspect possible image persistence. Learn the limits of checking temporary retention versus permanent OLED burn-in.',
-    h1:'Image Retention & Screen Persistence Test',lead:'Look for a faint outline of previous content on a neutral gray field after the original content has changed. This is a visual comparison only: a browser cannot diagnose temporary retention or confirm permanent OLED burn-in.',
+    title:'OLED Burn-in & Image Retention Test – Visual Screen Check',
+    description:'Check for possible OLED screen burn-in or temporary image retention using brief gray and solid-color patterns. Free visual inspection, not a repair or diagnosis.',
+    h1:'OLED Burn-in & Image Retention Test',lead:'Look for a faint outline of previous content on a neutral gray field after the original content has changed. This is a visual comparison only: a browser cannot diagnose temporary retention or confirm permanent OLED burn-in.',
     mode:'retention',intent:'lcd image persistence',
     steps:['Set the display to a comfortable brightness and open the neutral gray pattern first.','Look for a faint outline of previously displayed static content; avoid staring at the screen for long periods.','Briefly compare near-black, near-white and solid-color fields to see whether the same outline remains visible.','Close the test and return to normal varied content. Follow the manufacturer’s panel-care or pixel-refresh guidance if available.','Recheck later under similar brightness and viewing conditions. If the mark persists, contact the display manufacturer or a qualified service provider.'],
     notes:['Temporary image retention may fade after content changes or time; permanent OLED burn-in is persistent uneven panel aging. A web page cannot reliably distinguish or measure the two.','This test does not repair image retention or burn-in. Do not leave static high-contrast patterns running for long periods or use repeated flashing routines as a treatment.','Appearance depends on panel technology, brightness, temperature, HDR, viewing angle and browser/display settings.'],
@@ -162,10 +162,10 @@ export const SEO_LANDING_PAGES: SeoLandingPage[] = [
   },
   {
     path:'/tests/refresh-rate',lang:'en',indexable:true,
-    title:'Frame Skipping & Refresh Rate Test – Browser FPS',
-    description:'Check browser animation FPS and use a numbered 120-cell grid to investigate display frame skipping with a separate camera.',
+    title:'Refresh Rate Test (Hz) & Frame Skipping – Browser FPS',
+    description:'Free monitor refresh rate test: check browser FPS and investigate frame skipping with a numbered grid and a separate camera. Compare with your configured display Hz.',
     h1:'Refresh Rate & Frame Skipping Test',
-    lead:'See how often your browser animates on this display. Use the numbered grid and its live shutter-speed hint to look for gaps in a photo.',
+    lead:'Check your monitor refresh rate by comparing browser animation FPS with your configured display Hz. Use the numbered grid and its shutter-speed hint for an optional frame skipping check with a separate camera.',
     mode:'refresh-rate',intent:'frame skipping test',
     steps:[
       'Move this browser window to the display you want to check. Note its configured refresh rate in your operating system.',
