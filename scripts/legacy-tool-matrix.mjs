@@ -157,6 +157,9 @@ try{
      el.dispatchEvent(new TouchEvent('touchstart',{bubbles:true,touches:[a,b],targetTouches:[a,b],changedTouches:[a,b]}));
    });
    await count.getByText('Points: 2').waitFor();
+   await page.getByTestId('touch-peak').getByText('Peak: 2').waitFor();
+   const coverage=await page.getByTestId('touch-coverage').textContent();
+   if(!coverage||!/Observed cells: [1-9]\\d*\/100/.test(coverage))throw Error('Touch coverage not updated');
    await page.getByText('F:0.00').waitFor();
    const blocked=await page.evaluate(()=>{
      const e=new TouchEvent('touchmove',{bubbles:true,cancelable:true});
@@ -169,6 +172,8 @@ try{
    });
    await page.getByText('Points: 0').waitFor();
    await page.getByRole('button',{name:'Clear'}).click();
+   await page.getByTestId('touch-coverage').getByText('Observed cells: 0/100').waitFor();
+   await page.getByTestId('touch-peak').getByText('Peak: 0').waitFor();
    await page.getByRole('button',{name:'Exit'}).click();
    await page.getByRole('button',{name:'Start Touch Test'}).waitFor();
   }],
