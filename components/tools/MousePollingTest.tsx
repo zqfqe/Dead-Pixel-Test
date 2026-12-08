@@ -230,7 +230,7 @@ const MousePollingTest: React.FC = () => {
       />
       <div className="max-w-5xl mx-auto py-12 px-6 animate-fade-in">
         {/* Header */}
-        <div className="text-center mb-12">
+        <div className="lab-embedded-tool-intro text-center mb-12">
            <div className="inline-flex items-center justify-center p-4 bg-green-500/10 text-green-500 rounded-2xl mb-4">
               <Activity size={32} />
            </div>

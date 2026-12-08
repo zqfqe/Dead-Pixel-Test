@@ -88,6 +88,7 @@ jobs:
           npm run smoke:browser
           npm run smoke:crossbrowser
           npm run smoke:legacy
+          npm run audit:ad-performance
       - name: Upload desktop and mobile design screenshots
         if: always()
         uses: actions/upload-artifact@v4
@@ -96,6 +97,8 @@ jobs:
           path: |
             smoke-screenshots/site-*.png
             smoke-screenshots/home-desktop.png
+            smoke-screenshots/ad-audit*.png
+            smoke-screenshots/ad-audit.json
           if-no-files-found: ignore
           retention-days: 7
       - name: Print Astro preview logs on failure

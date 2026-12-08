@@ -1343,7 +1343,7 @@ for(const route of ['/monitor-color-calibration','/oled-screen-test','/hdr-test'
    await workbench.getByRole('button',{name:/View full-screen pattern|Show HDR PQ pattern/}).waitFor();
    await page.evaluate(()=>document.fonts.ready);
    const dimensions=await page.evaluate(()=>({viewport:innerWidth,document:document.documentElement.scrollWidth}));
-   if(width<=390&&route!=='/hdr-test'){const stage=workbench.locator('.lab-workbench-stage');const rail=workbench.locator('.lab-step-list');const [stageBox,railBox]=await Promise.all([stage.boundingBox(),rail.boundingBox()]);if(!stageBox||!railBox||stageBox.y>=railBox.y)throw Error('Mobile primary workbench must precede step list');}
+   if(width<=390&&route!=='/hdr-test'){const launch=await workbench.getByRole('button',{name:'View full-screen pattern'}).boundingBox();const preview=await workbench.locator('.lab-preview-frame').boundingBox();if(!launch||!preview||launch.y>=preview.y)throw Error('Primary action must precede the preview');const stage=workbench.locator('.lab-workbench-stage');const rail=workbench.locator('.lab-step-list');const [stageBox,railBox]=await Promise.all([stage.boundingBox(),rail.boundingBox()]);if(!stageBox||!railBox||stageBox.y>=railBox.y)throw Error('Mobile primary workbench must precede step list');}
    if(dimensions.document>dimensions.viewport)throw Error('Specialist overflow '+JSON.stringify(dimensions));
    await page.screenshot({path:'smoke-screenshots/site-'+route.slice(1)+'-'+width+'.png',fullPage:true,animations:'disabled'});
  },{width});

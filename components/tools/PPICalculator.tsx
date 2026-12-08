@@ -142,7 +142,7 @@ const PPICalculator: React.FC = () => {
         }}
       />
       <div className="max-w-6xl mx-auto py-4 sm:py-12 sm:px-6 animate-fade-in font-sans">
-        <div className="text-center mb-12">
+        <div className="lab-embedded-tool-intro text-center mb-12">
           <div className="inline-flex justify-center items-center w-16 h-16 bg-blue-900/20 text-blue-400 rounded-2xl mb-6 shadow-lg shadow-blue-900/10">
              <Calculator size={32} />
           </div>
