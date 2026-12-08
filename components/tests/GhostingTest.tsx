@@ -332,7 +332,7 @@ const GhostingTest: React.FC = () => {
                 {/* Footer Report Actions */}
                 <div className="p-5 border-t border-neutral-100 bg-neutral-50 space-y-4">
                   
-                  <TestResultControls testId="ghosting" testName="Ghosting / Motion Blur" />
+                  <TestResultControls testId="ghosting" testName="Ghosting / Motion Blur" conditions={`${speed} CSS px/s; ${direction}; ${pattern}; ${preset}; browser FPS estimate ${fps || "not sampled"}`} />
 
                   <button 
                     onClick={resetSettings}
@@ -420,7 +420,7 @@ const GhostingTest: React.FC = () => {
         >
           <InfoCard title="Black Smear">
             <p>
-              Select the <strong>Dark Mode</strong> preset and <strong>Vertical</strong> direction. If you see purple or brown trails behind the dark gray squares, your monitor (likely a VA panel) struggles with dark color transitions.
+              Select the <strong>Dark Mode</strong> preset and <strong>Vertical</strong> direction. If you observe dark trails, compare the same pattern at another overdrive setting. Browser timing and panel behavior can both affect the appearance.
             </p>
           </InfoCard>
           <InfoCard title="Overshoot (Coronas)">
