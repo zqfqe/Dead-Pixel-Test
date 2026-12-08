@@ -3,6 +3,7 @@ import { useFullscreenTest } from '../../hooks/useFullscreenTest';
 import { ChevronLeft, ChevronUp, RotateCcw, MoveHorizontal, MoveVertical, Circle, Palette, Play, Pause, Layers, Monitor, Binary, Zap } from 'lucide-react';
 import { TestIntro, InfoCard } from '../common/TestIntro';
 import { SEO } from '../common/SEO';
+import { TestResultControls } from '../common/TestResultControls';
 
 type GradientType = 'linear' | 'radial';
 type ColorPreset = 'gray' | 'red' | 'green' | 'blue' | 'cyan' | 'magenta' | 'yellow' | 'sky' | 'sunset';
@@ -288,7 +289,7 @@ const ColorGradientTest: React.FC = () => {
     <>
       <SEO 
         title="Monitor Color Banding Test - Gradient & Bit Depth" 
-        description="Check if your monitor can display 8-bit or 10-bit color gradients smoothly without banding. Detect FRC (Frame Rate Control) artifacts."
+        description="Compare visual gradient banding and simulated steps in the browser without claiming native bit-depth measurement."
         canonical="/tests/color-gradient"
         keywords={['banding test', 'color gradient test', '8bit vs 10bit', 'monitor bit depth', 'temporal dithering', 'frc test']}
         breadcrumbs={[
@@ -302,7 +303,7 @@ const ColorGradientTest: React.FC = () => {
               "@type": "WebApplication",
               "name": "Monitor Bit-Depth & Banding Test",
               "url": "https://deadpixeltest.cc/tests/color-gradient",
-              "description": "Test for color banding, posterization, and verify if your monitor is true 8-bit, 10-bit, or using FRC.",
+              "description": "Test for color banding, posterization, and compare visible gradients; native bit depth and FRC are not verified.",
               "applicationCategory": "UtilitiesApplication",
               "operatingSystem": "Web Browser",
               "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
@@ -331,8 +332,8 @@ const ColorGradientTest: React.FC = () => {
               "step": [
                 { "@type": "HowToStep", "text": "Select the 'Sky' or 'Gray' gradient preset from the menu." },
                 { "@type": "HowToStep", "text": "Inspect the gradient closely. It should transition smoothly from one color to another." },
-                { "@type": "HowToStep", "text": "If you see distinct vertical lines or steps (bands), your monitor has low bit-depth or poor color calibration." },
-                { "@type": "HowToStep", "text": "Enable 'Animate' to check for FRC (temporal dithering). If the gradient flickers or looks noisy, your monitor is simulating colors." }
+                { "@type": "HowToStep", "text": "If you see unexpected bands, compare with another application and display configuration." },
+                { "@type": "HowToStep", "text": "Enable 'Animate' to check for FRC (temporal dithering). Flicker or noise alone does not establish FRC." }
               ]
             }
           ]
@@ -341,7 +342,7 @@ const ColorGradientTest: React.FC = () => {
       <div className="flex flex-col">
         <TestIntro
           title="Color Gradient Test"
-          description="Test your display's bit depth and banding. 8-bit panels should display 256 steps smoothly. Use the 'Sky' and 'Sunset' presets to check for real-world banding artifacts."
+          description="Inspect visible banding with smooth and stepped browser gradients. Browser rendering, color management and panel behavior all affect the result; this cannot measure native bit depth."
           onStart={startTest}
         >
           <InfoCard title="Color Banding">
@@ -351,10 +352,11 @@ const ColorGradientTest: React.FC = () => {
           </InfoCard>
           <InfoCard title="Temporal Dithering (FRC)">
             <p>
-              Enable <strong>Animate</strong> to check for Frame Rate Control. If you see flickering noise or "dancing ants" in the gradient as it moves, your monitor uses aggressive FRC to simulate colors it can't natively display.
+              Use <strong>Animate</strong> only for a brief visual comparison. Flicker or noise alone does not establish FRC; stop if uncomfortable.
             </p>
           </InfoCard>
         </TestIntro>
+        <TestResultControls testId="color-gradient" testName="Gradient / banding" conditions={`${color}; ${type}; ${orientation}; ${isSmooth?'smooth':steps+' simulated steps'}; animation ${animate?'on':'off'}`} />
 
 
       </div>
