@@ -117,8 +117,11 @@ await check('/screen-contrast-test',async page=>{
  await calibration.getByRole('button',{name:'View full-screen pattern'}).click();
  await page.getByRole('dialog',{name:'Visual comparison pattern'}).waitFor();
  await page.getByRole('button',{name:'Exit pattern'}).click();
+ await calibration.getByLabel('Step observation').selectOption('issue');
+ await calibration.getByText('1/6 patterns opened · 1/6 observations recorded',{exact:true}).waitFor();
  await calibration.getByRole('button',{name:'Next pattern'}).click();
  await calibration.getByRole('heading',{name:'Near-white / contrast'}).waitFor();
+ if(await calibration.getByLabel('Step observation').inputValue()!=='unrecorded')throw Error('Calibration observation leaked to next pattern');
  await calibration.getByLabel('Before adjustment').fill('Sample observation');
  const download=page.waitForEvent('download');
  await calibration.getByRole('button',{name:'Export visual observations JSON'}).click();
@@ -135,6 +138,14 @@ await check('/tests/uniformity',async page=>{
  await page.getByTestId('visual-pattern').click({position:{x:180,y:230}});
  await page.getByRole('button',{name:'Exit pattern'}).click();
  await panel.getByText('1 manually marked positions').waitFor();
+ await panel.getByRole('button',{name:/Mid-gray retention check/}).click();
+ await panel.getByRole('heading',{name:'Mid-gray retention check'}).waitFor();
+ await panel.getByRole('button',{name:/Solid-color retention check/}).click();
+ await panel.getByRole('button',{name:'Blue',exact:true}).click();
+ await panel.getByRole('button',{name:'View full-screen pattern'}).click();
+ await page.getByRole('dialog',{name:'Visual comparison pattern'}).waitFor();
+ await page.getByRole('button',{name:'Exit pattern'}).click();
+ await panel.getByLabel('Step observation').selectOption('clear');
 });
 await check('/screen-contrast-test',async page=>{
  const hdr=page.locator('#hdr-test');
