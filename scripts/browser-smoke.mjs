@@ -105,6 +105,33 @@ await check('/',async page=>{
   if(await section.getByLabel('Device alias').inputValue()!=='Smoke monitor')throw Error('Inspection session not restored');
   if(await section.getByLabel('Observation',{exact:true}).first().inputValue()!=='clear')throw Error('Observation not restored');
 });
+await check('/screen-contrast-test',async page=>{
+ const hdr=page.locator('#hdr-test');
+ await hdr.scrollIntoViewIfNeeded();
+ await hdr.getByRole('button',{name:'Show HDR PQ pattern (15 seconds)'}).click();
+ await hdr.getByTestId('hdr-decode').getByText('AVIF decoded; output HDR not verified',{exact:true}).waitFor({timeout:8000});
+ await hdr.getByRole('button',{name:'Hide HDR pattern'}).click();
+ if(await hdr.locator('img').count())throw Error('HDR pattern did not close');
+});
+await check('/',async page=>{
+ const section=page.locator('#device-inspection');
+ await section.scrollIntoViewIfNeeded();
+ await section.getByRole('button',{name:'Start inspection'}).click();
+ const link=section.getByRole('link',{name:'Open test in new tab'}).first();
+ const href=await link.getAttribute('href');
+ const id=new URL(href,base).searchParams.get('inspection');
+ if(!id)throw Error('No scoped inspection ID');
+ const popup=await page.context().newPage();
+ try{
+  await popup.goto(base+'/screen-resolution-test?inspection='+id,{waitUntil:'domcontentloaded'});
+  await popup.getByRole('button',{name:'Attach to inspection'}).scrollIntoViewIfNeeded();
+  await popup.getByRole('button',{name:'Attach to inspection'}).click();
+  await popup.getByText('Browser metrics attached.').waitFor();
+  await page.bringToFront();
+  await section.getByText(/Browser CSS screen/).waitFor();
+  if(await section.getByLabel('Observation',{exact:true}).last().inputValue()!=='untested')throw Error('Attachment must not infer a pass');
+ }finally{await popup.close();}
+});
 await check('/tests/refresh-rate',async page=>{
   // The timing canvas must be disposed when the user leaves the test.
   const start=page.getByRole('button',{name:'Start frame skipping test'});
