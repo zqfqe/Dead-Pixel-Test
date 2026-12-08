@@ -14,7 +14,7 @@ import { useMobile } from '../../hooks/useMobile';
 type PatternType = 'solid' | 'checkerboard';
 type ColorType = 'white' | 'red' | 'green' | 'blue' | 'cyan' | 'magenta' | 'yellow' | 'black';
 
-const GRAYS_PRESETS = [0, 5, 10, 20, 30, 40, 50, 75, 100];
+const GRAYS_PRESETS = [0, 1, 2, 5, 10, 20, 30, 40, 50, 75, 100];
 const COLORS: { id: ColorType; label: string; hex: string }[] = [
   { id: 'white', label: 'White', hex: '#FFFFFF' },
   { id: 'red', label: 'Red', hex: '#FF0000' },
@@ -272,7 +272,7 @@ const UniformityTest: React.FC = () => {
                    {/* Brightness / Greyscale Steps */}
                    <div className="space-y-3">
                       <div className="flex justify-between items-end">
-                        <label className="text-xs font-bold text-neutral-400 uppercase tracking-wider">Luminance (Gray %)</label>
+                        <label className="text-xs font-bold text-neutral-400 uppercase tracking-wider">Encoded gray (%)</label>
                         <span className="text-xs font-mono font-bold text-blue-600">{brightness}%</span>
                       </div>
                       <input 
@@ -333,7 +333,7 @@ const UniformityTest: React.FC = () => {
                 {/* Footer Report + Reset */}
                 <div className="p-5 border-t border-neutral-100 bg-neutral-50 space-y-4">
                   
-                  <TestResultControls testId="uniformity" testName="Screen Uniformity / Bleed" />
+                  <TestResultControls testId="uniformity" testName="Screen Uniformity / Bleed" conditions={`${patternType}; ${selectedColor}; ${brightness}% encoded RGB signal (not luminance)`} />
 
                   <button 
                     onClick={resetSettings}

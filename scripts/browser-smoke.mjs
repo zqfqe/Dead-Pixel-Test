@@ -85,6 +85,11 @@ await check('/tests/refresh-rate',async page=>{
   await measure.click();
   await page.getByTestId('cadence-results').waitFor({timeout:15000});
   await page.getByText('95th percentile',{exact:true}).waitFor();
+  await page.getByTestId('cadence-chart').waitFor();
+  await page.getByText('Std. deviation',{exact:true}).waitFor();
+  const csv=page.waitForEvent('download');
+  await page.getByRole('button',{name:'Download interval CSV'}).click();
+  if((await csv).suggestedFilename()!=='browser-frame-intervals.csv')throw Error('Wrong timing CSV filename');
   await measure.click();
   await page.getByRole('button',{name:'Cancel sample'}).click();
   if(await page.getByTestId('cadence-results').count())throw Error('Stale cadence result after restart');
@@ -104,6 +109,31 @@ await check('/',async page=>{
   await saved.selectOption({index:1});
   if(await section.getByLabel('Device alias').inputValue()!=='Smoke monitor')throw Error('Inspection session not restored');
   if(await section.getByLabel('Observation',{exact:true}).first().inputValue()!=='clear')throw Error('Observation not restored');
+});
+await check('/screen-contrast-test',async page=>{
+ const calibration=page.locator('#monitor-calibration');
+ await calibration.scrollIntoViewIfNeeded();
+ await calibration.getByRole('button',{name:'View full-screen pattern'}).click();
+ await page.getByRole('dialog',{name:'Visual comparison pattern'}).waitFor();
+ await page.getByRole('button',{name:'Exit pattern'}).click();
+ await calibration.getByRole('button',{name:'Next pattern'}).click();
+ await calibration.getByRole('heading',{name:'Near-white / contrast'}).waitFor();
+ await calibration.getByLabel('Before adjustment').fill('Sample observation');
+ const download=page.waitForEvent('download');
+ await calibration.getByRole('button',{name:'Export visual observations JSON'}).click();
+ if((await download).suggestedFilename()!=='calibration-visual-observations.json')throw Error('Wrong calibration export');
+});
+await check('/tests/uniformity',async page=>{
+ const panel=page.locator('#oled-panel-check');
+ await panel.scrollIntoViewIfNeeded();
+ await panel.getByRole('button',{name:/OLED low-gray uniformity/}).click();
+ await panel.getByRole('button',{name:'1%',exact:true}).click();
+ await panel.getByText('RGB code 3 of 255',{exact:false}).waitFor();
+ await panel.getByRole('button',{name:'View full-screen pattern'}).click();
+ await page.getByRole('button',{name:'Mark suspect area'}).click();
+ await page.getByTestId('visual-pattern').click({position:{x:180,y:230}});
+ await page.getByRole('button',{name:'Exit pattern'}).click();
+ await panel.getByText('1 manually marked positions').waitFor();
 });
 await check('/screen-contrast-test',async page=>{
  const hdr=page.locator('#hdr-test');
