@@ -1334,6 +1334,16 @@ await check('/hdr-test',async page=>{
  await page.getByTestId('hdr-decode').getByText('AVIF decoded; output HDR not verified',{exact:true}).waitFor();
  await page.getByRole('button',{name:'Hide HDR pattern'}).click();
 });
+for(const route of ['/monitor-color-calibration','/oled-screen-test','/hdr-test']){
+ for(const width of [320,360,390,768,1440])await check(route,async page=>{
+   const workbench=page.locator('.lab-workbench');await workbench.waitFor();
+   await workbench.getByRole('button',{name:/View full-screen pattern|Show HDR PQ pattern/}).waitFor();
+   await page.evaluate(()=>document.fonts.ready);
+   const dimensions=await page.evaluate(()=>({viewport:innerWidth,document:document.documentElement.scrollWidth}));
+   if(dimensions.document>dimensions.viewport)throw Error('Specialist overflow '+JSON.stringify(dimensions));
+   await page.screenshot({path:'smoke-screenshots/site-'+route.slice(1)+'-'+width+'.png',fullPage:true,animations:'disabled'});
+ },{width});
+}
 await browser.close();
 if(failures.length){console.error(failures.join('\n'));process.exit(1);}
 console.log('PASS all '+checksPassed+' Chromium browser scenarios, including orientation/resize rechecks and compact controls');
