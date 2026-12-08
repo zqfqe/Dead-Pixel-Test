@@ -22,6 +22,8 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: Typecheck application
         run: npm run check:types
+      - name: Verify frame timing math and CSV
+        run: npx --no-install tsx scripts/test-frame-timing.ts
       - name: Verify reciprocal language and index-admission gates
         run: npx --no-install tsx scripts/test-hreflang-gates.ts
       - name: Build domainless safe deployment

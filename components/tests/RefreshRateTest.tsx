@@ -2,23 +2,29 @@ import React, { useRef, useEffect, useState } from 'react';
 import { useFullscreen } from '../../hooks/useFullscreen';
 import { ChevronLeft } from 'lucide-react';
 import { attachEvidence, inspectionId } from '../../data/inspectionEvidence';
+import {summarizeFrames,timingEnvelope,frameCsv,type FrameStats} from '../../data/frameTiming';
 
 const GRID_COLUMNS = 12;
 const GRID_ROWS = 10;
 const GRID_SLOTS = GRID_COLUMNS * GRID_ROWS;
 const SHUTTER_DENOMINATORS = [5, 10, 15, 20, 25, 30, 40, 50, 60, 80, 100, 125, 160, 200, 250];
 
-type Cadence = { fps: number; mean: number; median: number; p95: number; long: number; count: number };
+type Cadence = {stats:FrameStats;intervals:number[];seconds:number;target:number|null};
 const CadenceCheck: React.FC = () => {
   const [running,setRunning] = useState(false);
+  const [duration,setDuration] = useState(5);
+  const [target,setTarget]=useState('');
   const [result,setResult] = useState<Cadence|null>(null);
+  const [previousResult,setPreviousResult]=useState<Cadence|null>(null);
   const [message,setMessage] = useState('Ready for a 5-second sample after a 1-second warm-up.');
   useEffect(() => {
     if (!running) return;
-    let id = 0, timer = 0, start = -1, previous = -1, finished = false;
+    let id = 0, timer = 0, start = -1, previous = -1, finished = false, lastNotice=-1;
     const samples: number[] = [];
     const signature = () => [window.innerWidth,window.innerHeight,window.screen.width,window.screen.height,window.screenX,window.screenY,window.devicePixelRatio].join(':');
     const initial = signature();
+    const root=document.documentElement;
+    root.classList.add('cadence-sampling');
     const stop = (reason: string) => {
       if (finished) return;
       finished = true;
@@ -34,13 +40,14 @@ const CadenceCheck: React.FC = () => {
       if (start < 0) start = t;
       if (previous >= start + 1000 && t > previous) samples.push(t-previous);
       previous = t;
-      if (t-start >= 6000) {
-        if (samples.length < 20) { stop('Too few callbacks for a useful sample. Try again.'); return; }
-        const sorted = [...samples].sort((a,b)=>a-b);
-        const mid = Math.floor(sorted.length/2);
-        const median = sorted.length%2 ? sorted[mid] : (sorted[mid-1]+sorted[mid])/2;
-        const mean = samples.reduce((a,b)=>a+b,0)/samples.length;
-        setResult({fps:1000/mean,mean,median,p95:sorted[Math.ceil(sorted.length*.95)-1],long:samples.filter(x=>x>median*1.5).length,count:samples.length});
+      if (samples.length>30000){stop('Sample limit reached. Use a shorter duration.');return;}
+      const elapsed=Math.max(0,Math.floor((t-start-1000)/1000));
+      if(elapsed!==lastNotice){lastNotice=elapsed;setMessage('Sampling: '+Math.min(duration,elapsed)+' / '+duration+' seconds. Keep this tab visible.');}
+      if (t-start >= 1000+duration*1000) {
+        const stats=summarizeFrames(samples);
+        if (samples.length < 20||!stats) { stop('Too few valid callbacks for a useful sample. Try again.'); return; }
+        const hz=Number(target);
+        setResult({stats,intervals:[...samples],seconds:duration,target:target.trim()&&Number.isFinite(hz)&&hz>=1&&hz<=1000?hz:null});
         stop('Sample complete. Long intervals may reflect browser or system scheduling.');
         return;
       }
@@ -48,22 +55,45 @@ const CadenceCheck: React.FC = () => {
     };
     document.addEventListener('visibilitychange',visibility);
     window.addEventListener('resize',resize);
-    timer=window.setTimeout(()=>stop('Sample timed out. Keep this tab visible and try again.'),12000);
+    timer=window.setTimeout(()=>stop('Sample timed out. Keep this tab visible and try again.'),duration*1000+12000);
     id=requestAnimationFrame(tick);
-    return () => { finished=true; cancelAnimationFrame(id); window.clearTimeout(timer); document.removeEventListener('visibilitychange',visibility); window.removeEventListener('resize',resize); };
-  },[running]);
+    return () => { finished=true; cancelAnimationFrame(id); window.clearTimeout(timer); root.classList.remove('cadence-sampling'); document.removeEventListener('visibilitychange',visibility); window.removeEventListener('resize',resize); };
+  },[running,duration,target]);
+  const stats=result?.stats;
+  const buckets=result?timingEnvelope(result.intervals):[];
+  const scaleMax=result?Math.max(result.stats.max,result.target?1000/result.target:0,1):1;
+  const x=(i:number)=>45+i/Math.max(1,(result?.intervals.length||1)-1)*535;
+  const y=(v:number)=>148-v/scaleMax*120;
+  const download=()=>{if(!result)return;const url=URL.createObjectURL(new Blob([frameCsv(result.intervals)],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='browser-frame-intervals.csv';a.click();window.setTimeout(()=>URL.revokeObjectURL(url),1000);};
   return <section className="mb-6 rounded-xl border border-white/15 p-4 sm:p-6" aria-label="Browser refresh rate sample">
     <h2 className="text-lg font-semibold">Refresh rate quick check</h2>
-    <p className="mt-2 text-sm text-neutral-300">Measure animation callback cadence without fullscreen. Keep the window on one display. This is not a physical panel Hz measurement.</p>
+    <p className="mt-2 text-sm text-neutral-300">Measure browser animation callback cadence. Keep the window on one display. This is not a physical panel Hz measurement.</p>
+    <div className="mt-4 flex flex-wrap gap-3 items-end">
+      <label className="text-sm text-neutral-300">Sample duration<select aria-label="Sample duration" className="mt-1 block min-h-[44px] rounded-lg border border-white/20 bg-neutral-900 px-3 text-white" disabled={running} value={duration} onChange={e=>setDuration(Number(e.target.value))}><option value={5}>5 seconds</option><option value={30}>30 seconds</option></select></label>
+      <label className="text-sm text-neutral-300">Expected Hz (optional)<input aria-label="Expected Hz" type="number" min="1" max="1000" className="mt-1 block min-h-[44px] w-32 rounded-lg border border-white/20 bg-neutral-900 px-3 text-white" disabled={running} value={target} onChange={e=>setTarget(e.target.value)} placeholder="144"/></label>
+    </div>
     <div className="mt-4 flex flex-wrap items-center gap-3">
-      <button type="button" className="ui-primary-button rounded-lg bg-[#DDF58A] px-4 py-3 font-bold text-[#172419]" onClick={()=>{if(running){setRunning(false);setMessage('Sample cancelled.');}else{setResult(null);setMessage('Sampling… keep this tab visible and still.');setRunning(true);}}}>{running?'Cancel sample':'Measure browser refresh rate'}</button>
+      <button type="button" className="ui-primary-button min-h-[44px] rounded-lg bg-[#DDF58A] px-4 py-3 font-bold text-[#172419]" onClick={()=>{if(running){setRunning(false);setMessage('Sample cancelled.');}else{if(result)setPreviousResult(result);setResult(null);setMessage('Sampling… keep this tab visible and still.');setRunning(true);}}}>{running?'Cancel sample':'Measure browser refresh rate'}</button>
       <p role="status" className="text-sm text-neutral-300">{message}</p>
     </div>
-    {result && <dl data-testid="cadence-results" className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
-      {([['Browser FPS',result.fps.toFixed(1)],['Mean interval',result.mean.toFixed(2)+' ms'],['Median interval',result.median.toFixed(2)+' ms'],['95th percentile',result.p95.toFixed(2)+' ms'],['Long intervals',String(result.long)],['Sample intervals',String(result.count)]]).map(([label,value])=><div key={label} className="rounded-lg bg-white/5 p-3"><dt className="text-xs text-neutral-300">{label}</dt><dd className="mt-1 text-xl font-mono">{value}</dd></div>)}
-    </dl>}
-    {result&&inspectionId()&&<button type="button" className="mt-3 rounded-lg border border-white/20 px-4 py-2" onClick={()=>setMessage(attachEvidence('refresh',`Browser FPS ${result.fps.toFixed(1)}; mean ${result.mean.toFixed(2)} ms; median ${result.median.toFixed(2)} ms; P95 ${result.p95.toFixed(2)} ms; ${result.long} long intervals / ${result.count} samples`)?'Measurement attached to inspection.':'Could not attach measurement.')}>Attach to inspection</button>}
-    <p className="mt-3 text-xs text-neutral-400">Long intervals exceed 1.5 times the sample median; they are not proof of skipped physical frames. Variable refresh, battery saving and other apps can change results.</p>
+    {stats && result && <><dl data-testid="cadence-results" className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
+      {([['Browser FPS',stats.fps.toFixed(1)],['Mean interval',stats.mean.toFixed(2)+' ms'],['Median interval',stats.median.toFixed(2)+' ms'],['95th percentile',stats.p95.toFixed(2)+' ms'],['Std. deviation',stats.stddev.toFixed(2)+' ms'],['Long intervals',String(stats.long)],['Sample intervals',String(stats.count)],['Shortest interval',stats.min.toFixed(2)+' ms'],['Longest interval',stats.max.toFixed(2)+' ms']]).map(([label,value])=><div key={label} className="rounded-lg bg-white/5 p-3"><dt className="text-xs text-neutral-300">{label}</dt><dd className="mt-1 text-xl font-mono">{value}</dd></div>)}
+    </dl>
+    <figure className="mt-4 rounded-xl bg-neutral-950 border border-white/10 p-3">
+      <figcaption className="text-sm font-semibold">Frame interval history (ms)</figcaption>
+      <svg data-testid="cadence-chart" role="img" aria-label="Frame interval history, peak-preserving buckets" viewBox="0 0 600 180" className="w-full h-auto mt-2">
+       {[0,.5,1].map(f=><g key={f}><line x1="45" y1={y(scaleMax*f)} x2="580" y2={y(scaleMax*f)} stroke="#36433E"/><text x="2" y={y(scaleMax*f)+4} fontSize="10" fill="#C0CDC3">{(scaleMax*f).toFixed(1)}</text></g>)}
+       {result.target&&<line x1="45" x2="580" y1={y(1000/result.target)} y2={y(1000/result.target)} stroke="#F5C46B" strokeDasharray="5 4"/>}
+       <polyline fill="none" stroke="#C5F277" strokeWidth="1.2" points={buckets.map(b=>x(b.index)+','+y((b.min+b.max)/2)).join(' ')}/>
+       {buckets.map(b=><line key={b.index} x1={x(b.index)} x2={x(b.index)} y1={y(b.min)} y2={y(b.max)} stroke="#C5F277" strokeWidth="1.2"/>)}
+       <text x="45" y="168" fill="#C0CDC3" fontSize="11">Start</text><text x="580" y="168" fill="#C0CDC3" textAnchor="end" fontSize="11">End</text>
+      </svg>
+      <p className="text-xs text-neutral-400">Each bucket preserves its shortest and longest intervals. {result.target?'Dashed line: '+result.target+' Hz reference ('+(1000/result.target).toFixed(2)+' ms).':'No target Hz selected.'}</p>
+    </figure>
+    <div className="mt-3 flex flex-wrap gap-2"><button type="button" className="min-h-[44px] rounded-lg border border-white/20 px-4 py-2" onClick={download}>Download interval CSV</button>
+    {inspectionId()&&<button type="button" className="min-h-[44px] rounded-lg border border-white/20 px-4 py-2" onClick={()=>setMessage(attachEvidence('refresh',`Browser FPS ${stats.fps.toFixed(1)}; mean ${stats.mean.toFixed(2)} ms; median ${stats.median.toFixed(2)} ms; P95 ${stats.p95.toFixed(2)} ms; SD ${stats.stddev.toFixed(2)} ms; ${stats.long} long intervals / ${stats.count} samples`)?'Measurement attached to inspection.':'Could not attach measurement.')}>Attach to inspection</button>}</div>
+    {previousResult&&<p className="mt-3 text-sm text-neutral-300">Previous sample: {previousResult.stats.fps.toFixed(1)} FPS, P95 {previousResult.stats.p95.toFixed(2)} ms ({previousResult.seconds} s). Compare only under equivalent display and browser conditions.</p>}</>}
+    <p className="mt-3 text-xs text-neutral-400">Long intervals exceed 1.5 times the sample median; they are not proof of skipped physical frames. Variable refresh, battery saving, ads and other apps can change results. Chart rendering begins only after sampling ends.</p>
   </section>;
 };
 

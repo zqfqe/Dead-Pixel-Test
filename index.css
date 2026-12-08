@@ -366,3 +366,6 @@ body[data-surface="light"] :is(.ui-landing-hero,.ui-home-stage,.ui-inspection-sh
  .ui-metrics-panel #screen-metrics dt { font-size: .8rem; line-height: 1.4; overflow-wrap: break-word; }
  .ui-metrics-panel #screen-metrics dd { font-size: .8rem; line-height: 1.4; }
 }
+
+/* Timing samples suppress decorative motion, not native browser callbacks. */
+html.cadence-sampling *,html.cadence-sampling *::before,html.cadence-sampling *::after{animation-play-state:paused!important;transition:none!important;scroll-behavior:auto!important}
