@@ -52,6 +52,7 @@ async function inspectRoute(path,options={}){
    if(dimensions.page>dimensions.viewport+2)
     throw Error('Mobile horizontal overflow: '+JSON.stringify(dimensions));
   }
+  if(!options.interact){await page.screenshot({path:'smoke-screenshots/site-legacy-'+path.replaceAll('/','_')+(options.mobile?'-mobile':'-desktop')+'.png',fullPage:true,animations:'disabled'});}
   if(options.interact)await options.interact(page);
   await page.waitForTimeout(120);
   if(runtimeErrors.length)throw Error('Runtime exception: '+runtimeErrors.join('; '));

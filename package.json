@@ -13,7 +13,8 @@
     "smoke:browser": "node scripts/browser-smoke.mjs",
     "smoke:crossbrowser": "node scripts/cross-browser-smoke.mjs",
     "smoke:legacy": "node scripts/legacy-tool-matrix.mjs",
-    "build:astro": "astro build"
+    "build:astro": "astro build",
+    "audit:ad-performance": "node scripts/ad-performance-audit.mjs"
   },
   "dependencies": {
     "lucide-react": "^0.344.0",

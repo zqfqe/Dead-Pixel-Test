@@ -24,13 +24,14 @@ export const TestIntro: React.FC<TestIntroProps> = ({
   const embedded = React.useContext(EmbeddedToolContext);
   if (embedded) {
     return (
-      <div>
-        <Button onClick={onStart} className="ui-primary-button min-h-[44px] rounded-lg bg-[#DDF58A] px-5 py-3 font-bold text-[#172419] hover:bg-[#E9FAB1]">
+      <div className="lab-legacy-intro">
+        <div className="lab-legacy-ready"><span className="lab-ready-dot" aria-hidden="true"/><span>READY TO TEST</span><span className="lab-legacy-mode">Fullscreen visual check</span></div>
+        <Button onClick={onStart} className="ui-primary-button lab-legacy-start min-h-[44px] rounded-lg bg-[#DDF58A] px-5 py-3 font-bold text-[#172419] hover:bg-[#E9FAB1]">
           {startButtonText === 'Start Calibration' ? 'Start test' : startButtonText}
         </Button>
-        {children && <details className="mt-4">
+        {children && <details className="lab-legacy-tips mt-4">
           <summary className="cursor-pointer py-2 text-sm font-semibold text-neutral-200">Pattern and control tips</summary>
-          <div className="mt-2 grid gap-3 md:grid-cols-2">{children}</div>
+          <div className="mt-2 grid min-w-0 gap-3 md:grid-cols-2">{children}</div>
         </details>}
       </div>
     );
