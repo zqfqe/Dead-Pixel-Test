@@ -63,7 +63,7 @@ const languageFallback=!matchedLocalePair;
         <a href={lang==='pt-BR'?'/pt-br':'/'} aria-label={lang==="pt-BR"?"Página inicial DeadPixelTest":"DeadPixelTest Home"} class="ui-brand order-1 flex min-h-14 items-center gap-2 font-bold text-[#101827] shrink-0 md:min-h-16">
           <img src="/logo.svg" alt={lang==="pt-BR"?"Página inicial DeadPixelTest":"DeadPixelTest home"} width="28" height="28" /><span aria-hidden="true">DeadPixelTest</span>
         </a>
-        <nav aria-label={lang==='pt-BR'?'Ferramentas':'Tools'} class="ui-main-nav order-3 flex w-full gap-1 overflow-x-auto whitespace-nowrap border-t border-[#E5EBF3] text-sm text-[#344256] md:order-2 md:ml-auto md:w-auto md:border-t-0">
+        <nav aria-label={lang==='pt-BR'?'Ferramentas':'Tools'} class="ui-main-nav order-3 flex min-w-0 max-w-full w-full gap-1 overflow-x-auto whitespace-nowrap border-t border-[#E5EBF3] text-sm text-[#344256] md:order-2 md:ml-auto md:w-auto md:border-t-0">
           {navigation.map(n=><a href={normalizePath(n.href)} aria-current={isNavCurrent(n.href)?"page":undefined} class:list={["ui-nav-link flex min-h-11 shrink-0 items-center rounded-lg px-3 py-2 font-medium",isNavCurrent(n.href)?"text-[#125CC9] font-bold":""]}>{n.label}</a>)}
         </nav>
         <div class="ui-language-switch order-2 ml-auto flex min-h-14 shrink-0 items-center gap-2 text-xs md:order-3 md:ml-0 md:min-h-11 md:border-l md:border-[#DCE3EA] md:pl-3">
@@ -72,6 +72,30 @@ const languageFallback=!matchedLocalePair;
         </div>
       </div>
     </header>}
+    <div id="guided-inspection-return" hidden class="mx-auto max-w-7xl px-4 pt-3">
+      <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#A5BBA9] bg-[#EDF5E9] p-3 text-[#23452F]">
+        <p class="text-sm font-medium">Guided device inspection · complete the test, then record your observation.</p>
+        <a id="guided-inspection-return-link" class="inline-flex min-h-11 items-center rounded-lg bg-[#31583F] px-4 py-2 text-sm font-semibold text-white" href="/#device-inspection">Return to inspection</a>
+      </div>
+    </div>
+    <script>
+      const revealGuidedReturn=()=>{
+        const banner=document.getElementById('guided-inspection-return');
+        const link=document.getElementById('guided-inspection-return-link') as HTMLAnchorElement|null;
+        if(!banner||!link)return;
+        banner.hidden=true;
+        try{
+          const id=new URLSearchParams(location.search).get('inspection');
+          if(!id||!/^[a-zA-Z0-9-]{1,64}$/.test(id))return;
+          const pending=JSON.parse(sessionStorage.getItem('deadpixeltest-inspections-v1:guided')||'null');
+          if(pending?.session?.id!==id)return;
+          link.href='/?resumeInspection='+encodeURIComponent(id)+'#device-inspection';
+          banner.hidden=false;
+        }catch{}
+      };
+      revealGuidedReturn();
+      window.addEventListener('pageshow',revealGuidedReturn);
+    </script>
     <slot />
     {!legacy && <footer class="mt-20 border-t border-[#DCE3EA] bg-white px-4 py-10 text-sm text-[#344256]">
       <div class="mx-auto max-w-7xl flex flex-wrap justify-between gap-5">

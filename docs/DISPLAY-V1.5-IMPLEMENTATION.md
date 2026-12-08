@@ -83,3 +83,7 @@
 - NAV：首页真实工具目录快速搜索，保留原静态链接与现有URL；尚未完成全站快捷键及逐页UI验收。
 
 - TIM补充帧间隔分布及边界单测；MOT采用共同时间基准的目标节拍分桶，避免每次更新重新累计产生长期漂移；新增导航、草稿恢复/导入、触控事件及HDR模式浏览器回归。未确认最新CI通过。
+
+### V1.5 guided workflow and CI corrective changes
+- Baseline a69a19b run 47987974419 failed Chromium: search result timeout and two 360px overflow assertions. Typecheck, frame timing, SEO and build gates passed. Firefox/WebKit and final production remain unverified.
+- Added same-tab guided navigation using a temporary sessionStorage handoff, matching session ID and explicit return link on test pages, restoration of draft and prior manual observations, focus on returned check, next recommended test, and existing new-tab fallback. No inferred pass and no automatic persistent draft opt-in. URL/canonical/sitemap and advertising configuration remain unchanged. Added Chromium regression for same-tab evidence and return; search waits for hydration; constrained mobile file input/navigation widths. Root cause of overflow still requires browser verification; do not declare fixed until CI confirms.

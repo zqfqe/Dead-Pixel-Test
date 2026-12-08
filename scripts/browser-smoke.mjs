@@ -165,6 +165,29 @@ await check('/',async page=>{
  }finally{await popup.close();}
 });
 await check('/',async page=>{
+ const section=page.locator('#device-inspection');
+ await section.scrollIntoViewIfNeeded();
+ await section.getByRole('button',{name:'Start inspection'}).click();
+ await section.getByLabel('Device alias').fill('Guided monitor');
+ const card=section.locator('#inspection-check-resolution');
+ await card.getByRole('button',{name:'Run in this tab'}).click();
+ await page.waitForURL(/screen-resolution-test.*inspection=/);
+ await page.getByRole('button',{name:'Attach to inspection'}).scrollIntoViewIfNeeded();
+ await page.getByRole('button',{name:'Attach to inspection'}).click();
+ await page.getByText('Browser metrics attached.').waitFor();
+ await page.getByRole('link',{name:'Return to inspection'}).click();
+ await section.getByText('Returned from test. Record your observation before continuing.').waitFor();
+ if(await section.getByLabel('Device alias').inputValue()!=='Guided monitor')throw Error('Guided session lost its alias');
+ if(await card.getByLabel('Observation',{exact:true}).inputValue()!=='untested')throw Error('Guided evidence inferred a hardware pass');
+ await card.getByText(/Browser CSS screen/).waitFor();
+ await card.getByLabel('Observation',{exact:true}).selectOption('clear');
+ await section.getByRole('button',{name:/Run next test: Dead pixels/}).click();
+ await page.getByRole('link',{name:'Return to inspection'}).click();
+ await section.getByText('Returned from test. Record your observation before continuing.').waitFor();
+ if(await card.getByLabel('Observation',{exact:true}).inputValue()!=='clear')throw Error('Guided session lost prior observation');
+ if(await page.evaluate(()=>localStorage.getItem('deadpixeltest-inspections-v1:draft')!==null))throw Error('Guided session enabled persistent draft without opt-in');
+});
+await check('/',async page=>{
  const search=page.getByRole('searchbox',{name:'Find a display or device test'});
  await search.scrollIntoViewIfNeeded();await search.fill('refresh rate');
  await page.getByText(/matching tests/).waitFor();

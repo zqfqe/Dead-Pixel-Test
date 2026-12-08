@@ -173,7 +173,7 @@ const schema={
         <div><p class="ui-overline">EXPLORE / SCREEN & DEVICE TOOLS</p><h2 id="tool-library-heading">More display and device tests</h2></div>
         <p>Choose the test that matches what you see. Each opens its own guided workflow.</p>
       </div>
-      <ToolSearch client:visible tools={searchableTools}/>
+      <ToolSearch client:load tools={searchableTools}/>
       <div class="ui-tools-grid">
         {topLinks.map((link,i) => <a href={link.path.replace(/\/$/,'') || '/'} class:list={["ui-feature-card",i===0?"ui-feature-card-primary":""]}>
           <div class="ui-feature-card-top"><span class="ui-card-index">{String(i+1).padStart(2,'0')} / {i<7?'SCREEN CHECK':'DEVICE TOOL'}</span><span class="ui-card-arrow" aria-hidden="true">↗</span></div>
