@@ -36,7 +36,7 @@ export const Button: React.FC<ButtonProps> = ({
 
   return (
     <button 
-      className={`${baseStyles} ${variants[variant]} ${className}`}
+      className={`lab-shared-button ${baseStyles} ${variants[variant]} ${className}`}
       {...props}
     >
       {Icon && <Icon size={18} />}

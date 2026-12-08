@@ -22,6 +22,8 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: Typecheck application
         run: npm run check:types
+      - name: Verify frame timing math and CSV
+        run: npx --no-install tsx scripts/test-frame-timing.ts
       - name: Verify reciprocal language and index-admission gates
         run: npx --no-install tsx scripts/test-hreflang-gates.ts
       - name: Build domainless safe deployment
@@ -86,6 +88,7 @@ jobs:
           npm run smoke:browser
           npm run smoke:crossbrowser
           npm run smoke:legacy
+          npm run audit:ad-performance
       - name: Upload desktop and mobile design screenshots
         if: always()
         uses: actions/upload-artifact@v4
@@ -94,6 +97,8 @@ jobs:
           path: |
             smoke-screenshots/site-*.png
             smoke-screenshots/home-desktop.png
+            smoke-screenshots/ad-audit*.png
+            smoke-screenshots/ad-audit.json
           if-no-files-found: ignore
           retention-days: 7
       - name: Print Astro preview logs on failure

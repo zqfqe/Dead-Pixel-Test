@@ -130,7 +130,7 @@ const PhysicalRuler: React.FC = () => {
           // --- CALIBRATION SCREEN ---
           <div className="w-full flex-1 flex flex-col">
             <div className="max-w-3xl mx-auto py-12 px-6 flex-1 flex flex-col items-center">
-                <div className="text-center mb-12">
+                <div className="lab-embedded-tool-intro text-center mb-12">
                     <div className="inline-flex items-center justify-center p-4 bg-blue-500/10 text-blue-400 rounded-2xl mb-4">
                         <Ruler size={32} />
                     </div>

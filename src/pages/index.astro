@@ -1,6 +1,8 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ScreenInspection from '../../components/tests/ScreenInspection';
+import InspectionWorkspace from '../../components/common/InspectionWorkspace';
+import ToolSearch from '../../components/common/ToolSearch';
 import { SEO_LANDING_PAGES } from '../../data/seoLandingPages';
 import { BLOG_POSTS } from '../../data/blog';
 import { MENU_ITEMS } from '../../data/menu';
@@ -10,10 +12,13 @@ const topLinks=[
  {path:'/phone-screen-dead-pixel-test/',name:'Phone Screen Test',sub:'Touch-friendly iPhone and Android inspection'},
  {path:'/dead-pixel-fixer/',name:'Stuck Pixel Check',sub:'Static comparison, no flashing'},
  {path:'/dead-pixel-line-test/',name:'Screen Line Test',sub:'Horizontal and vertical lines'},
- {path:'/image-retention-test/',name:'Image Retention Test',sub:'Temporary persistence and burn-in'},
- {path:'/screen-contrast-test/',name:'Screen Contrast Test',sub:'Grayscale and gradients'},
+ {path:'/image-retention-test/',name:'OLED Burn-in & Image Retention Test',sub:'Inspect persistent image outlines'},
+ {path:'/screen-contrast-test/',name:'Screen Contrast Test',sub:'Grayscale, gradients and visual calibration'},
+ {path:'/tests/uniformity',name:'Backlight Bleed & OLED Uniformity',sub:'Black and low-gray visual checks'},
  {path:'/screen-resolution-test/',name:'Screen Resolution & PPI',sub:'Browser metrics and manual native PPI estimate'},
- {path:'/tests/refresh-rate',name:'Frame Skipping Test',sub:'Browser FPS and external camera'},
+ {path:'/tests/refresh-rate',name:'Refresh Rate & Frame Skipping Test',sub:'Check browser FPS and configured Hz'},
+ {path:'/tests/response-time',name:'Monitor Ghosting Test',sub:'Compare motion blur and black smearing'},
+ {path:'/tools/touch',name:'Touch Screen Test',sub:'Check touch trails and multi-touch'},
  {path:'/tests/local-dimming',name:'Local Dimming Test',sub:'Look for halo effects and blooming'},
  {path:'/tests/color-gradient',name:'Color Banding Test',sub:'Inspect smooth gradient transitions'},
  {path:'/tests/audio-sync',name:'Audio / Video Sync',sub:'Check apparent sound synchronization'}
@@ -34,6 +39,7 @@ for (const item of MENU_ITEMS) {
  }
 }
 const additionalToolCount=moreToolGroups.reduce((total,g)=>total+g.items.length,0);
+const searchableTools=[{title:'Dead pixel test',path:'/',description:'Screen inspection'},...topLinks.map(t=>({title:t.name,path:t.path.replace(/\/$/,'')||'/',description:t.sub})),...moreToolGroups.flatMap(g=>g.items.map(t=>({...t,group:g.title})))];
 const isCloudflarePreview = process.env.CF_PAGES === '1' && !!process.env.CF_PAGES_BRANCH && process.env.CF_PAGES_BRANCH !== 'main';
 const publicSiteUrl=!isCloudflarePreview && import.meta.env.PUBLIC_SITE_URL ? new URL(import.meta.env.PUBLIC_SITE_URL).origin : undefined;
 // This date describes the human-reviewed explanatory material, not the site's
@@ -120,6 +126,7 @@ const schema={
             </div>
           </noscript>
           <p class="ui-workbench-footnote">Black, white, red, green, blue and more. Keyboard arrows and touch-friendly controls. Record suspect spots for manual rechecks.</p>
+          <a href="#device-inspection" class="mt-4 inline-flex min-h-[44px] items-center rounded-lg border border-white/25 px-4 py-2 text-sm font-semibold text-white hover:bg-white/10">Open device inspection checklist <span aria-hidden="true" class="ml-2">↓</span></a>
         </div>
       </section>
     </div>
@@ -166,6 +173,7 @@ const schema={
         <div><p class="ui-overline">EXPLORE / SCREEN & DEVICE TOOLS</p><h2 id="tool-library-heading">More display and device tests</h2></div>
         <p>Choose the test that matches what you see. Each opens its own guided workflow.</p>
       </div>
+      <ToolSearch client:load tools={searchableTools}/>
       <div class="ui-tools-grid">
         {topLinks.map((link,i) => <a href={link.path.replace(/\/$/,'') || '/'} class:list={["ui-feature-card",i===0?"ui-feature-card-primary":""]}>
           <div class="ui-feature-card-top"><span class="ui-card-index">{String(i+1).padStart(2,'0')} / {i<7?'SCREEN CHECK':'DEVICE TOOL'}</span><span class="ui-card-arrow" aria-hidden="true">↗</span></div>
@@ -186,6 +194,10 @@ const schema={
       </details>
     </section>
 
+    <section id="device-inspection" class="ui-section rounded-2xl border border-[#DCE3EA] bg-white p-5 md:p-8" aria-labelledby="inspection-workspace-heading">
+      <p class="ui-overline mb-2">WORKSPACE / DEVICE CHECK</p><h2 id="inspection-workspace-heading" class="text-2xl font-bold mb-2">Device inspection checklist</h2><p class="mb-5 max-w-3xl text-sm leading-6 text-[#475569]">Follow a device-specific checklist, attach measurements from individual tools, and keep a local record for comparison.</p>
+      <InspectionWorkspace client:visible />
+    </section>
     <section class="ui-editorial-grid ui-section">
       <article class="ui-editorial-card">
         <p class="ui-overline">UNDERSTAND / 01</p>

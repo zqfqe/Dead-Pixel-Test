@@ -3,6 +3,24 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      live_ad_audit:
+        description: "Run one passive production comparison (no ad clicks)"
+        type: boolean
+        default: false
+      audit_path:
+        description: "Page to audit"
+        type: choice
+        default: "/"
+        options:
+          - "/"
+          - "/tests/refresh-rate"
+          - "/screen-contrast-test"
+          - "/tests/uniformity"
+      audit_mobile:
+        description: "Use mobile viewport"
+        type: boolean
+        default: true
 permissions:
   contents: read
 # Only the newest main commit is relevant. Older release checks are cancelled
@@ -19,27 +37,40 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Verify live canonical pages, index rules, sitemap and redirects
-        env:
-          PUBLIC_SITE_URL: https://deadpixeltest.cc
-        run: node scripts/production-smoke.mjs
       - name: Wait for Cloudflare to serve the exact GitHub commit
         env:
           DEPLOY_MAX_WAIT_MS: '600000'
         run: node scripts/verify-production-deployment.mjs "${GITHUB_SHA}"
+      - name: Verify live canonical pages, index rules, sitemap and redirects
+        env:
+          PUBLIC_SITE_URL: https://deadpixeltest.cc
+        run: node scripts/production-smoke.mjs
       - name: Verify GEO answer HTML on the actual published release
         run: node scripts/production-geo-smoke.mjs
       - name: Audit every live sitemap URL and search crawler policy
         run: node scripts/production-discovery-audit.mjs
-      - name: Install dependencies for optional live browser sweep
-        if: ${{ github.event_name == 'workflow_dispatch' }}
+      # Explicit manual request only; never run a broad live interaction suite
+      # against monetized pages or mistake a blocked ad for genuine ad delivery.
+      - name: Install dependencies for passive live ad audit
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.live_ad_audit }}
         run: npm install --no-audit --no-fund
-      - name: Install Chromium for optional live browser sweep
-        if: ${{ github.event_name == 'workflow_dispatch' }}
+      - name: Install Chromium for passive live ad audit
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.live_ad_audit }}
         run: npx playwright install --with-deps chromium
-      - name: Test live user interactions after deployment
-        if: ${{ github.event_name == 'workflow_dispatch' }}
+      - name: Capture passive live performance comparison
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.live_ad_audit }}
         env:
-          PUBLIC_SITE_URL: https://deadpixeltest.cc
-          SMOKE_BASE: https://deadpixeltest.cc
-        run: npm run smoke:browser
+          ALLOW_LIVE_AD_AUDIT: '1'
+          AUDIT_PATH: ${{ inputs.audit_path }}
+          AUDIT_MOBILE: ${{ inputs.audit_mobile && '1' || '0' }}
+        run: npm run audit:ad-performance -- --live
+      - name: Upload live performance observations
+        if: ${{ always() && github.event_name == 'workflow_dispatch' && inputs.live_ad_audit }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: live-ad-performance
+          path: |
+            smoke-screenshots/ad-audit.json
+            smoke-screenshots/ad-audit*.png
+          if-no-files-found: ignore
+          retention-days: 7

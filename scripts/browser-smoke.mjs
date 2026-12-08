@@ -81,6 +81,191 @@ await check('/tests/refresh-rate',async page=>{
  if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2))throw Error('Refresh-rate layout overflows');
 },{mobile:true});
 await check('/tests/refresh-rate',async page=>{
+  const measure=page.getByRole('button',{name:'Measure browser refresh rate'});
+  await measure.click();
+  await page.getByTestId('cadence-results').waitFor({timeout:15000});
+  await page.getByText('95th percentile',{exact:true}).waitFor();
+  await page.getByTestId('cadence-chart').waitFor();
+  await page.getByTestId('cadence-distribution').waitFor();
+  await page.getByText('Std. deviation',{exact:true}).waitFor();
+  const csv=page.waitForEvent('download');
+  await page.getByRole('button',{name:'Download interval CSV'}).click();
+  if((await csv).suggestedFilename()!=='browser-frame-intervals.csv')throw Error('Wrong timing CSV filename');
+  await measure.click();
+  await page.getByRole('button',{name:'Cancel sample'}).click();
+  if(await page.getByTestId('cadence-results').count())throw Error('Stale cadence result after restart');
+});
+await check('/',async page=>{
+  const section=page.locator('#device-inspection');
+  await section.scrollIntoViewIfNeeded();
+  await section.getByRole('button',{name:'Start inspection'}).click();
+  await section.getByLabel('Device alias').fill('Smoke monitor');
+  await section.getByLabel('Observation',{exact:true}).first().selectOption('clear');
+  await section.getByTestId('inspection-count-clear').getByText('1',{exact:true}).waitFor();
+  await section.getByRole('navigation',{name:'Jump to inspection check'}).getByRole('button',{name:/Resolution/}).click();
+  if(!(await page.evaluate(()=>document.activeElement?.closest('[id="inspection-check-resolution"]')!==null)))throw Error('Jump did not focus resolution observation');
+  await section.getByRole('button',{name:'Save session'}).click();
+  await section.getByText(/Saved on this browser/).waitFor();
+  await page.reload();
+  await section.scrollIntoViewIfNeeded();
+  const saved=section.getByLabel('Saved sessions');
+  await saved.locator('option').nth(1).waitFor({state:'attached'});
+  await saved.selectOption({index:1});
+  if(await section.getByLabel('Device alias').inputValue()!=='Smoke monitor')throw Error('Inspection session not restored');
+  if(await section.getByLabel('Observation',{exact:true}).first().inputValue()!=='clear')throw Error('Observation not restored');
+});
+await check('/screen-contrast-test',async page=>{
+ const calibration=page.locator('#monitor-calibration');
+ await calibration.scrollIntoViewIfNeeded();
+ await calibration.getByRole('button',{name:'View full-screen pattern'}).click();
+ await page.getByRole('dialog',{name:'Visual comparison pattern'}).waitFor();
+ await page.getByRole('button',{name:'Exit pattern'}).click();
+ await calibration.getByLabel('Step observation').selectOption('issue');
+ await calibration.getByText('1/6 patterns opened · 1/6 observations recorded',{exact:true}).waitFor();
+ await calibration.getByRole('button',{name:'Next pattern'}).click();
+ await calibration.getByRole('heading',{name:'Near-white / contrast'}).waitFor();
+ if(await calibration.getByLabel('Step observation').inputValue()!=='unrecorded')throw Error('Calibration observation leaked to next pattern');
+ await calibration.getByLabel('Before adjustment').fill('Sample observation');
+ const download=page.waitForEvent('download');
+ await calibration.getByRole('button',{name:'Export visual observations JSON'}).click();
+ if((await download).suggestedFilename()!=='calibration-visual-observations.json')throw Error('Wrong calibration export');
+});
+await check('/tests/uniformity',async page=>{
+ const panel=page.locator('#oled-panel-check');
+ await panel.scrollIntoViewIfNeeded();
+ await panel.getByRole('button',{name:/OLED low-gray uniformity/}).click();
+ await panel.getByRole('button',{name:'1%',exact:true}).click();
+ await panel.getByText('RGB code 3 of 255',{exact:false}).waitFor();
+ await panel.getByRole('button',{name:'View full-screen pattern'}).click();
+ await page.getByRole('button',{name:'Mark suspect area'}).click();
+ await page.getByTestId('visual-pattern').click({position:{x:180,y:230}});
+ await page.getByRole('button',{name:'Exit pattern'}).click();
+ await panel.getByText('1 manually marked positions').waitFor();
+ await panel.getByRole('button',{name:/Mid-gray retention check/}).click();
+ await panel.getByRole('heading',{name:'Mid-gray retention check'}).waitFor();
+ await panel.getByRole('button',{name:/Solid-color retention check/}).click();
+ await panel.getByRole('button',{name:'Blue',exact:true}).click();
+ await panel.getByRole('button',{name:'View full-screen pattern'}).click();
+ await page.getByRole('dialog',{name:'Visual comparison pattern'}).waitFor();
+ await page.getByRole('button',{name:'Exit pattern'}).click();
+ await panel.getByLabel('Step observation').selectOption('clear');
+});
+await check('/screen-contrast-test',async page=>{
+ const hdr=page.locator('#hdr-test');
+ await hdr.scrollIntoViewIfNeeded();
+ await hdr.getByRole('button',{name:'Show HDR PQ pattern (15 seconds)'}).click();
+ await hdr.getByTestId('hdr-decode').getByText('AVIF decoded; output HDR not verified',{exact:true}).waitFor({timeout:8000});
+ await hdr.getByRole('button',{name:'Hide HDR pattern'}).click();
+ if(await hdr.locator('img').count())throw Error('HDR pattern did not close');
+});
+await check('/',async page=>{
+ const section=page.locator('#device-inspection');
+ await section.scrollIntoViewIfNeeded();
+ await section.getByRole('button',{name:'Start inspection'}).click();
+ const link=section.getByRole('link',{name:'Open test in new tab'}).first();
+ const href=await link.getAttribute('href');
+ const id=new URL(href,base).searchParams.get('inspection');
+ if(!id)throw Error('No scoped inspection ID');
+ const popup=await page.context().newPage();
+ try{
+  await popup.goto(base+'/screen-resolution-test?inspection='+id,{waitUntil:'domcontentloaded'});
+  await popup.getByRole('button',{name:'Attach to inspection'}).scrollIntoViewIfNeeded();
+  await popup.getByRole('button',{name:'Attach to inspection'}).click();
+  await popup.getByText('Browser metrics attached.').waitFor();
+  await page.bringToFront();
+  await section.getByText(/Browser CSS screen/).waitFor();
+  const resolutionCard=section.getByText('Resolution',{exact:true}).locator('..').locator('..');
+  if(await resolutionCard.getByLabel('Observation',{exact:true}).inputValue()!=='untested')throw Error('Attachment must not infer a pass');
+ }finally{await popup.close();}
+});
+await check('/',async page=>{
+ const section=page.locator('#device-inspection');
+ await section.scrollIntoViewIfNeeded();
+ await section.getByRole('button',{name:'Start inspection'}).click();
+ await section.getByLabel('Device alias').fill('Guided monitor');
+ const card=section.locator('#inspection-check-resolution');
+ await card.getByRole('button',{name:'Run in this tab'}).click();
+ await page.waitForURL(/screen-resolution-test.*inspection=/);
+ await page.getByRole('button',{name:'Attach to inspection'}).scrollIntoViewIfNeeded();
+ await page.getByRole('button',{name:'Attach to inspection'}).click();
+ await page.getByText('Browser metrics attached.').waitFor();
+ await page.getByRole('link',{name:'Return to inspection'}).click();
+ await section.getByText('Returned from test. Record your observation before continuing.').waitFor();
+ if(await section.getByLabel('Device alias').inputValue()!=='Guided monitor')throw Error('Guided session lost its alias');
+ if(await card.getByLabel('Observation',{exact:true}).inputValue()!=='untested')throw Error('Guided evidence inferred a hardware pass');
+ await card.getByText(/Browser CSS screen/).waitFor();
+ await card.getByLabel('Observation',{exact:true}).selectOption('clear');
+ await section.getByRole('button',{name:/Run next test: Dead pixels/}).click();
+ await page.getByRole('link',{name:'Return to inspection'}).click();
+ await section.getByText('Returned from test. Record your observation before continuing.').waitFor();
+ if(await card.getByLabel('Observation',{exact:true}).inputValue()!=='clear')throw Error('Guided session lost prior observation');
+ if(await page.evaluate(()=>localStorage.getItem('deadpixeltest-inspections-v1:draft')!==null))throw Error('Guided session enabled persistent draft without opt-in');
+});
+await check('/',async page=>{
+ const search=page.getByRole('searchbox',{name:'Find a display or device test'});
+ await search.scrollIntoViewIfNeeded();await search.fill('refresh rate');
+ await page.getByText(/matching tests/).waitFor();
+ const box=search.locator('..').locator('..');
+ await box.getByRole('link',{name:/Refresh Rate/}).first().waitFor();
+ await search.fill('zznonexistenttool');await box.getByText('0 matching tests').waitFor();
+ await box.getByRole('button',{name:'Clear search'}).click();
+ if(await search.inputValue()!=='')throw Error('Tool search not reset');
+});
+await check('/',async page=>{
+ const section=page.locator('#device-inspection');await section.scrollIntoViewIfNeeded();
+ await section.getByRole('button',{name:'Start inspection'}).click();
+ await section.getByLabel('Device alias').fill('Recoverable OLED');
+ await section.getByLabel('Keep a recoverable draft on this browser').check();
+ await page.waitForFunction(()=>JSON.parse(localStorage.getItem('deadpixeltest-inspections-v1:draft')||'null')?.device==='Recoverable OLED');
+ await page.reload();await section.scrollIntoViewIfNeeded();
+ await section.getByRole('button',{name:'Restore local draft'}).click();
+ if(await section.getByLabel('Device alias').inputValue()!=='Recoverable OLED')throw Error('Draft not restored');
+ const input=section.getByLabel('Import inspection JSON');
+ await input.setInputFiles({name:'invalid.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({schemaVersion:99}))});
+ await section.getByText(/Import failed:/).waitFor();
+ page.once('dialog',d=>d.accept());
+ const report={schemaVersion:1,kind:'user_observed_device_inspection',certified:false,session:{id:'import-example',created:'2026-12-08T00:00:00Z',profile:'gaming',device:'Imported monitor',conditions:'Normal brightness',checks:{pixels:{status:'clear',note:'Compared colors'}}}};
+ await input.setInputFiles({name:'inspection.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(report))});
+ await section.getByText(/Report opened as a new local copy/).waitFor();
+ if(await section.getByLabel('Device alias').inputValue()!=='Imported monitor')throw Error('Imported report not restored');
+ const link=section.getByRole('link',{name:'Open test in new tab'}).first();
+ const href=await link.getAttribute('href');
+ if(new URL(href,base).searchParams.get('inspection')==='import-example')throw Error('Imported session reused foreign ID');
+});
+await check('/tools/touch',async page=>{
+ await page.getByRole('button',{name:'Event observation',exact:true}).click();
+ await page.getByRole('button',{name:'Start Touch Test'}).click();
+ await page.getByTestId('touch-event-stats').waitFor();
+ await page.evaluate(()=>{const el=document.querySelector('[data-testid="touch-test-canvas"]');const r=el.getBoundingClientRect();const touch=new Touch({identifier:7,target:el,clientX:r.left+r.width*.4,clientY:r.top+r.height*.4});el.dispatchEvent(new TouchEvent('touchstart',{bubbles:true,touches:[touch],targetTouches:[touch],changedTouches:[touch]}));});
+ await page.getByTestId('touch-event-stats').getByText(/Events: 1/).waitFor();
+ await page.getByRole('button',{name:'Clear',exact:true}).click();
+ await page.getByTestId('touch-event-stats').getByText(/Events: 0/).waitFor();
+ await page.getByRole('button',{name:'Exit',exact:true}).click();
+},{mobile:true});
+await check('/screen-contrast-test',async page=>{
+ const hdr=page.locator('#hdr-test');await hdr.scrollIntoViewIfNeeded();
+ await hdr.getByRole('button',{name:'SDR / PQ reference'}).click();
+ await hdr.getByRole('button',{name:'Show HDR PQ pattern (15 seconds)'}).click();
+ await hdr.getByText('SDR encoded RGB reference (not matched luminance)').waitFor();
+ await hdr.getByTestId('hdr-decode').getByText('AVIF decoded; output HDR not verified',{exact:true}).waitFor();
+ await hdr.getByRole('button',{name:'Hide HDR pattern'}).click();
+ await hdr.getByRole('button',{name:'Gamut reference'}).click();
+ await hdr.getByRole('button',{name:'Show gamut reference (15 seconds)'}).click();
+ await hdr.getByText('Display-P3 (if supported)',{exact:true}).waitFor();
+ if(await hdr.locator('img').count())throw Error('Gamut mode unexpectedly loaded PQ image');
+ await hdr.getByRole('button',{name:'Hide HDR pattern'}).click();
+ await hdr.getByRole('button',{name:'PQ highlights'}).click();
+ await hdr.getByLabel('100–1000 nominal nits').check();
+ await hdr.getByRole('button',{name:'Show HDR PQ pattern (15 seconds)'}).click();
+ await hdr.getByTestId('hdr-decode').getByText('AVIF decoded; output HDR not verified',{exact:true}).waitFor();
+ await hdr.getByRole('img',{name:/800, 1000 nominal nits/}).waitFor();
+ await page.keyboard.press('Escape');
+ await hdr.getByRole('button',{name:'Show HDR PQ pattern (15 seconds)'}).waitFor();
+ const download=page.waitForEvent('download');
+ await hdr.getByRole('button',{name:'Export HDR observations JSON'}).click();
+ if((await download).suggestedFilename()!=='hdr-visual-observations.json')throw Error('Incorrect HDR report filename');
+});
+await check('/tests/refresh-rate',async page=>{
   // The timing canvas must be disposed when the user leaves the test.
   const start=page.getByRole('button',{name:'Start frame skipping test'});
   await start.waitFor({timeout:12000});
@@ -493,11 +678,19 @@ await check('/tests/audio-sync',async page=>{
 await check('/',async page=>{
  const sizes=await page.evaluate(()=>({screen:innerWidth,root:document.documentElement.scrollWidth}));
  if(sizes.root>sizes.screen+2)throw Error('Homepage overflows 360px width '+JSON.stringify(sizes));
+ const start=page.getByRole('button',{name:'Start full-screen inspection'}).first();
+ await start.waitFor();
+ const startBox=await start.boundingBox();
+ if(!startBox||startBox.y+startBox.height>780)throw Error('Primary homepage action below mobile first viewport');
  await page.screenshot({path:'smoke-screenshots/site-home-360.png',fullPage:true});
 },{width:360});
 await check('/screen-contrast-test',async page=>{
  const sizes=await page.evaluate(()=>({screen:innerWidth,root:document.documentElement.scrollWidth}));
  if(sizes.root>sizes.screen+2)throw Error('Contrast landing page overflows 360px width '+JSON.stringify(sizes));
+ const start=page.getByRole('button',{name:'Start full-screen inspection'}).first();
+ await start.waitFor();
+ const startBox=await start.boundingBox();
+ if(!startBox||startBox.y+startBox.height>780)throw Error('Primary contrast action below mobile first viewport');
  await page.screenshot({path:'smoke-screenshots/site-contrast-360.png',fullPage:true});
 },{width:360});
 await check('/pt-br/pixel-morto-notebook',async page=>{
@@ -1096,6 +1289,8 @@ await check('/screen-resolution-test',async page=>{
  await page.setViewportSize({width:360,height:780});
  const d=await page.evaluate(()=>({w:innerWidth,scroll:document.documentElement.scrollWidth}));
  if(d.scroll>d.w+2)throw Error('Resolution calculator mobile overflow');
+ const metricWidths=await page.locator('#screen-metrics').evaluate(el=>{const a=el.querySelector('dt'),b=el.querySelector('dd');return a&&b?[a.getBoundingClientRect().width,b.getBoundingClientRect().width]:[]});
+ if(metricWidths.length!==2||metricWidths[0]<metricWidths[1]*1.5)throw Error('Mobile metric label column is too narrow');
  await page.screenshot({path:'smoke-screenshots/site-resolution-360.png',fullPage:true});
  await page.getByLabel('Native width (physical pixels)').fill('2560');
  await page.getByLabel('Native height (physical pixels)').fill('1440');
@@ -1120,6 +1315,38 @@ for(const [route,message] of [['/','JavaScript is disabled.'],['/pt-br','JavaScr
   failures.push('no-JS '+route+': '+error.message);
   console.error('FAIL browser: no-JS '+route+': '+error.message);
  }finally{await context.close();}
+}
+for(const route of ['/monitor-color-calibration','/oled-screen-test']){
+ await check(route,async page=>{
+  if(await page.locator('meta[name="robots"]').getAttribute('content')!=='noindex,nofollow')throw Error('Candidate must remain noindex');
+  const workbench=page.locator('#specialist-workbench');
+  await workbench.getByRole('button',{name:'View full-screen pattern'}).click();
+  await page.getByRole('dialog',{name:'Visual comparison pattern'}).waitFor();
+  await page.getByRole('button',{name:'Exit pattern'}).click();
+  await workbench.getByLabel('Step observation').selectOption('clear');
+  if(route==='/oled-screen-test'){
+    await workbench.getByRole('button',{name:/Dark-mode text/}).click();
+    await workbench.getByRole('heading',{name:'Dark-mode text / edge clarity'}).waitFor();
+  }
+ });
+}
+await check('/hdr-test',async page=>{
+ if(await page.locator('meta[name="robots"]').getAttribute('content')!=='noindex,nofollow')throw Error('HDR candidate must remain noindex');
+ await page.getByRole('heading',{name:'HDR Test',exact:true}).waitFor();
+ await page.getByRole('button',{name:'Show HDR PQ pattern (15 seconds)'}).click();
+ await page.getByTestId('hdr-decode').getByText('AVIF decoded; output HDR not verified',{exact:true}).waitFor();
+ await page.getByRole('button',{name:'Hide HDR pattern'}).click();
+});
+for(const route of ['/monitor-color-calibration','/oled-screen-test','/hdr-test']){
+ for(const width of [320,360,390,768,1440])await check(route,async page=>{
+   const workbench=page.locator('.lab-workbench');await workbench.waitFor();
+   await workbench.getByRole('button',{name:/View full-screen pattern|Show HDR PQ pattern/}).waitFor();
+   await page.evaluate(()=>document.fonts.ready);
+   const dimensions=await page.evaluate(()=>({viewport:innerWidth,document:document.documentElement.scrollWidth}));
+   if(width<=390&&route!=='/hdr-test'){const launch=await workbench.getByRole('button',{name:'View full-screen pattern'}).boundingBox();const preview=await workbench.locator('.lab-preview-frame').boundingBox();if(!launch||!preview||launch.y>=preview.y)throw Error('Primary action must precede the preview');const stage=workbench.locator('.lab-workbench-stage');const rail=workbench.locator('.lab-step-list');const [stageBox,railBox]=await Promise.all([stage.boundingBox(),rail.boundingBox()]);if(!stageBox||!railBox||stageBox.y>=railBox.y)throw Error('Mobile primary workbench must precede step list');}
+   if(dimensions.document>dimensions.viewport)throw Error('Specialist overflow '+JSON.stringify(dimensions));
+   await page.screenshot({path:'smoke-screenshots/site-'+route.slice(1)+'-'+width+'.png',fullPage:true,animations:'disabled'});
+ },{width});
 }
 await browser.close();
 if(failures.length){console.error(failures.join('\n'));process.exit(1);}

@@ -1,26 +1,31 @@
 import React from 'react';
 import { CheckCircle2, AlertTriangle, ClipboardList } from 'lucide-react';
 import { useTestReport } from '../../contexts/TestReportContext';
+import { attachEvidence, inspectionId } from '../../data/inspectionEvidence';
 
 interface TestResultControlsProps {
   testId: string;
   testName: string;
   className?: string;
+  conditions?: string;
 }
 
-export const TestResultControls: React.FC<TestResultControlsProps> = ({ testId, testName, className = '' }) => {
+export const TestResultControls: React.FC<TestResultControlsProps> = ({ testId, testName, className = '', conditions }) => {
   const { results, addResult } = useTestReport();
   
   const currentResult = results.find(r => r.testId === testId);
   const status = currentResult?.status;
 
-  const handleMark = (newStatus: 'pass' | 'fail') => {
+  const handleMark = (newStatus: 'pass' | 'fail' | 'skipped') => {
     addResult({
       testId,
       testName,
       status: newStatus,
+      notes: conditions,
       timestamp: Date.now()
     });
+    const key:Record<string,string>={ghosting:'motion',uniformity:'uniformity','color-gradient':'color',gradient:'color'};
+    if(inspectionId()&&key[testId]) attachEvidence(key[testId],conditions||testName,newStatus==='pass'?'clear':newStatus==='fail'?'issue':'na');
     // Optional: Trigger haptic
     if (navigator.vibrate) navigator.vibrate(20);
   };
@@ -29,7 +34,7 @@ export const TestResultControls: React.FC<TestResultControlsProps> = ({ testId, 
     <div className={`space-y-3 ${className}`}>
       <div className="flex items-center gap-2 text-xs font-bold text-neutral-500 uppercase tracking-wider">
         <ClipboardList size={14} />
-        <span>Test Result</span>
+        <span>Your observation (not a certified result)</span>
       </div>
       
       <div className="grid grid-cols-2 gap-2">
@@ -43,7 +48,7 @@ export const TestResultControls: React.FC<TestResultControlsProps> = ({ testId, 
           `}
         >
           <CheckCircle2 size={16} />
-          <span className="text-xs font-bold">Pass</span>
+          <span className="text-xs font-bold">No issue observed</span>
         </button>
 
         <button
@@ -56,13 +61,15 @@ export const TestResultControls: React.FC<TestResultControlsProps> = ({ testId, 
           `}
         >
           <AlertTriangle size={16} />
-          <span className="text-xs font-bold">Defect</span>
+          <span className="text-xs font-bold">Issue observed</span>
         </button>
       </div>
       
+      <button type="button" aria-pressed={status==='skipped'} onClick={()=>handleMark('skipped')} className="w-full rounded-lg border border-neutral-700 px-3 py-2 text-sm text-neutral-300">Not tested / not applicable</button>
+      {conditions && <p className="text-xs text-neutral-400 break-words">Current conditions: {conditions}</p>}
       {status && (
         <div className="text-[10px] text-center text-neutral-500 font-mono">
-          recorded: {new Date(currentResult.timestamp).toLocaleTimeString()}
+          recorded: {new Date(currentResult!.timestamp).toLocaleTimeString()}
         </div>
       )}
     </div>

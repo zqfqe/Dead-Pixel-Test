@@ -1,0 +1,23 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import VisualCalibration from '../../components/tests/VisualCalibration';
+---
+<BaseLayout title="OLED Screen Test – Low Gray, Retention and Banding" description="Inspect OLED low-gray uniformity, near-black detail, retention, gradients and dark-mode text with short visual patterns." canonicalPath="/oled-screen-test" noindex={true}>
+  <main id="main-content" tabindex="-1" class="ui-site-main max-w-6xl mx-auto px-4 pt-7 md:px-8 md:pt-10">
+    <nav aria-label="Breadcrumb" class="ui-breadcrumb mb-7"><a href="/">Home</a><span aria-hidden="true">/</span><span aria-current="page">OLED Screen Test</span></nav>
+    <header class="lab-specialist-hero rounded-2xl border border-[#34433D] bg-[#17221F] px-5 py-7 text-white md:px-9 md:py-10">
+      <p class="text-xs font-bold uppercase tracking-widest text-[#DCEFD0]">Display Lab / Guided test</p>
+      <h1 class="mt-3 text-3xl font-bold tracking-tight md:text-5xl">OLED Screen Test</h1>
+      <p class="mt-4 max-w-3xl text-base leading-7 text-[#DCE8E0]">Follow an OLED-focused sequence to compare dark uniformity, persistent outlines, near-black details and text clarity at comfortable brightness.</p>
+    </header>
+    <section id="specialist-workbench" aria-label="OLED Screen Test workbench" class="mt-5 min-w-0 rounded-2xl border border-[#DCE3EA] bg-white p-4 md:p-7">
+      <VisualCalibration client:only="react" mode="oled" />
+      <noscript><p>Enable JavaScript to open the interactive patterns and record observations.</p></noscript>
+    </section>
+    <section class="mt-8 grid gap-4 md:grid-cols-2">
+      <article class="rounded-xl border border-[#DCE3EA] bg-white p-5"><h2 class="text-xl font-bold">How to run the check</h2><ol class="mt-3 list-decimal space-y-3 pl-5 text-sm leading-6"><li>Use ordinary brightness and reduce reflections.</li><li>Inspect several low-gray levels, band references and dark patches.</li><li>Compare any persistent outlines on gray and RGB fields.</li><li>Check gradients and dark-mode text; record and export observations.</li></ol></article>
+      <article class="rounded-xl border border-[#DCE3EA] bg-white p-5"><h2 class="text-xl font-bold">What this cannot prove</h2><p class="mt-3 text-sm leading-6">The test cannot identify panel technology, measure luminance or distinguish permanent burn-in from temporary retention with certainty. Encoded gray percentages are not measured light output.</p></article>
+    </section>
+    <section class="mt-8 rounded-xl border border-[#DCE3EA] bg-white p-5"><h2 class="text-xl font-bold">Related focused tests</h2><ul class="mt-3 flex flex-wrap gap-4 text-sm"><li><a class="font-semibold underline text-[#31583F]" href="/tests/uniformity">Uniformity test</a></li><li><a class="font-semibold underline text-[#31583F]" href="/image-retention-test">Image retention test</a></li><li><a class="font-semibold underline text-[#31583F]" href="/">Dead pixel test</a></li></ul></section>
+  </main>
+</BaseLayout>
