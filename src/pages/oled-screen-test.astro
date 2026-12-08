@@ -7,7 +7,7 @@ const preview=process.env.CF_PAGES==='1'&&!!process.env.CF_PAGES_BRANCH&&process
 const origin=!preview&&import.meta.env.PUBLIC_SITE_URL?new URL(import.meta.env.PUBLIC_SITE_URL).origin:undefined;
 const schema=specialistSchema(origin,"/oled-screen-test","OLED Screen Test – Low Gray, Retention and Banding","Inspect OLED low-gray uniformity, near-black detail, retention, gradients and dark-mode text with short visual patterns.","https://github.com/zqfqe/Dead-Pixel-Test/blob/main/data/visualPatterns.ts","/media/references/encoded-gray.svg");
 ---
-<BaseLayout title="OLED Screen Test – Low Gray, Retention and Banding" description="Inspect OLED low-gray uniformity, near-black detail, retention, gradients and dark-mode text with short visual patterns." canonicalPath="/oled-screen-test" noindex={true} schema={schema}>
+<BaseLayout title="OLED Screen Test – Low Gray, Retention and Banding" description="Inspect OLED low-gray uniformity, near-black detail, retention, gradients and dark-mode text with short visual patterns." canonicalPath="/oled-screen-test" schema={schema}>
   <main id="main-content" tabindex="-1" class="ui-site-main max-w-6xl mx-auto px-4 pt-7 md:px-8 md:pt-10">
     <nav aria-label="Breadcrumb" class="ui-breadcrumb mb-7"><a href="/">Home</a><span aria-hidden="true">/</span><span aria-current="page">OLED Screen Test</span></nav>
     <header class="lab-specialist-hero rounded-2xl border border-[#34433D] bg-[#17221F] px-5 py-7 text-white md:px-9 md:py-10">

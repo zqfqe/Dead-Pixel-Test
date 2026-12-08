@@ -43,6 +43,10 @@ jobs:
           ! grep -q 'Sitemap:' dist/robots.txt
           grep -q 'X-Robots-Tag: noindex' dist/_headers
           grep -q 'noindex,nofollow' dist/pt-br.html
+          for path in monitor-color-calibration oled-screen-test hdr-test; do
+            grep -q 'noindex,nofollow' "dist/$path.html"
+            ! grep -q 'rel="canonical"' "dist/$path.html"
+          done
           test ! -e dist/site-release.json
       - name: Cloudflare production main must be indexable without dashboard variable
         env:
@@ -59,7 +63,12 @@ jobs:
           grep -q 'rel="canonical" href="https://deadpixeltest.cc/pt-br"' dist/pt-br.html
           ! grep -q 'noindex,nofollow' dist/index.html
           ! grep -q 'noindex,nofollow' dist/pt-br.html
-          test "$(grep -o '<loc>' dist/sitemap.xml | wc -l | tr -d ' ')" -eq 50
+          test "$(grep -o '<loc>' dist/sitemap.xml | wc -l | tr -d ' ')" -eq 53
+          for path in monitor-color-calibration oled-screen-test hdr-test; do
+            grep -q "<loc>https://deadpixeltest.cc/$path</loc>" dist/sitemap.xml
+            ! grep -q 'noindex,nofollow' "dist/$path.html"
+            grep -q "rel=\"canonical\" href=\"https://deadpixeltest.cc/$path\"" "dist/$path.html"
+          done
       - name: Build configured SEO origin using test-only domain
         env:
           PUBLIC_SITE_URL: https://deadpixeltest.example
