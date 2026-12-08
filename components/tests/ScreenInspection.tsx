@@ -75,6 +75,8 @@ const modeHint=mode==='lines'
  : mode==='retention'
  ? (lang==='pt-BR'?'Observe um fundo cinza neutro em busca de contornos residuais. Alterne cores por pouco tempo; este teste não distingue nem repara burn-in permanente.':'Look for a ghost outline on neutral gray. Change patterns briefly; this test cannot distinguish or repair permanent burn-in.')
  : mode==='contrast' ? (lang==='pt-BR'?'Compare níveis de preto e branco, gradientes suaves e barras de cor. Isto não mede nits, contraste físico ou cobertura de gama.':'Compare black and white levels, smooth color ramps and color bars. This is not a calibrated measurement of nits, physical contrast or gamut.') : t.hint;
+ const linkedInspection = inspectionId();
+ // Linked device sessions start independently: never restore a generic draft.
  const draftKey = 'deadpixeltest:inspection:v1:' + mode + ':' + defaultDevice;
  const [restoredDraftKey, setRestoredDraftKey] = useState('');
  const [draftStatus, setDraftStatus] = useState<'idle' | 'saved' | 'unavailable'>('idle');
@@ -212,16 +214,16 @@ const modeHint=mode==='lines'
  };
  useEffect(() => {
    try {
-     const stored = window.localStorage.getItem(draftKey);
+     const stored = linkedInspection ? null : window.localStorage.getItem(draftKey);
      if (stored) applyReport(JSON.parse(stored));
    } catch {
      // A blocked store or a corrupt draft must not prevent a new inspection.
    }
    setRestoredDraftKey(draftKey);
- }, [draftKey]);
+ }, [draftKey, linkedInspection]);
 
  useEffect(() => {
-   if (restoredDraftKey !== draftKey) return;
+   if (linkedInspection || restoredDraftKey !== draftKey) return;
    try {
      if (ran) {
        window.localStorage.setItem(draftKey, JSON.stringify(payload()));
@@ -233,7 +235,7 @@ const modeHint=mode==='lines'
    } catch {
      setDraftStatus('unavailable');
    }
- }, [restoredDraftKey, draftKey, ran, marks, viewed, started, device]);
+ }, [restoredDraftKey, draftKey, linkedInspection, ran, marks, viewed, started, device]);
 
  const importJson = async (event: React.ChangeEvent<HTMLInputElement>) => {
    const file = event.currentTarget.files?.[0];
@@ -323,7 +325,7 @@ const modeHint=mode==='lines'
       : (lang === 'pt-BR' ? 'Não foi possível salvar o rascunho. Exporte o JSON para guardar o teste.' : 'The draft could not be saved. Export JSON to keep your inspection.')}
   </p>}
   {importStatus&&<p role="status" className="mt-2 text-xs text-neutral-200">{importStatus}</p>}
- {ran&&<div className="mt-3 flex flex-wrap gap-2">{lang==='en'&&inspectionId()&&(mode==='pixels'||mode==='retention')&&<button type="button" className="rounded border border-white/20 px-3 py-2 text-sm" onClick={()=>setImportStatus(attachEvidence(mode==='pixels'?'pixels':'burn',`${viewed.length}/${patterns.length} patterns viewed; ${marks.length} manually marked suspect spots. No automatic verdict.`)?'Observations attached to inspection.':'Could not attach observations.')}>Attach to inspection</button>}<button type="button" onClick={exportJson} className="rounded border border-white/20 px-3 py-2 text-sm">{t.export}</button><button type="button" onClick={printReport} className="rounded border border-white/20 px-3 py-2 text-sm">{t.print}</button>{marks.length>0&&<button type="button" onClick={()=>{setMarks([]);setSelected('');}} className="rounded border border-white/20 px-3 py-2 text-sm">{t.clear}</button>}
+ {ran&&<div className="mt-3 flex flex-wrap gap-2">{lang==='en'&&linkedInspection&&(mode==='pixels'||mode==='retention')&&<button type="button" className="rounded border border-white/20 px-3 py-2 text-sm" onClick={()=>setImportStatus(attachEvidence(mode==='pixels'?'pixels':'burn',`${viewed.length}/${patterns.length} patterns viewed; ${marks.length} manually marked suspect spots. No automatic verdict.`)?'Observations attached to inspection.':'Could not attach observations.')}>Attach to inspection</button>}<button type="button" onClick={exportJson} className="rounded border border-white/20 px-3 py-2 text-sm">{t.export}</button><button type="button" onClick={printReport} className="rounded border border-white/20 px-3 py-2 text-sm">{t.print}</button>{marks.length>0&&<button type="button" onClick={()=>{setMarks([]);setSelected('');}} className="rounded border border-white/20 px-3 py-2 text-sm">{t.clear}</button>}
  <button type="button" onClick={beginNewSession} className="rounded border border-white/20 px-3 py-2 text-sm">{t.newSession}</button></div>}
  {layoutChanged && <p role="status" className="mt-3 rounded-lg border border-amber-500/50 bg-amber-900/30 p-3 text-sm text-amber-100">{t.layoutWarning}</p>}
  {marks.length>0&&<section className="mt-4 rounded-xl border border-white/10 bg-neutral-950 p-4"><h3 className="mb-3 font-semibold">{t.marks}: {marks.length}</h3>{marks.map((m,i)=><article key={m.id} className="mb-3 rounded-lg border border-white/10 p-3"><div className="flex justify-between gap-2"><strong>{t.selected} {i+1}</strong><button type="button" onClick={()=>{const remaining=marks.filter(x=>x.id!==m.id);setMarks(remaining);if(selected===m.id)setSelected(remaining[0]?.id??'');}} className="text-sm text-red-300 underline">{t.remove}</button></div><p className="mt-1 text-xs text-neutral-400">{t.position}: {(m.x*100).toFixed(1)}%, {(m.y*100).toFixed(1)}% · {t.colors}: {m.colors.join(', ')||'—'} · {t.absentColors}: {m.notVisibleOn.join(', ')||'—'}</p>

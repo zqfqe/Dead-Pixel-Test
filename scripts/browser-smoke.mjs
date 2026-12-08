@@ -129,7 +129,8 @@ await check('/',async page=>{
   await popup.getByText('Browser metrics attached.').waitFor();
   await page.bringToFront();
   await section.getByText(/Browser CSS screen/).waitFor();
-  if(await section.getByLabel('Observation',{exact:true}).last().inputValue()!=='untested')throw Error('Attachment must not infer a pass');
+  const resolutionCard=section.getByText('Resolution',{exact:true}).locator('..').locator('..');
+  if(await resolutionCard.getByLabel('Observation',{exact:true}).inputValue()!=='untested')throw Error('Attachment must not infer a pass');
  }finally{await popup.close();}
 });
 await check('/tests/refresh-rate',async page=>{

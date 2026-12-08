@@ -123,6 +123,7 @@ const schema={
             </div>
           </noscript>
           <p class="ui-workbench-footnote">Black, white, red, green, blue and more. Keyboard arrows and touch-friendly controls. Record suspect spots for manual rechecks.</p>
+          <a href="#device-inspection" class="mt-4 inline-flex min-h-[44px] items-center rounded-lg border border-white/25 px-4 py-2 text-sm font-semibold text-white hover:bg-white/10">Open device inspection checklist <span aria-hidden="true" class="ml-2">↓</span></a>
         </div>
       </section>
     </div>
@@ -190,7 +191,7 @@ const schema={
     </section>
 
     <section id="device-inspection" class="ui-section rounded-2xl border border-[#DCE3EA] bg-white p-5 md:p-8" aria-labelledby="inspection-workspace-heading">
-      <h2 id="inspection-workspace-heading" class="text-2xl font-bold mb-4">Device inspection checklist</h2>
+      <p class="ui-overline mb-2">WORKSPACE / DEVICE CHECK</p><h2 id="inspection-workspace-heading" class="text-2xl font-bold mb-2">Device inspection checklist</h2><p class="mb-5 max-w-3xl text-sm leading-6 text-[#475569]">Follow a device-specific checklist, attach measurements from individual tools, and keep a local record for comparison.</p>
       <InspectionWorkspace client:visible />
     </section>
     <section class="ui-editorial-grid ui-section">
