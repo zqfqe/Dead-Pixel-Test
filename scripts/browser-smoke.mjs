@@ -546,11 +546,19 @@ await check('/tests/audio-sync',async page=>{
 await check('/',async page=>{
  const sizes=await page.evaluate(()=>({screen:innerWidth,root:document.documentElement.scrollWidth}));
  if(sizes.root>sizes.screen+2)throw Error('Homepage overflows 360px width '+JSON.stringify(sizes));
+ const start=page.getByRole('button',{name:'Start full-screen inspection'}).first();
+ await start.waitFor();
+ const startBox=await start.boundingBox();
+ if(!startBox||startBox.y+startBox.height>780)throw Error('Primary homepage action below mobile first viewport');
  await page.screenshot({path:'smoke-screenshots/site-home-360.png',fullPage:true});
 },{width:360});
 await check('/screen-contrast-test',async page=>{
  const sizes=await page.evaluate(()=>({screen:innerWidth,root:document.documentElement.scrollWidth}));
  if(sizes.root>sizes.screen+2)throw Error('Contrast landing page overflows 360px width '+JSON.stringify(sizes));
+ const start=page.getByRole('button',{name:'Start full-screen inspection'}).first();
+ await start.waitFor();
+ const startBox=await start.boundingBox();
+ if(!startBox||startBox.y+startBox.height>780)throw Error('Primary contrast action below mobile first viewport');
  await page.screenshot({path:'smoke-screenshots/site-contrast-360.png',fullPage:true});
 },{width:360});
 await check('/pt-br/pixel-morto-notebook',async page=>{
@@ -1149,6 +1157,8 @@ await check('/screen-resolution-test',async page=>{
  await page.setViewportSize({width:360,height:780});
  const d=await page.evaluate(()=>({w:innerWidth,scroll:document.documentElement.scrollWidth}));
  if(d.scroll>d.w+2)throw Error('Resolution calculator mobile overflow');
+ const metricWidths=await page.locator('#screen-metrics').evaluate(el=>{const a=el.querySelector('dt'),b=el.querySelector('dd');return a&&b?[a.getBoundingClientRect().width,b.getBoundingClientRect().width]:[]});
+ if(metricWidths.length!==2||metricWidths[0]<metricWidths[1]*1.5)throw Error('Mobile metric label column is too narrow');
  await page.screenshot({path:'smoke-screenshots/site-resolution-360.png',fullPage:true});
  await page.getByLabel('Native width (physical pixels)').fill('2560');
  await page.getByLabel('Native height (physical pixels)').fill('1440');

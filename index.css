@@ -344,3 +344,25 @@ body[data-surface="light"] :is(.ui-landing-hero,.ui-home-stage,.ui-inspection-sh
   .test-exit-position { top: 24px; left: 24px; }
   .test-settings-panel { top: 24px; right: 24px; bottom: 24px; }
 }
+
+/* V1.4 mobile refinement from actual 360px browser captures. Keep explanatory
+   content, prioritize the test action, and leave fullscreen patterns unchanged. */
+#device-inspection { scroll-margin-top: 8rem; }
+.ui-metrics-panel #screen-metrics dt { font-family: system-ui, sans-serif; }
+@media (max-width: 639px) {
+ .ui-site-main { padding-top: 18px; }
+ .ui-breadcrumb { margin-bottom: 18px; }
+ .ui-hero-intro { padding: 19px 20px 18px; }
+ .ui-display-title { font-size: clamp(2.4rem,10.2vw,3.35rem); margin-top: 15px; }
+ .ui-hero-description { margin-top: 10px; font-size: .84rem; line-height: 1.5; }
+ .ui-workbench-panel { padding: 16px; }
+ .ui-workbench-heading { padding-bottom: 11px; }
+ .ui-workbench-title { margin-top: 6px; }
+ .ui-landing-hero { padding: 18px; }
+ .ui-landing-hero > h1 { margin-top: 9px; font-size: clamp(1.65rem,7.4vw,2.1rem); }
+ .ui-landing-hero > p:not(.ui-eyebrow) { font-size: .91rem; line-height: 1.6; margin-top: 12px; margin-bottom: 18px; }
+ .ui-landing-hero .ui-metrics-panel { padding: 16px; min-width: 0; }
+ .ui-metrics-panel #screen-metrics { grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); gap: 9px 12px; }
+ .ui-metrics-panel #screen-metrics dt { font-size: .8rem; line-height: 1.4; overflow-wrap: break-word; }
+ .ui-metrics-panel #screen-metrics dd { font-size: .8rem; line-height: 1.4; }
+}
