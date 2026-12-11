@@ -1,0 +1,62 @@
+name: Signal Strip actual route-shell study (never deploy)
+on:
+  push:
+    branches: [design/ui-v3-study-20261211]
+    paths:
+      - '.github/workflows/signal-route-candidate.yml'
+      - 'scripts/prepare-signal-route-candidate.mjs'
+      - 'scripts/compare-signal-route-builds.py'
+      - 'scripts/test-signal-route-candidate.mjs'
+      - 'design/signal-route-candidate.css'
+permissions:
+  contents: read
+concurrency:
+  group: signal-route-candidate-study
+  cancel-in-progress: true
+jobs:
+  route-study:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      PUBLIC_SITE_URL: https://deadpixeltest.example
+      SIGNAL_ROUTE_CANDIDATE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - name: Build unmodified baseline and preserve local outputs
+        run: |
+          npm run build
+          mv dist baseline-dist
+      - name: Generate disposable candidate only
+        run: node scripts/prepare-signal-route-candidate.mjs
+      - run: npm run check:types
+      - name: Build candidate with original SEO audit
+        run: npm run build
+      - name: Compare all static route SEO and content protection fields
+        run: python scripts/compare-signal-route-builds.py
+      - run: npx playwright install --with-deps chromium
+      - name: Test actual route entry and engine
+        run: |
+          npm run preview -- --host 127.0.0.1 --port 4321 > /tmp/signal-route-candidate.log 2>&1 &
+          sleep 4
+          node scripts/test-signal-route-candidate.mjs
+      - name: Upload study screenshots and reports only (no deployable HTML)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: signal-route-candidate-evidence
+          path: study-evidence/
+          if-no-files-found: warn
+          retention-days: 30
+      - name: Discard temporary route edits
+        if: always()
+        run: |
+          git restore -- src/pages/index.astro 'src/pages/[...slug].astro' src/layouts/BaseLayout.astro
+          rm -f components/tests/SignalStripRehearsal.tsx
+          rm -rf dist baseline-dist
+          git diff --exit-code -- src/pages src/layouts components/tests index.css
