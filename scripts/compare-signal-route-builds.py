@@ -11,6 +11,8 @@ if os.getenv("SIGNAL_MEASUREMENT_CANDIDATE") == "1":
     TARGETS.update({"display-size-planner.html", "screen-resolution-test.html"})
 if os.getenv("SIGNAL_LEGACY_MEASUREMENT_CANDIDATE") == "1":
     TARGETS.update({"tools/ppi-calculator.html", "tools/ruler.html"})
+if os.getenv("SIGNAL_ALL_ADVANCED_CANDIDATE") == "1":
+    TARGETS.update({"hdr-test.html","oled-screen-test.html","monitor-color-calibration.html","tests/brightness.html","tests/color-distance.html","tests/color-gradient.html","tests/contrast.html","tests/gamma.html","tests/local-dimming.html","tests/matrix.html","tests/test-patterns.html","tests/text-clarity.html","tests/uniformity.html","tests/viewing-angle.html","tools/burn-in-wiper.html","tools/color-blindness.html"})
 def norm(s): return re.sub(r"\s+", " ", s).strip()
 class Snapshot(HTMLParser):
     def __init__(self, source):
