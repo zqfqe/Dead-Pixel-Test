@@ -41,7 +41,10 @@ for(const [path,lang,mode,count,pattern,index] of cases)for(const [width,height]
   const dialog=page.getByRole('dialog',{name:t('Screen inspection','Inspeção de tela')});await dialog.waitFor();
   await click(dialog.getByRole('button',{name:t('Jump to ','Ir para ')+pattern,exact:true}));
   const field=dialog.locator('[role=presentation]');
+  // Wait for React's committed selected pattern, not just the input event.
+  await page.waitForFunction(({label,style})=>{const d=document.querySelector('[role=dialog]');const selected=[...(d?.querySelectorAll('[aria-current="step"]')||[])].find(e=>e.getAttribute('aria-label')===label);const el=d?.querySelector('[role=presentation]');if(!el||!selected)return false;const s=getComputedStyle(el);return s.backgroundColor===style.color&&s.backgroundImage===style.image&&s.backgroundSize===style.size},{label:t('Jump to ','Ir para ')+pattern,style:previewStyle});
   const actualStyle=await field.evaluate(e=>{const s=getComputedStyle(e);return {color:s.backgroundColor,image:s.backgroundImage,size:s.backgroundSize}});
+  rec.actual=actualStyle;
   assert.deepEqual(actualStyle,previewStyle,'Preview and real fullscreen CSS pattern differ');
   if(mode==='fixer'){
    const patch=field.locator('div[aria-hidden="true"]').first();await patch.waitFor();
