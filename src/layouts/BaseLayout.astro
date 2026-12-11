@@ -13,7 +13,7 @@ interface Props {
   lang?: 'en' | 'pt-BR'; legacy?: boolean; noindex?: boolean; signal?: boolean;
   image?: string; schema?: Record<string, unknown>;
 }
-const {title,description,canonicalPath,lang='en',legacy=false,noindex=false,signal=false,image='/logo.svg',schema}=Astro.props;
+const {title,description,canonicalPath,lang='en',legacy=false,noindex=false,signal=false,image=lang==='pt-BR'?'/social-card-pt-br.png':'/social-card.png',schema}=Astro.props;
 const showSocialBar = process.env.CF_PAGES === '1' && process.env.CF_PAGES_BRANCH === 'main';
 const isCloudflarePreview = process.env.CF_PAGES === '1' && !!process.env.CF_PAGES_BRANCH && process.env.CF_PAGES_BRANCH !== 'main';
 const configuredSiteUrl = isCloudflarePreview ? '' : import.meta.env.PUBLIC_SITE_URL?.trim();
@@ -53,14 +53,30 @@ const languageFallback=!matchedLocalePair;
     <meta name="description" content={description} />
     {shouldNoindex && <meta name="robots" content="noindex,nofollow" />}
     <title>{title}</title>
-    <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png" />
+    <link rel="icon" type="image/svg+xml" sizes="any" href="/logo.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     {canonical && <link rel="canonical" href={canonical} />}
     {alternates.map(a => <link rel="alternate" hreflang={a.lang} href={new URL(normalizePath(a.path),origin).toString()} />)}
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     {canonical && <meta property="og:url" content={canonical} />}
+    <meta property="og:site_name" content="DeadPixelTest" />
+    <meta property="og:locale" content={lang==='pt-BR'?'pt_BR':'en_US'} />
     {origin && <meta property="og:image" content={new URL(image,origin).toString()} />}
+    {origin && (image==='/social-card.png'||image==='/social-card-pt-br.png') && <>
+      <meta property="og:image:type" content="image/png" />
+      <meta property="og:image:width" content="1200" />
+      <meta property="og:image:height" content="630" />
+      <meta property="og:image:alt" content={lang==='pt-BR'?'DeadPixelTest — Veja cada pixel.':'DeadPixelTest — See every pixel.'} />
+    </>}
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    {origin && <meta name="twitter:image" content={new URL(image,origin).toString()} />}
     {hasSchema && <script type="application/ld+json" set:html={JSON.stringify(schema).replace(/</g,'\\u003c')} />}
   </head>
   <body data-surface={legacy?'dark':'light'} class:list={[legacy?'min-h-screen bg-[#08090c] text-white antialiased':'min-h-screen bg-[#F6F8FB] text-[#101827] antialiased',signal?'signal-page':'']}>

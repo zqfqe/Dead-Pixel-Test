@@ -30,7 +30,7 @@ export const SEO: React.FC<SEOProps> = ({
   description,
   canonical,
   type = 'website',
-  image = '/og-image.jpg',
+  image = '/social-card.png',
   keywords = [],
   jsonLd,
   breadcrumbs,
