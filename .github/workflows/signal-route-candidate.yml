@@ -15,6 +15,9 @@ on:
       - 'scripts/test-signal-all-advanced-candidate.mjs'
       - 'scripts/prepare-signal-device-candidate.mjs'
       - 'scripts/test-signal-device-candidate.mjs'
+      - 'scripts/prepare-signal-reading-candidate.mjs'
+      - 'scripts/test-signal-reading-candidate.mjs'
+      - 'design/signal-reading-candidate.css'
       - 'design/signal-device-candidate.css'
       - 'design/signal-all-advanced-candidate.css'
       - 'design/signal-legacy-measurement-candidate.css'
@@ -40,6 +43,7 @@ jobs:
       SIGNAL_LEGACY_MEASUREMENT_CANDIDATE: '1'
       SIGNAL_ALL_ADVANCED_CANDIDATE: '1'
       SIGNAL_DEVICE_CANDIDATE: '1'
+      SIGNAL_READING_CANDIDATE: '1'
     steps:
       - uses: actions/checkout@v4
         with:
@@ -53,7 +57,7 @@ jobs:
           npm run build
           mv dist baseline-dist
       - name: Generate disposable candidate only
-        run: node scripts/prepare-signal-device-candidate.mjs
+        run: node scripts/prepare-signal-reading-candidate.mjs
       - run: npm run check:types
       - name: Build candidate with original SEO audit
         run: npm run build
@@ -70,6 +74,7 @@ jobs:
           node scripts/test-signal-legacy-measurement-candidate.mjs
           node scripts/test-signal-all-advanced-candidate.mjs
           node scripts/test-signal-device-candidate.mjs
+          node scripts/test-signal-reading-candidate.mjs
       - name: Upload study screenshots and reports only (no deployable HTML)
         if: always()
         uses: actions/upload-artifact@v4
@@ -81,7 +86,7 @@ jobs:
       - name: Discard temporary route edits
         if: always()
         run: |
-          git restore -- src/pages src/layouts components/tests components/tools index.css
+          git restore -- src/pages src/layouts src/components components/tests components/tools index.css
           rm -f components/tests/SignalStripRehearsal.tsx
           rm -rf dist baseline-dist
-          git diff --exit-code -- src/pages src/layouts components/tests components/tools index.css
+          git diff --exit-code -- src/pages src/layouts src/components components/tests components/tools index.css
