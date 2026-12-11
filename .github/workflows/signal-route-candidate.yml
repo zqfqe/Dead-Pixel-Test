@@ -5,6 +5,9 @@ on:
     paths:
       - '.github/workflows/signal-route-candidate.yml'
       - 'scripts/prepare-signal-route-candidate.mjs'
+      - 'scripts/prepare-signal-advanced-candidate.mjs'
+      - 'scripts/test-signal-advanced-candidate.mjs'
+      - 'design/signal-strip-route-matrix.json'
       - 'scripts/compare-signal-route-builds.py'
       - 'scripts/test-signal-route-candidate.mjs'
       - 'design/signal-route-candidate.css'
@@ -20,6 +23,7 @@ jobs:
     env:
       PUBLIC_SITE_URL: https://deadpixeltest.example
       SIGNAL_ROUTE_CANDIDATE: '1'
+      SIGNAL_ADVANCED_CANDIDATE: '1'
     steps:
       - uses: actions/checkout@v4
         with:
@@ -33,7 +37,7 @@ jobs:
           npm run build
           mv dist baseline-dist
       - name: Generate disposable candidate only
-        run: node scripts/prepare-signal-route-candidate.mjs
+        run: node scripts/prepare-signal-advanced-candidate.mjs
       - run: npm run check:types
       - name: Build candidate with original SEO audit
         run: npm run build
@@ -45,6 +49,7 @@ jobs:
           npm run preview -- --host 127.0.0.1 --port 4321 > /tmp/signal-route-candidate.log 2>&1 &
           sleep 4
           node scripts/test-signal-route-candidate.mjs
+          node scripts/test-signal-advanced-candidate.mjs
       - name: Upload study screenshots and reports only (no deployable HTML)
         if: always()
         uses: actions/upload-artifact@v4
