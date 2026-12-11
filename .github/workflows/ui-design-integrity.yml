@@ -1,0 +1,28 @@
+name: Original design evidence integrity (study only)
+on:
+  push:
+    branches: [design/ui-v3-study-20261211]
+    paths:
+      - '.github/workflows/ui-design-integrity.yml'
+      - 'scripts/check-design-artifact-integrity.py'
+      - 'tests/design-lock.json'
+      - 'design/art-direction.json'
+      - 'design/*.png'
+      - 'DESIGN.md'
+permissions:
+  contents: read
+jobs:
+  integrity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check all eight originals and record unchanged validator errors
+        run: PYTHONPATH=.:tools python scripts/check-design-artifact-integrity.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: original-design-integrity
+          path: study-evidence/design-artifact-integrity.json
+          if-no-files-found: error
+          retention-days: 30
