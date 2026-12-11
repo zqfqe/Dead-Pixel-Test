@@ -1,0 +1,183 @@
+{
+  "schema_version": 1,
+  "status": "CANDIDATE_PLAN_NOT_APPROVED",
+  "input": {
+    "project": "DeadPixelTest",
+    "task": "Manually inspect display pixels using eight static colors, mark suspect locations, compare patterns and export observations",
+    "audience": "Monitor, laptop and phone owners; English and Brazilian Portuguese search visitors",
+    "family": "Canvas",
+    "scope": "major-ui",
+    "intake_reference": "Owner-requested redesign of existing site; approved V1.2 project scope and existing main at afa2bbdd5b052748d48d376b15e39e2a5f28eb64; no new keyword or route authorization",
+    "capabilities": [
+      "selection",
+      "compare",
+      "export"
+    ]
+  },
+  "registry": {
+    "path": "ui-engineering/assets/SELECTION-REGISTRY.json",
+    "sha256": "bfa5971fd5ec622a66369314eb385149546e68a8e3da35dd1eac7605e49b1e5f"
+  },
+  "reference_registry": {
+    "path": "ui-engineering/assets/registry.json",
+    "sha256": "d394482020367839d6f5651a02e0e68a1f3d907a03620b5fef309d0ba40a9e4a"
+  },
+  "design_principle": "Main artifact, contextual inspector, explicit export mode.",
+  "family_suggestions_not_scope": [
+    "artifact-edit",
+    "zoom"
+  ],
+  "reference_leads": [
+    {
+      "id": "excalidraw",
+      "name": "Excalidraw",
+      "url": "https://excalidraw.com/",
+      "status": "OFFICIAL_PUBLISHED_IMAGE_CHECKED",
+      "use": "Discovery only; conduct actual task-state research"
+    },
+    {
+      "id": "tldraw",
+      "name": "tldraw",
+      "url": "https://www.tldraw.com/",
+      "status": "ENTRY_CHECKED",
+      "use": "Discovery only; conduct actual task-state research"
+    },
+    {
+      "id": "figjam",
+      "name": "FigJam",
+      "url": "https://www.figma.com/figjam/",
+      "status": "PUBLIC_DOCUMENTATION_CHECKED",
+      "use": "Discovery only; conduct actual task-state research"
+    },
+    {
+      "id": "blockbench",
+      "name": "Blockbench",
+      "url": "https://web.blockbench.net/",
+      "status": "PUBLIC_DOCUMENTATION_CHECKED",
+      "use": "Discovery only; conduct actual task-state research"
+    },
+    {
+      "id": "penpot",
+      "name": "Penpot",
+      "url": "https://help.penpot.app/user-guide/first-steps/the-interface/",
+      "status": "OFFICIAL_PUBLISHED_IMAGE_CHECKED",
+      "use": "Discovery only; conduct actual task-state research"
+    }
+  ],
+  "reference_gap": "All leads require current task-state research; no approval inferred",
+  "visual_starters": [
+    {
+      "path": "ui-engineering/prototypes/full-page/canvas.html",
+      "sha256": "84a28fdc8d92ae58d2c825b03edd9e2833bf810941b661ef09471aa946269ead"
+    },
+    {
+      "path": "ui-engineering/art-direction/family-assets/registry.json",
+      "sha256": "da0c67b6905a888bdb835a29b283c23eb425cb2e46789aea85be67cdabc16aa9"
+    },
+    {
+      "path": "ui-engineering/art-direction/family-assets/marks/canvas.svg",
+      "sha256": "802194ec3a5e2dd7ce5e911ece21113716919df125ba568ea9e09269cb2eec6a"
+    }
+  ],
+  "required_briefs": [
+    {
+      "path": "ui-engineering/art-direction/ART-DIRECTION.example.json",
+      "sha256": "05a0258924d897c9b0533db2c330d130ddfc1927afa91f67d8891fbf505ec578"
+    },
+    {
+      "path": "ui-engineering/templates/design-lock.example.json",
+      "sha256": "a1a90da09ccb04994d3616d26e2d0670d0a28976fad5c9fc91d54d7470741c82"
+    },
+    {
+      "path": "ui-engineering/templates/ui-evidence.example.json",
+      "sha256": "32a69733c9040c5d9d00dd2f995faea075893d2d1841288eb62e7f92792edc59"
+    }
+  ],
+  "selected_modules": [
+    {
+      "id": "instrument-kit",
+      "matches": [
+        "selection"
+      ],
+      "files": [
+        {
+          "path": "ui-engineering/components/instrument-kit/instrument.css",
+          "sha256": "1e990d13a7218cd0fbd5ac328e82df3f90a03e42bcbb68f429ba68f58aa0b4e7"
+        },
+        {
+          "path": "ui-engineering/components/instrument-kit/instrument.mjs",
+          "sha256": "8c1ddc778f925a605866aba030983aca144da1994cec77c1ee0f5d1bdc374f7a"
+        }
+      ],
+      "guide": {
+        "path": "ui-engineering/components/instrument-kit/README.md",
+        "sha256": "6130b251d1e8921bf2f268f03491e64884482691e6dcbeb5fe65fefaaaf688bf"
+      },
+      "limits": "Native parameter, choice, meter, readout and local text helpers only. No domain calculation, audio engine or binary decoder.",
+      "decision": "REVIEW_BEFORE_ADOPTION"
+    },
+    {
+      "id": "task-motion-kit",
+      "matches": [
+        "selection"
+      ],
+      "files": [
+        {
+          "path": "ui-engineering/motion/task-motion-kit/motion.mjs",
+          "sha256": "6f7cbfd89a510790a19d44c8d938825c724baab51ccb77a8d77b28993c14a21c"
+        }
+      ],
+      "guide": {
+        "path": "ui-engineering/motion/task-motion-kit/README.md",
+        "sha256": "40438f1085c2bfa89c27060540ef6b5c8f81704db8913aa65647769dc4799b04"
+      },
+      "limits": "Optional short task feedback; not a chart, game, file processor or animation requirement. Exact state updates immediately.",
+      "decision": "REVIEW_BEFORE_ADOPTION"
+    }
+  ],
+  "task_acceptance": {
+    "selection": [
+      "keyboard and touch selection",
+      "selected state and related content agree",
+      "clear/reset and empty states"
+    ],
+    "compare": [
+      "same-source aligned comparison",
+      "identical coordinates/time and explicit delta",
+      "selected state and mobile access"
+    ],
+    "export": [
+      "real exported bytes or artifact content",
+      "correct filename/format and invalid state",
+      "verify actual exported output"
+    ]
+  },
+  "gates": [
+    {
+      "requirement": "Approved build intake and protected route/task contract",
+      "status": "NOT RUN"
+    },
+    {
+      "requirement": "Current frontier research (5/3/2 rule) plus competitor task research",
+      "status": "NOT RUN"
+    },
+    {
+      "requirement": "Project-specific art direction; three same-task structurally different prototypes",
+      "status": "NOT RUN"
+    },
+    {
+      "requirement": "Actual screenshot comparison, genuine owner/independent approval and design lock",
+      "status": "NOT RUN"
+    },
+    {
+      "requirement": "Real core tool fidelity, full scoped implementation, browser/SEO/accessibility/ads/release checks",
+      "status": "NOT RUN"
+    }
+  ],
+  "limits": [
+    "No new route, commercial approval, visual approval or production deployment inferred.",
+    "No palette, mark, prototype shell or source code automatically applied to target site.",
+    "Select and review portable modules; do not copy demo pages to production.",
+    "Missing domain capability implementation stays explicit. Preserve SEO, task correctness and cost constraints."
+  ]
+}
