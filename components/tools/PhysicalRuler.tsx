@@ -128,8 +128,8 @@ const PhysicalRuler: React.FC = () => {
         
         {!isCalibrated ? (
           // --- CALIBRATION SCREEN ---
-          <div className="w-full flex-1 flex flex-col">
-            <div className="max-w-3xl mx-auto py-12 px-6 flex-1 flex flex-col items-center">
+          <div className="signal-ruler-setup w-full flex-1 flex flex-col">
+            <div className="signal-ruler-flow max-w-3xl mx-auto flex-1 flex flex-col items-center">
                 <div className="lab-embedded-tool-intro text-center mb-12">
                     <div className="inline-flex items-center justify-center p-4 bg-blue-500/10 text-blue-400 rounded-2xl mb-4">
                         <Ruler size={32} />
@@ -141,7 +141,7 @@ const PhysicalRuler: React.FC = () => {
                     </p>
                 </div>
 
-                <div className="w-full max-w-xl bg-neutral-900/50 border border-white/10 rounded-3xl p-4 sm:p-8 md:p-12 flex flex-col items-center">
+                <div className="signal-ruler-panel w-full max-w-xl border rounded-xl p-4 sm:p-6 flex flex-col items-center">
                     <div ref={calibrationRef} data-testid="ruler-calibration-area" className="relative mb-12 flex w-full items-center justify-center">
                         {/* Visual representation of Card on screen */}
                         <div 
@@ -191,7 +191,7 @@ const PhysicalRuler: React.FC = () => {
 
                     <button 
                         onClick={handleCalibrate}
-                        className="mt-12 bg-white text-black px-8 py-4 rounded-full font-bold hover:bg-neutral-200 transition-transform active:scale-95 flex items-center gap-2"
+                        className="signal-ruler-start mt-5 px-6 py-3 rounded-lg font-bold flex items-center gap-2"
                     >
                         <MoveHorizontal size={18} /> Calibrate & Measure
                     </button>

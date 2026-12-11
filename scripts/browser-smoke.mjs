@@ -580,7 +580,7 @@ await check('/',async page=>{
  if(!html.includes('window.print()'))throw Error('Printable report has no explicit print control');
 });
 await check('/',async page=>{
- await page.locator('.ui-inspection-shell details').filter({has:page.getByText('Before you start',{exact:true})}).locator('summary').click();
+ await page.locator('.signal-evidence details').filter({has:page.getByText('Before you start',{exact:true})}).locator('summary').click();
  await page.getByText(/Clean the glass gently and check whether dust/i).waitFor();
  await page.getByRole('button',{name:/Start full-screen inspection/i}).click();
  await page.getByRole('button',{name:'Hide controls'}).click();
@@ -1185,9 +1185,9 @@ await check('/',async page=>{
  const feature=page.locator('a.ui-feature-card').first();
  if(!await feature.count())throw Error('Homepage tool cards missing');
  if((await nav.locator('a[aria-current="page"]').count())!==1)throw Error('Homepage has no current tool marker');
- const hero=page.locator('.ui-hero-intro');
+ const hero=page.locator('.signal-intro');
  const anim=await hero.evaluate(el=>getComputedStyle(el).animationName);
- if(anim==='none')throw Error('Page entry motion missing without reduced-motion preference');
+ if(anim!=='none')throw Error('Signal Strip static entry must not animate');
  await page.getByRole('button',{name:'Start full-screen inspection'}).click();
  const surface=page.locator('[role="dialog"] [role="presentation"]');
  await surface.waitFor();
@@ -1199,7 +1199,7 @@ await check('/pt-br/pixel-morto-notebook',async page=>{
  const details=page.locator('details.ui-disclosure').first();
  await details.locator('summary').click();
  if(!await details.evaluate(el=>el.open))throw Error('Native symptom detail failed to expand');
- if(!await page.locator('.ui-landing-hero').count())throw Error('Published PT landing hero missing');
+ if(!await page.locator('.signal-route-head').count())throw Error('Published PT Signal Strip heading missing');
 });
 await check('/',async page=>{
  await page.setViewportSize({width:360,height:780});
@@ -1209,7 +1209,7 @@ await check('/',async page=>{
  const rect=await link.boundingBox();
  if(!rect||rect.height<43)throw Error('Mobile tools navigation tap target too short');
  await page.emulateMedia({reducedMotion:'reduce'});
- const anim=await page.locator('.ui-hero-intro').evaluate(el=>getComputedStyle(el).animationDuration);
+ const anim=await page.locator('.signal-intro').evaluate(el=>getComputedStyle(el).animationDuration);
  if(parseFloat(anim)>0.001)throw Error('Reduced-motion animation not suppressed: '+anim);
  const transform=await page.locator('a.ui-feature-card').first().evaluate(el=>getComputedStyle(el).transform);
  if(transform!=='none')throw Error('Reduced-motion feature card moves unexpectedly');
@@ -1217,30 +1217,22 @@ await check('/',async page=>{
 
 
 await check('/',async page=>{
- const stage=page.locator('.ui-home-stage');
- const stageColor=await stage.evaluate(el=>getComputedStyle(el).backgroundColor);
- if(stageColor!=='rgb(13, 20, 22)')throw Error('Premium dark instrument surface is missing: '+stageColor);
+ const root=page.locator('body.signal-page');
+ const stageColor=await root.evaluate(el=>getComputedStyle(el).backgroundColor);
+ if(stageColor!=='rgb(250, 249, 245)')throw Error('Signal Strip warm surface mismatch: '+stageColor);
  await page.getByRole('button',{name:'Start full-screen inspection'}).waitFor();
- const label=await page.getByRole('combobox',{name:/Device/}).first().locator('..').evaluate(el=>{
-  const cs=getComputedStyle(el);
-  return {color:cs.color,background:getComputedStyle(el.closest('.ui-inspection-shell')).backgroundColor};
- });
- if(label.color!=='rgb(243, 250, 241)'||label.background!=='rgb(10, 11, 14)')
-  throw Error('Device label is unreadable against diagnostic workbench: '+JSON.stringify(label));
- const action=await page.getByRole('button',{name:'Start full-screen inspection'}).evaluate(el=>{
-  const cs=getComputedStyle(el);return {background:cs.backgroundColor,color:cs.color};
- });
- if(action.background!=='rgb(197, 242, 119)'||action.color!=='rgb(21, 32, 21)')
-  throw Error('Primary CTA color contrast differs from chosen design tokens: '+JSON.stringify(action));
+ const label=await page.getByRole('combobox',{name:/Device/}).first().locator('..').evaluate(el=>({color:getComputedStyle(el).color,background:getComputedStyle(el.closest('.signal-launch')).backgroundColor}));
+ if(label.color!=='rgb(32, 45, 38)'||label.background!=='rgb(255, 255, 255)')throw Error('Device label contrast mismatch: '+JSON.stringify(label));
+ const action=await page.getByRole('button',{name:'Start full-screen inspection'}).evaluate(el=>({background:getComputedStyle(el).backgroundColor,color:getComputedStyle(el).color}));
+ if(action.background!=='rgb(37, 77, 57)'||action.color!=='rgb(255, 255, 255)')throw Error('Signal Strip CTA token mismatch: '+JSON.stringify(action));
  await page.setViewportSize({width:360,height:780});
- if(await page.locator('.ui-preview-instrument').isVisible())
-  throw Error('Decorative screen sample displaces mobile Start action below the fold');
+ if(await page.locator('.signal-palette button').count()!==8)throw Error('Eight actual preview controls required');
  const button=await page.getByRole('button',{name:'Start full-screen inspection'}).boundingBox();
  if(!button||button.y+button.height>780)throw Error('Start inspection must be available within initial mobile viewport: '+JSON.stringify(button));
 });
 
 await check('/',async page=>{
- const details=page.locator('.ui-inspection-shell details').filter({has:page.getByText('Before you start',{exact:true})});
+ const details=page.locator('.signal-evidence details').filter({has:page.getByText('Before you start',{exact:true})});
  await details.waitFor();
  if(await details.evaluate(el=>el.open))throw Error('Long preflight checklist should be collapsible');
  await details.locator('summary').click();
@@ -1279,11 +1271,11 @@ await check('/laptop-screen-dead-pixel-test',async page=>{
 });
 
 await check('/screen-resolution-test',async page=>{
- const cards=page.locator('.ui-landing-hero .ui-metrics-panel');
+ const cards=page.locator('.signal-measurement-head .ui-metrics-panel');
  if(await cards.count()!==3)throw Error('Three resolution panels expected');
  for(const card of await cards.all()){
   const x=await card.evaluate(el=>({bg:getComputedStyle(el).backgroundColor,fg:getComputedStyle(el).color}));
-  if(x.bg!=='rgb(250, 253, 248)'||x.fg!=='rgb(28, 44, 35)')
+  if(x.bg!=='rgb(255, 255, 255)'||x.fg!=='rgb(32, 45, 38)')
     throw Error('Resolution text/background contrast mismatch: '+JSON.stringify(x));
  }
  await page.setViewportSize({width:360,height:780});

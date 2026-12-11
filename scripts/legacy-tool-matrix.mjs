@@ -339,9 +339,12 @@ try{
    const count=Number(frames?.split(':').at(-1)?.trim());
    if(!(count>=2))throw Error('No actual frame count: '+frames);
    const bg=await timer.evaluate(el=>getComputedStyle(el.closest('.fixed.inset-0')).backgroundColor);
+   await page.waitForFunction(()=>document.activeElement===document.querySelector('[data-testid=input-lag-active-field]'));
+   if(bg!=='rgb(0, 0, 0)')throw Error('Expected exact black field: '+bg);
    await page.keyboard.press('a');
-   const flashed=await timer.evaluate(el=>getComputedStyle(el.closest('.fixed.inset-0')).backgroundColor);
-   if(flashed===bg)throw Error('Keyboard input did not toggle the visible flash');
+   await page.waitForFunction(()=>getComputedStyle(document.querySelector('[data-testid=input-lag-active-field]')).backgroundColor==='rgb(255, 255, 255)');
+   await page.keyboard.press('b');
+   await page.waitForFunction(()=>getComputedStyle(document.querySelector('[data-testid=input-lag-active-field]')).backgroundColor==='rgb(0, 0, 0)');
    await page.keyboard.press('Escape');
    await start.waitFor({timeout:12000});
    await start.click();

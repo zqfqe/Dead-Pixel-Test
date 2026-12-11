@@ -1,0 +1,48 @@
+/* Signal Strip release: scoped styles for routes. */
+html:has(>body[data-surface=light].signal-page){background:#faf9f5;color:#202d26;height:auto}
+body[data-surface=light].signal-page{background:#faf9f5;color:#202d26;height:auto;min-height:100vh}
+.signal-page .ui-topbar{background:#faf9f5!important;border-color:#d9dfd5!important;box-shadow:none;backdrop-filter:none}
+.signal-page .ui-topbar .ui-brand{color:#202d26!important}
+.signal-page .ui-topbar .ui-main-nav,.signal-page .ui-topbar .ui-language-switch{border-color:#d9dfd5!important}
+.signal-page .ui-topbar .ui-nav-link,.signal-page .ui-topbar .ui-lang-link{color:#57675d!important}
+.signal-page .ui-topbar .ui-nav-link:hover,.signal-page .ui-topbar .ui-nav-link[aria-current=page],.signal-page .ui-topbar .ui-lang-link:hover{background:#e9eee5!important;color:#254d39!important}
+.signal-page .ui-topbar .ui-lang-current{background:#254d39!important;color:white!important}
+.signal-page .ui-site-main{max-width:1240px;padding-top:0}
+.signal-page .signal-home .signal-intro{padding-top:35px}
+.signal-page .signal-workbench-context{display:flex;align-items:baseline;gap:8px 14px;flex-wrap:wrap;margin:0 0 10px}
+.signal-page .signal-workbench-context h2{font-size:16px;font-weight:740;color:#202d26}
+.signal-page .signal-workbench-context p{font-size:13px;color:#57675d}
+.signal-page .signal-guide-link{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:650;font-size:13px;color:#254d39;text-decoration:underline;text-underline-offset:3px}
+.signal-page .signal-route-head{max-width:940px;margin:0 auto;color:#202d26}
+.signal-page .signal-route-head>.ui-eyebrow{color:#57675d!important;font:700 11px/1.5 ui-monospace,monospace;letter-spacing:.08em}
+.signal-page .signal-route-head>h1{font-size:clamp(35px,4.5vw,62px);line-height:1.06;letter-spacing:-.05em;color:#202d26}
+.signal-page .signal-route-head>p:not(.ui-eyebrow){font-size:15px;line-height:1.55;color:#57675d!important;margin-block:12px 20px}
+.signal-page .ui-breadcrumb{margin:18px auto;max-width:940px;font-size:12px}
+.signal-page .signal-home .signal-workbench,.signal-page .signal-route-head{min-width:0}
+.signal-page .signal-evidence button{padding-inline:12px;border-color:#a3afa3!important}
+.signal-page .signal-evidence button:hover{background:#f0f2eb}
+.signal-page .signal-evidence .text-neutral-300{color:#57675d!important}
+.signal-page .signal-evidence :is(button,input,select,textarea,summary):focus-visible{outline-color:#397cd7!important}
+@media(max-width:760px){
+ .signal-page .signal-home .signal-intro{padding-top:18px}
+ .signal-page .signal-workbench-context p{font-size:12px}
+ .signal-page .signal-route-head>h1{font-size:clamp(28px,8vw,38px)}
+ .signal-page .signal-route-head>p:not(.ui-eyebrow){font-size:14px;margin-block:8px 12px}
+ .signal-page .ui-breadcrumb{margin:10px auto}
+}
+@media(prefers-reduced-motion:reduce){.signal-page .ui-topbar *{transition:none!important;animation:none!important}}
+
+/* Preserve keyboard skip access without leaving offscreen transformed pixels in scroll captures. */
+.signal-page .skip-link:not(:focus-visible){clip-path:inset(50%);pointer-events:none}
+.signal-page .skip-link:focus-visible{clip-path:none;pointer-events:auto}
+.signal-page .signal-workbench-context{margin:14px 0 6px}
+@media(max-width:760px){.signal-page .signal-home .signal-intro{padding-top:12px}}
+
+/* Specialist study: preserve actual pattern geometry; select a named pattern rather than squeeze 14 swatches into a rail. */
+.signal-page .signal-specialist .signal-preview{height:clamp(180px,26vw,300px)}
+.signal-page .signal-pattern-controls{display:grid;grid-template-columns:minmax(0,1fr) 48px 48px;align-items:end;gap:8px;margin-top:14px}
+.signal-page .signal-pattern-controls label{display:grid;gap:4px;font-size:13px;font-weight:650;min-width:0}
+.signal-page .signal-pattern-controls select{width:100%;min-width:0;height:48px;padding:0 10px;color:#202d26;background:white;border:1px solid #a3afa3;border-radius:8px}
+.signal-page .signal-pattern-controls button{min-height:48px;font-size:20px;border:1px solid #a3afa3;background:#f0f2eb;border-radius:8px;color:#254d39}
+.signal-page .signal-pattern-controls button:hover{background:#e3ebe0}
+@media(max-width:760px){.signal-page .signal-specialist .signal-preview{height:140px}.signal-page .signal-pattern-controls{grid-template-columns:minmax(0,1fr) 44px 44px;gap:6px}}

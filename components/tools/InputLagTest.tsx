@@ -15,6 +15,7 @@ const InputLagTest: React.FC = () => {
   
   const reqRef = useRef<number | null>(null);
   const startRef = useRef(0);
+  const activeFieldRef = useRef<HTMLDivElement>(null);
   const frameCountRef = useRef(0);
 
   const stopTest = useCallback(() => {
@@ -80,9 +81,12 @@ const InputLagTest: React.FC = () => {
     };
   }, [isActive, stopTest]);
 
+  useEffect(() => { if (isActive) activeFieldRef.current?.focus({preventScroll:true}); }, [isActive]);
+
   if (isActive) {
     return (
       <div 
+        ref={activeFieldRef} tabIndex={-1} data-testid="input-lag-active-field" aria-label="Input lag visual test area"
         className={`fixed inset-0 z-50 flex flex-col items-center justify-center font-mono cursor-crosshair select-none ${isFlashed ? 'bg-white text-black' : 'bg-black text-white'} ${isIdle ? 'cursor-none' : ''}`}
       >
         <FullscreenControls onExit={stopTest} title="Input Lag Counter" visible={!isIdle} />

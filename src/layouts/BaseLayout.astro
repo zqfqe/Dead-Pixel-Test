@@ -1,12 +1,19 @@
 ---
 import '../../index.css';
+import '../styles/signal-core.css';
+import '../styles/signal-routes.css';
+import '../styles/signal-measurement.css';
+import '../styles/signal-measurement-tools.css';
+import '../styles/signal-advanced.css';
+import '../styles/signal-device.css';
+import '../styles/signal-reading.css';
 import { pageAlternates, LOCALE_PAIRS } from '../../data/seoLandingPages';
 interface Props {
   title: string; description: string; canonicalPath: string;
-  lang?: 'en' | 'pt-BR'; legacy?: boolean; noindex?: boolean;
+  lang?: 'en' | 'pt-BR'; legacy?: boolean; noindex?: boolean; signal?: boolean;
   image?: string; schema?: Record<string, unknown>;
 }
-const {title,description,canonicalPath,lang='en',legacy=false,noindex=false,image='/logo.svg',schema}=Astro.props;
+const {title,description,canonicalPath,lang='en',legacy=false,noindex=false,signal=false,image='/logo.svg',schema}=Astro.props;
 const showSocialBar = process.env.CF_PAGES === '1' && process.env.CF_PAGES_BRANCH === 'main';
 const isCloudflarePreview = process.env.CF_PAGES === '1' && !!process.env.CF_PAGES_BRANCH && process.env.CF_PAGES_BRANCH !== 'main';
 const configuredSiteUrl = isCloudflarePreview ? '' : import.meta.env.PUBLIC_SITE_URL?.trim();
@@ -56,7 +63,7 @@ const languageFallback=!matchedLocalePair;
     {origin && <meta property="og:image" content={new URL(image,origin).toString()} />}
     {hasSchema && <script type="application/ld+json" set:html={JSON.stringify(schema).replace(/</g,'\\u003c')} />}
   </head>
-  <body data-surface={legacy?'dark':'light'} class={legacy?'min-h-screen bg-[#08090c] text-white antialiased':'min-h-screen bg-[#F6F8FB] text-[#101827] antialiased'}>
+  <body data-surface={legacy?'dark':'light'} class:list={[legacy?'min-h-screen bg-[#08090c] text-white antialiased':'min-h-screen bg-[#F6F8FB] text-[#101827] antialiased',signal?'signal-page':'']}>
     {!legacy && <a href="#main-content" class="skip-link">{lang==="pt-BR"?"Pular para o conteúdo principal":"Skip to main content"}</a>}
     {!legacy && <header class="ui-topbar sticky top-0 z-40 border-b border-[#DCE3EA] bg-white/95 backdrop-blur-lg">
       <div class="mx-auto max-w-7xl flex flex-wrap items-center gap-x-4 gap-y-0 px-4 md:min-h-16 md:flex-nowrap md:px-8">

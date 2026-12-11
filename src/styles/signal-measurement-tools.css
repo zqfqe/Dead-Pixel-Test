@@ -1,0 +1,37 @@
+/* Signal Strip release: scoped styles for measurement-tools. */
+.signal-page .signal-legacy-measurement{color:#202d26;max-width:1160px;margin-inline:auto;min-width:0}
+.signal-page .signal-legacy-measurement :is(.signal-ppi,.signal-ruler-setup){color:#202d26;background:#faf9f5}
+.signal-page .signal-legacy-measurement .lab-embedded-tool-intro{margin-bottom:12px!important;align-items:flex-start;text-align:left}
+.signal-page .signal-legacy-measurement .lab-embedded-tool-intro h2{color:#202d26!important}
+.signal-page .signal-legacy-measurement .lab-embedded-tool-intro p{color:#57675d!important}
+.signal-page .signal-ppi>div.grid{gap:16px}
+.signal-page .signal-ppi :is(.bg-neutral-900\/80,.bg-neutral-900\/50,.bg-black,.bg-gradient-to-br){background:#fff!important;border-color:#d9dfd5!important;box-shadow:none!important;backdrop-filter:none}
+.signal-page .signal-ppi :is(.text-white,.text-neutral-300,.text-neutral-400,.text-neutral-500,.text-neutral-600,.text-blue-400,.text-purple-400){color:#31483a!important}
+.signal-page .signal-ppi input[type=number]{background:#faf9f5!important;border-color:#a3afa3!important;color:#202d26!important;min-height:44px}
+.signal-page .signal-ppi button{min-height:44px;border-color:#d9dfd5!important}
+.signal-page .signal-ppi button.bg-neutral-800{background:#254d39!important;color:#fff!important}
+.signal-page .signal-ppi .signal-ppi-presets summary{cursor:pointer;min-height:44px;align-content:center;color:#254d39!important}
+.signal-page .signal-ppi .signal-ppi-presets[open] summary{margin-bottom:12px}
+.signal-page .signal-ppi [data-testid=signal-ppi-result]{color:#254d39!important;font-variant-numeric:tabular-nums}
+.signal-page .signal-ppi .blur-3xl{display:none}
+.signal-page .signal-ppi .border-white\/30{border-color:#a3afa3!important;background:#edf2e9!important}
+.signal-page .signal-ppi [role=status]{color:#952b2b!important;background:#fff7f4!important}
+.signal-page .signal-legacy-measurement [data-tool-workspace]>.bg-black:has(.signal-ruler-setup){background:transparent!important}
+.signal-page .signal-ruler-flow{width:100%;padding:12px 0}
+.signal-page .signal-ruler-panel{background:white;border-color:#d9dfd5;color:#202d26}
+.signal-page .signal-ruler-panel [data-testid=ruler-calibration-area]{margin-bottom:22px}
+.signal-page .signal-ruler-panel [data-testid=ruler-reference-card]{background:#254d39!important;box-shadow:none}
+.signal-page .signal-ruler-panel .border-dashed{border-color:#a3afa3!important}
+.signal-page .signal-ruler-panel .text-neutral-400{color:#57675d!important}
+.signal-page .signal-ruler-panel input[type=range]{accent-color:#254d39;background:#d9dfd5!important;height:24px}
+.signal-page .signal-ruler-start{min-height:48px;background:#254d39!important;color:#fff!important;max-width:100%;justify-content:center}
+.signal-page .signal-legacy-measurement :is(input,button,summary):focus-visible{outline:3px solid #397cd7!important;outline-offset:3px}
+.signal-page .signal-specialist .signal-pattern-controls{margin-block:0 12px}
+@media(max-width:760px){
+ .signal-page .signal-ppi .space-y-6>:not([hidden])~:not([hidden]){margin-top:12px}
+ .signal-page .signal-ppi .space-y-5>:not([hidden])~:not([hidden]){margin-top:10px}
+ .signal-page .signal-ppi .mb-6{margin-bottom:10px}
+ .signal-page .signal-ruler-panel .space-y-6>:not([hidden])~:not([hidden]){margin-top:10px}
+ .signal-page .signal-ruler-panel [data-testid=ruler-reference-card] span{font-size:10px;left:10px;letter-spacing:0}
+ .signal-page .signal-ruler-start{width:100%}
+}

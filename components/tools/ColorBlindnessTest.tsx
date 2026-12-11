@@ -163,7 +163,7 @@ const ColorBlindnessTest: React.FC = () => {
       
       {filters}
 
-      <div className="max-w-6xl mx-auto py-12 px-6 animate-fade-in flex flex-col">
+      <div className="signal-cvd max-w-6xl mx-auto flex flex-col">
         <div className="lab-embedded-tool-intro text-center mb-12">
            <h2 className="text-4xl font-bold text-white mb-4">Color Blindness Simulator</h2>
            <p className="text-neutral-400 max-w-2xl mx-auto">
@@ -178,7 +178,7 @@ const ColorBlindnessTest: React.FC = () => {
 
         {/* Input Selection */}
         {!sourceType && (
-          <div className="grid md:grid-cols-2 gap-8 max-w-2xl mx-auto w-full">
+          <div className="signal-cvd-sources grid md:grid-cols-2 gap-4 max-w-2xl mx-auto w-full">
              <button 
                onClick={startCamera}
                className="flex flex-col items-center justify-center p-12 bg-neutral-900 border border-white/10 rounded-3xl hover:bg-neutral-800 hover:border-blue-500/50 transition-all group"
@@ -191,7 +191,7 @@ const ColorBlindnessTest: React.FC = () => {
              </button>
 
              <label className="flex flex-col items-center justify-center p-12 bg-neutral-900 border border-white/10 rounded-3xl hover:bg-neutral-800 hover:border-green-500/50 transition-all group cursor-pointer">
-                <input type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/avif" onChange={handleFileUpload} className="hidden" />
+                <input type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/avif" onChange={handleFileUpload} aria-label="Upload local image" className="sr-only" />
                 <div className="w-20 h-20 bg-green-500/10 rounded-full flex items-center justify-center text-green-500 mb-6 group-hover:scale-110 transition-transform">
                    <Upload size={40} />
                 </div>
@@ -213,7 +213,7 @@ const ColorBlindnessTest: React.FC = () => {
            <div className="space-y-8 animate-slide-up">
               
               {/* Controls Toolbar */}
-              <div className="bg-neutral-900/80 backdrop-blur border border-white/10 p-4 rounded-2xl flex flex-wrap items-center justify-between gap-4 sticky top-24 z-30 shadow-2xl">
+              <div className="signal-cvd-controls border p-3 rounded-xl flex flex-wrap items-center justify-between gap-3">
                  <div className="flex items-center gap-2 overflow-x-auto pb-2 md:pb-0 hide-scrollbar max-w-full">
                     {MODES.map(m => (
                        <button

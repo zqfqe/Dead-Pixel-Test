@@ -358,7 +358,7 @@ const ControllerTest: React.FC = () => {
             ]
           }}
         />
-        <div className="max-w-4xl mx-auto py-20 px-6 text-center animate-fade-in">
+        <div className="signal-controller-empty max-w-4xl mx-auto text-center">
           <div className="bg-neutral-900/50 p-12 rounded-2xl border border-neutral-800 flex flex-col items-center">
             <Gamepad2 size={64} className="text-neutral-600 mb-6" />
             <h2 className="text-2xl font-bold text-white mb-2">No Controller Detected</h2>
@@ -388,7 +388,7 @@ const ControllerTest: React.FC = () => {
             "applicationCategory": "UtilitiesApplication"
         }}
       />
-      <div className="max-w-7xl mx-auto py-12 px-4 lg:px-8 animate-fade-in">
+      <div className="signal-device-root max-w-7xl mx-auto py-12 px-4 lg:px-8">
         
         {/* --- HEADER --- */}
         <div className="bg-neutral-900/50 border border-neutral-800 p-6 rounded-2xl mb-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">

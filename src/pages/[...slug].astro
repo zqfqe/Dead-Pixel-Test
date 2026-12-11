@@ -7,6 +7,7 @@ import contentDates from '../../data/contentDates.json';
 import focusedAnswers from '../../data/focusedAnswers.json';
 import App, { ToolWorkspace } from '../../App';
 import ScreenInspection from '../../components/tests/ScreenInspection';
+import SignalStrip from '../../components/tests/SignalStripInspection';
 import RefreshRateTest from '../../components/tests/RefreshRateTest';
 import HDRCheck from '../../components/tests/HDRCheck';
 import VisualCalibration from '../../components/tests/VisualCalibration';
@@ -729,18 +730,19 @@ const toolSchema=useToolWorkspace && toolGuide ? {
 }:undefined;
 const toolDirectory=MENU_ITEMS.filter(item=>!item.isHeader && /^\/(tests|tools)\//.test(item.path));
 const canonicalPath=normalized==='/tests/dead-pixel'?'/':newPage?.path||route;
+const signalRoute=Boolean(newPage && ['pixels','fixer','lines','retention','contrast'].includes(newPage.mode));
 ---
-<BaseLayout title={title} description={description} canonicalPath={canonicalPath} lang={locale} legacy={isLegacy && !useToolWorkspace} noindex={Boolean((newPage && !newPage.indexable) || normalized==='/tests/dead-pixel')} schema={structuredData ?? toolSchema}>
+<BaseLayout title={title} description={description} canonicalPath={canonicalPath} lang={locale} legacy={isLegacy && !useToolWorkspace} noindex={Boolean((newPage && !newPage.indexable) || normalized==='/tests/dead-pixel')} schema={structuredData ?? toolSchema} signal={signalRoute || ["/screen-resolution-test","/tools/ppi-calculator","/tools/ruler"].includes(normalized) || ["/tests/brightness","/tests/color-distance","/tests/color-gradient","/tests/contrast","/tests/gamma","/tests/matrix","/tests/test-patterns","/tests/text-clarity","/tests/uniformity","/tests/viewing-angle","/tools/burn-in-wiper","/tools/color-blindness","/tests/local-dimming"].includes(normalized) || ["/tests/audio-sync","/tests/response-time","/tools/controller","/tools/double-click-test","/tools/input-lag","/tools/keyboard","/tools/mouse-polling","/tools/reaction-time","/tools/speaker-test","/tools/touch","/tools/webcam","/tests/refresh-rate"].includes(normalized) || ["/about","/blog","/blog/dead-pixel-vs-stuck-pixel-ultimate-guide","/blog/ips-glow-vs-backlight-bleed-guide","/blog/monitor-calibration-guide-no-hardware","/contact","/privacy-policy","/pt-br/o-que-e-dead-pixel","/terms-of-service","/what-is-a-dead-pixel"].includes(normalized)}>
 {newPage ? (
-  <main id="main-content" tabindex="-1" class="ui-site-main max-w-6xl mx-auto px-4 pt-7 md:px-8 md:pt-10">
+  <main id="main-content" tabindex="-1" class:list={["ui-site-main max-w-6xl mx-auto px-4 pt-7 md:px-8 md:pt-10",newPage.mode==="guide"?"signal-reading-guide":""]}>
     <nav aria-label="Breadcrumb" class="ui-breadcrumb mb-7"><a href={isBR?'/pt-br':'/'}>{isBR?'Início':'Home'}</a><span aria-hidden="true">/</span><span aria-current="page">{newPage.h1}</span></nav>
-    <header class="ui-landing-hero ui-enter rounded-2xl border border-[#DCE3EA] bg-white shadow-sm p-6 md:p-10">
+    <header class:list={[signalRoute?"signal-route-head":normalized==="/screen-resolution-test"?"signal-measurement-head":normalized==="/tests/refresh-rate"?"ui-landing-hero signal-advanced-head signal-device-head":normalized==="/tests/local-dimming"?"ui-landing-hero signal-advanced-head":"ui-landing-hero ui-enter rounded-2xl border border-[#DCE3EA] bg-white shadow-sm p-6 md:p-10"]}>
       <p class="ui-eyebrow uppercase tracking-widest text-xs text-[#125CC9] font-bold"><span class="ui-status-dot" aria-hidden="true"></span>{isBR?'Ferramenta online gratuita':'Free browser-based screen check'}</p>
-       {!canvasTool && <div class="ui-swatch-track ui-swatch-track-sm" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>}
+       {!signalRoute && normalized!=="/screen-resolution-test" && !canvasTool && <div class="ui-swatch-track ui-swatch-track-sm" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>}
       <h1 class="text-3xl md:text-5xl font-bold mt-3 tracking-tight">{newPage.h1}</h1>
       <p class="text-[#344256] max-w-3xl text-lg leading-8 mt-5 mb-7">{newPage.lead}</p>
       {canvasTool ? (
-         <div class="ui-inspection-shell p-5 rounded-xl border border-[#20283C] bg-[#0A0B0E] text-white">
+         <div class:list={[normalized==="/tests/refresh-rate"?"signal-advanced-workspace signal-device-refresh":normalized==="/tests/local-dimming"?"signal-advanced-workspace":"ui-inspection-shell p-5 rounded-xl border border-[#20283C] bg-[#0A0B0E] text-white"]}>
            {isRefreshRate ? <RefreshRateTest client:only="react" embedded /> : <LocalDimmingTest client:only="react" embedded />}
            <noscript><p class="text-sm text-neutral-200">Enable JavaScript to start the test.</p></noscript>
          </div>
@@ -778,9 +780,8 @@ const canonicalPath=normalized==='/tests/dead-pixel'?'/':newPage?.path||route;
            </div>
          </div>
        ) : (
-         <div class="ui-inspection-shell p-5 rounded-xl border border-[#20283C] bg-[#0A0B0E] text-white">
-           <ScreenInspection client:only="react" mode={inspectionMode} lang={newPage.lang}
-             defaultDevice={/laptop|notebook/.test(normalized)?'laptop':/phone|iphone/.test(normalized)?'phone':'monitor'} />
+         <div class:list={[signalRoute?"signal-workbench":"ui-inspection-shell p-5 rounded-xl border border-[#20283C] bg-[#0A0B0E] text-white"]}>
+           {signalRoute ? <SignalStrip client:only="react" mode={inspectionMode} lang={newPage.lang} defaultDevice={/laptop|notebook/.test(normalized)?'laptop':/phone|iphone/.test(normalized)?'phone':'monitor'} /> : <ScreenInspection client:only="react" mode={inspectionMode} lang={newPage.lang} defaultDevice={/laptop|notebook/.test(normalized)?'laptop':/phone|iphone/.test(normalized)?'phone':'monitor'} /> }
            <noscript>
              <div role="note" class="mt-4 rounded-lg border border-amber-400/40 bg-neutral-900 p-4 text-sm text-white">
                <strong>{isBR?'JavaScript está desativado.':'JavaScript is disabled.'}</strong>
@@ -900,7 +901,7 @@ const canonicalPath=normalized==='/tests/dead-pixel'?'/':newPage?.path||route;
     </section>
   </main>
 ) : article ? (
-  <main id="main-content" tabindex="-1" class="max-w-4xl mx-auto px-5 pt-12">
+  <main id="main-content" tabindex="-1" class="signal-reading-article max-w-4xl mx-auto px-5 pt-12">
     <nav aria-label="Breadcrumb"><a href="/blog" class="text-[#125CC9]">← All guides</a></nav>
     <article class="prose max-w-none py-8">
       <p class="text-sm uppercase tracking-widest text-[#125CC9]">{article.category} · <time datetime={new Date(article.date).toISOString().slice(0,10)}>{article.date}</time> · By <a href="/about" rel="author">DeadPixelTest</a> · Reviewed <time datetime={explanationReviewedOn}>November 9, 2026</time></p>
@@ -912,7 +913,7 @@ const canonicalPath=normalized==='/tests/dead-pixel'?'/':newPage?.path||route;
     <a href="/" class="inline-block text-[#125CC9] mt-5">Open the dead pixel test →</a>
   </main>
 ) : blogIndex ? (
-  <main id="main-content" tabindex="-1" class="max-w-6xl mx-auto px-5 py-12">
+  <main id="main-content" tabindex="-1" class="signal-reading-index max-w-6xl mx-auto px-5 py-12">
     <h1 class="text-4xl font-bold mb-4">Screen Testing Guides</h1><p class="text-[#475569] mb-8">Practical explanations and display troubleshooting articles.</p>
     <div class="grid md:grid-cols-2 gap-5">{BLOG_POSTS.map(post=><a href={'/blog/'+post.slug} class="border border-[#DCE3EA] rounded-xl p-5 hover:border-blue-500/60">
       <h2 class="text-xl font-bold mb-2">{post.title}</h2><p class="text-[#475569]">{post.excerpt}</p></a>)}</div>
@@ -925,10 +926,10 @@ const canonicalPath=normalized==='/tests/dead-pixel'?'/':newPage?.path||route;
       <nav aria-label="Breadcrumb" class="ui-breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span aria-current="page">{toolHeading}</span></nav>
       <a class="text-sm font-semibold underline underline-offset-4 text-[#31583F]" href="#tool-directory">Browse all tools</a>
     </div>
-    <header class="ui-landing-hero rounded-2xl border border-[#DCE3EA] p-5 md:p-9">
+    <header class:list={[[ "/tools/ppi-calculator","/tools/ruler"].includes(normalized)?"signal-measurement-head":["/tests/brightness","/tests/color-distance","/tests/color-gradient","/tests/contrast","/tests/gamma","/tests/matrix","/tests/test-patterns","/tests/text-clarity","/tests/uniformity","/tests/viewing-angle","/tools/burn-in-wiper","/tools/color-blindness"].includes(normalized)?"ui-landing-hero signal-advanced-head":["/tests/audio-sync","/tests/response-time","/tools/controller","/tools/double-click-test","/tools/input-lag","/tools/keyboard","/tools/mouse-polling","/tools/reaction-time","/tools/speaker-test","/tools/touch","/tools/webcam"].includes(normalized)?"ui-landing-hero signal-advanced-head signal-device-head":"ui-landing-hero rounded-2xl border border-[#DCE3EA] p-5 md:p-9"]}>
       <h1 class="text-3xl md:text-5xl font-bold tracking-tight">{toolHeading}</h1>
       <p class="mt-4 mb-6 max-w-3xl text-[#344256] text-base md:text-lg leading-7">{description}</p>
-      <div class="ui-inspection-shell ui-tool-workspace min-w-0 text-white">
+      <div class:list={[[ "/tools/ppi-calculator","/tools/ruler"].includes(normalized)?"signal-legacy-measurement ui-tool-workspace min-w-0":["/tests/brightness","/tests/color-distance","/tests/color-gradient","/tests/contrast","/tests/gamma","/tests/matrix","/tests/test-patterns","/tests/text-clarity","/tests/uniformity","/tests/viewing-angle","/tools/burn-in-wiper","/tools/color-blindness"].includes(normalized)?"signal-advanced-workspace ui-tool-workspace min-w-0":["/tests/audio-sync","/tests/response-time","/tools/controller","/tools/double-click-test","/tools/input-lag","/tools/keyboard","/tools/mouse-polling","/tools/reaction-time","/tools/speaker-test","/tools/touch","/tools/webcam"].includes(normalized)?"signal-advanced-workspace signal-device-workspace ui-tool-workspace min-w-0":"ui-inspection-shell ui-tool-workspace min-w-0 text-white"]}>
         <ToolWorkspace client:only="react" path={normalized} />
         <noscript><p class="text-sm text-neutral-200">Enable JavaScript to use the test controls. You can read the instructions below.</p></noscript>
       </div>

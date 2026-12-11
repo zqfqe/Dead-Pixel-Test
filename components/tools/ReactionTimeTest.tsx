@@ -251,7 +251,7 @@ const ReactionTimeTest: React.FC = () => {
           ]
         }}
       />
-      <div className="max-w-5xl mx-auto py-12 px-6 animate-fade-in select-none">
+      <div className="signal-device-root max-w-5xl mx-auto py-12 px-6 animate-fade-in select-none">
         
         {/* --- Mode Switcher --- */}
         <div className="flex justify-center mb-8">

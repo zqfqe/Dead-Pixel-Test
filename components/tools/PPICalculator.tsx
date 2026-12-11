@@ -141,7 +141,7 @@ const PPICalculator: React.FC = () => {
           ]
         }}
       />
-      <div className="max-w-6xl mx-auto py-4 sm:py-12 sm:px-6 animate-fade-in font-sans">
+      <div className="signal-ppi max-w-6xl mx-auto font-sans">
         <div className="lab-embedded-tool-intro text-center mb-12">
           <div className="inline-flex justify-center items-center w-16 h-16 bg-blue-900/20 text-blue-400 rounded-2xl mb-6 shadow-lg shadow-blue-900/10">
              <Calculator size={32} />
@@ -167,19 +167,19 @@ const PPICalculator: React.FC = () => {
                    {/* Resolution Row */}
                    <div className="grid grid-cols-2 gap-4">
                       <div>
-                          <label className="text-xs font-bold text-neutral-500 mb-1.5 block">Width (px)</label>
+                          <label htmlFor="signal-ppi-width" className="text-xs font-bold text-neutral-500 mb-1.5 block">Width (px)</label>
                           <input 
                               type="number" 
-                              value={width} 
+                              id="signal-ppi-width" value={width} 
                               onChange={(e) => setWidth(Number(e.target.value))}
                               className="w-full bg-black border border-neutral-800 focus:border-blue-500 rounded-lg p-3 text-white font-mono outline-none transition-colors"
                           />
                       </div>
                       <div>
-                          <label className="text-xs font-bold text-neutral-500 mb-1.5 block">Height (px)</label>
+                          <label htmlFor="signal-ppi-height" className="text-xs font-bold text-neutral-500 mb-1.5 block">Height (px)</label>
                           <input 
                               type="number" 
-                              value={height} 
+                              id="signal-ppi-height" value={height} 
                               onChange={(e) => setHeight(Number(e.target.value))}
                               className="w-full bg-black border border-neutral-800 focus:border-blue-500 rounded-lg p-3 text-white font-mono outline-none transition-colors"
                           />
@@ -188,11 +188,11 @@ const PPICalculator: React.FC = () => {
 
                    {/* Diagonal Row */}
                    <div>
-                      <label className="text-xs font-bold text-neutral-500 mb-1.5 block">Diagonal Size (inches)</label>
+                      <label htmlFor="signal-ppi-diagonal" className="text-xs font-bold text-neutral-500 mb-1.5 block">Diagonal Size (inches)</label>
                       <div className="relative">
                           <input 
                               type="number" 
-                              value={diagonal} 
+                              id="signal-ppi-diagonal" value={diagonal} 
                               onChange={(e) => setDiagonal(Number(e.target.value))}
                               className="w-full bg-black border border-neutral-800 focus:border-blue-500 rounded-lg p-3 text-white font-mono outline-none transition-colors pr-12"
                           />
@@ -203,8 +203,8 @@ const PPICalculator: React.FC = () => {
              </div>
 
              {/* Quick Load Presets */}
-             <div className="bg-neutral-900/80 border border-white/10 p-3 sm:p-6 rounded-2xl backdrop-blur-md">
-                <h3 className="text-sm font-bold text-neutral-400 uppercase tracking-wider mb-4">Quick Load</h3>
+             <details className="signal-ppi-presets bg-neutral-900/80 border border-white/10 p-3 sm:p-6 rounded-2xl">
+                <summary className="text-sm font-bold text-neutral-400 uppercase tracking-wider">Quick Load</summary>
                 
                 {/* Tabs */}
                 <div className="flex flex-wrap bg-black p-1 rounded-lg mb-4 border border-neutral-800">
@@ -231,7 +231,7 @@ const PPICalculator: React.FC = () => {
                       </button>
                    ))}
                 </div>
-             </div>
+             </details>
           </div>
 
           {!stats && <div role="status" className="lg:col-span-7 rounded-xl border border-amber-500/40 bg-amber-500/10 p-6 text-sm text-amber-200">
@@ -247,7 +247,7 @@ const PPICalculator: React.FC = () => {
                       
                       <div className="text-center md:text-left z-10">
                           <div className="text-sm font-bold text-blue-400 uppercase tracking-widest mb-1">Pixel Density</div>
-                          <div className="text-4xl sm:text-6xl font-bold text-white tracking-tighter leading-none mb-2">{stats.ppi} <span className="text-2xl text-neutral-500 font-medium">PPI</span></div>
+                          <div data-testid="signal-ppi-result" className="text-4xl sm:text-6xl font-bold text-white tracking-tighter leading-none mb-2">{stats.ppi} <span className="text-2xl text-neutral-500 font-medium">PPI</span></div>
                           <p className="text-neutral-400 text-sm max-w-xs">
                               {Number(stats.ppi) > 300 ? "Retina Quality. Pixels invisible at 10 inches." : 
                                Number(stats.ppi) > 150 ? "Sharp. Excellent for laptops and 4K monitors." :

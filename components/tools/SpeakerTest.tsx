@@ -241,7 +241,7 @@ const SpeakerTest: React.FC = () => {
           ]
         }}
       />
-      <div className="max-w-5xl mx-auto py-4 sm:py-12 sm:px-6 animate-fade-in">
+      <div className="signal-device-root max-w-5xl mx-auto py-4 sm:py-12 sm:px-6 animate-fade-in">
         {/* ... (Rest of component remains unchanged) ... */}
         {/* Header */}
         <div className="lab-embedded-tool-intro text-center mb-12">

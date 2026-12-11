@@ -211,7 +211,7 @@ const BurnInWiper: React.FC = () => {
           </InfoCard>
         </TestIntro>
 
-        <section className="max-w-4xl mx-auto px-6 py-12 space-y-8 animate-slide-up" style={{ animationDelay: '0.2s' }}>
+        <section className="signal-pattern-demo-settings max-w-4xl mx-auto py-4 space-y-4" style={{ animationDelay: '0.2s' }}>
            
            {/* Controls Card */}
            <div className="bg-neutral-900/50 border border-white/10 p-8 rounded-2xl shadow-xl backdrop-blur-sm">

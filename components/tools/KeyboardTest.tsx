@@ -279,7 +279,7 @@ const KeyboardTest: React.FC = () => {
           ]
         }}
       />
-      <div className="max-w-[1600px] mx-auto py-12 px-4 lg:px-8 animate-fade-in font-sans">
+      <div className="signal-device-root max-w-[1600px] mx-auto py-12 px-4 lg:px-8 animate-fade-in font-sans">
         
         {/* Header Area */}
         <div className="flex flex-col xl:flex-row justify-between items-start xl:items-end mb-8 gap-8">

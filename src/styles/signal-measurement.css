@@ -1,0 +1,23 @@
+/* Signal Strip release: scoped styles for measurement. */
+.signal-page .signal-measurement-head,.signal-page .signal-planner{max-width:1160px;margin-inline:auto;color:#202d26}
+.signal-page .signal-measurement-head>.ui-eyebrow,.signal-page .signal-planner>header>p:first-child{color:#57675d!important;font:700 11px/1.5 ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase}
+.signal-page .signal-measurement-head>h1,.signal-page .signal-planner>header h1{font-size:clamp(30px,4.5vw,58px);line-height:1.08;letter-spacing:-.045em}
+.signal-page .signal-measurement-head>p:not(.ui-eyebrow),.signal-page .signal-planner>header>p:last-child{color:#57675d!important;font-size:15px;line-height:1.55;margin-block:10px 18px}
+.signal-page .signal-measurement-head .ui-screen-metrics-grid{color:#202d26;gap:14px}
+.signal-page .signal-measurement-head .ui-metrics-panel,.signal-page .signal-planner :is(.controls,.result){background:#fff!important;color:#202d26!important;border:1px solid #d9dfd5!important;box-shadow:none!important;border-radius:12px}
+.signal-page .signal-measurement-head .ui-metrics-panel h2,.signal-page .signal-planner :is(h2,h3,legend){color:#202d26!important;letter-spacing:-.02em}
+.signal-page .signal-measurement-head .ui-metrics-panel input:not([type=checkbox]),.signal-page .signal-planner :is(input,select){background:#faf9f5!important;border-color:#a3afa3!important;color:#202d26!important;min-height:44px}
+.signal-page .signal-measurement-head .ui-metrics-panel button,.signal-page .signal-planner .actions #copy-results{background:#254d39!important;color:#fff!important;min-height:44px}
+.signal-page .signal-planner .actions button[type=reset]{background:#f0f2eb!important;color:#254d39!important;border:1px solid #a3afa3;min-height:44px}
+.signal-page .signal-planner .metric-grid>div{background:#faf9f5!important;border-color:#d9dfd5!important;border-radius:8px}
+.signal-page .signal-planner .metric{font-variant-numeric:tabular-nums;color:#254d39!important}
+.signal-page .signal-planner .hint{color:#57675d!important}
+.signal-page .signal-planner .error{color:#952b2b!important}
+.signal-page :is(.signal-measurement-head,.signal-planner) :is(button,input,select,summary):focus-visible{outline:3px solid #397cd7!important;outline-offset:3px}
+@media(max-width:760px){
+ .signal-page .signal-planner{padding-top:16px}
+ .signal-page .signal-measurement-head>h1,.signal-page .signal-planner>header h1{font-size:clamp(27px,8vw,38px)}
+ .signal-page .signal-planner>header{margin-bottom:14px}
+ .signal-page .signal-planner :is(.controls,.result){padding:14px}
+ .signal-page .signal-measurement-head .ui-metrics-panel{padding:14px}
+}

@@ -112,7 +112,7 @@ const DoubleClickTest: React.FC = () => {
         ]}
       />
       
-      <div className="max-w-6xl mx-auto py-4 sm:py-12 sm:px-6 animate-fade-in">
+      <div className="signal-device-root max-w-6xl mx-auto py-4 sm:py-12 sm:px-6 animate-fade-in">
         
         {/* Header */}
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-8 mb-12">

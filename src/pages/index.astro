@@ -2,7 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import contentDates from '../../data/contentDates.json';
 import DisplayTopicLinks from '../components/DisplayTopicLinks.astro';
-import ScreenInspection from '../../components/tests/ScreenInspection';
+import ScreenInspection from '../../components/tests/SignalStripInspection';
 import InspectionWorkspace from '../../components/common/InspectionWorkspace';
 import ToolSearch from '../../components/common/ToolSearch';
 import { SEO_LANDING_PAGES } from '../../data/seoLandingPages';
@@ -93,44 +93,24 @@ const schema={
 ---
 
 <BaseLayout title="Dead Pixel Test – Free Online Screen Check | DeadPixelTest"
-  description={page.description} canonicalPath="/" lang="en" schema={schema}>
+  description={page.description} canonicalPath="/" lang="en" schema={schema} signal>
   <main id="main-content" tabindex="-1" class="ui-site-main mx-auto max-w-7xl px-4 pt-7 md:px-8 md:pt-12">
-    <div class="ui-home-stage">
-      <section class="ui-hero-intro ui-enter" aria-label="Dead pixel test introduction">
-        <p class="ui-kicker"><span class="ui-status-dot" aria-hidden="true"></span> DISPLAY DIAGNOSTICS <span class="ui-kicker-id">/ 01</span></p>
-        <h1 class="ui-display-title">Dead Pixel Test</h1>
-        <p class="ui-headline-sub">See every detail.</p>
-        <p class="ui-hero-description">Check any screen with eight solid colors. Find suspicious dots, compare what you see, and record your observations. No installation or automatic diagnosis.</p>
-        <div class="ui-hero-metrics" aria-label="Test characteristics">
-          <span><span aria-hidden="true">↗</span> No installation</span>
-          <span><span aria-hidden="true">◈</span> Eight solid colors</span>
-          <span><span aria-hidden="true">◎</span> Manual inspection</span>
-        </div>
-        <div class="ui-preview-instrument" aria-hidden="true">
-          <div class="ui-preview-head"><span>VISUAL SAMPLE / COLOR FIELD</span><span>1920 × 1080</span></div>
-          <div class="ui-preview-screen">
-            <div class="ui-preview-target"><span class="ui-preview-dot"></span></div>
-          </div>
-          <div class="ui-preview-bottom"><span class="ui-preview-signal"></span><span>01 / 08 · STATIC PATTERN</span><span>RGB</span></div>
-        </div>
+    <div class="signal-home">
+      <section class="signal-intro" aria-label="Dead pixel test introduction">
+        <p class="signal-kicker">DISPLAY DIAGNOSTICS / 01</p>
+        <h1>Dead Pixel Test</h1>
+        <p>Check any screen with eight solid colors. Find suspicious dots, compare what you see, and record your observations. No installation or automatic diagnosis.</p>
       </section>
-      <section class="ui-workbench-panel ui-enter" aria-label="Interactive screen inspection workspace">
-        <div class="ui-workbench-heading">
-          <p class="ui-kicker">SCREEN CHECK <span class="ui-kicker-id">/ READY</span></p>
-          <h2 class="ui-workbench-title">Inspect your screen</h2>
-          <p class="ui-workbench-description">Start with a color. Observe the surface. Record only what you can actually see.</p>
-        </div>
-        <div class="ui-inspection-shell">
-          <p class="ui-workbench-label">Start your screen check</p>
-          <ScreenInspection client:only="react" mode="pixels" lang="en" />
-          <noscript>
+      <section class="signal-workbench" aria-label="Interactive screen inspection workspace">
+        <ScreenInspection client:only="react" mode="pixels" lang="en" />
+        <div class="signal-workbench-context"><h2>Inspect your screen</h2><p>Start with a color. Observe the surface. Record only what you can actually see.</p></div>
+        <noscript>
             <div role="note" class="mt-4 rounded-lg border border-amber-400/40 bg-neutral-900 p-4 text-sm text-white">
               <strong>JavaScript is disabled.</strong> The full-screen color test, manual spot marking and report download need JavaScript. Enable it and reload this page to inspect your display. No account is required.
             </div>
           </noscript>
-          <p class="ui-workbench-footnote">Black, white, red, green, blue and more. Keyboard arrows and touch-friendly controls. Record suspect spots for manual rechecks.</p>
-          <a href="#device-inspection" class="mt-4 inline-flex min-h-[44px] items-center rounded-lg border border-white/25 px-4 py-2 text-sm font-semibold text-white hover:bg-white/10">Open device inspection checklist <span aria-hidden="true" class="ml-2">↓</span></a>
-        </div>
+        <p class="signal-preview-note">Black, white, red, green, blue and more. Keyboard arrows and touch-friendly controls. Record suspect spots for manual rechecks.</p>
+        <a href="#device-inspection" class="signal-guide-link">Open device inspection checklist <span aria-hidden="true">↓</span></a>
       </section>
     </div>
 
