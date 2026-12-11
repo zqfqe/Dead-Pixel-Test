@@ -5,7 +5,7 @@ const raw=isCloudflarePreview?'':process.env.PUBLIC_SITE_URL?.trim(),origin=raw?
 const priority=['/','/tests/refresh-rate','/tests/local-dimming','/tests/color-gradient','/tests/audio-sync','/tests/test-patterns'];
 const planned=['/laptop-screen-dead-pixel-test/','/dead-pixel-fixer/','/phone-screen-dead-pixel-test/','/what-is-a-dead-pixel/','/dead-pixel-line-test/','/image-retention-test/','/screen-resolution-test/','/screen-contrast-test/','/pt-br/','/pt-br/pixel-morto-notebook/','/pt-br/pixel-morto-iphone/','/pt-br/reparar-pixel-preso/','/pt-br/o-que-e-dead-pixel/','/pt-br/teste-de-cores/'];
 const errors=[],xml=readFileSync('dist/sitemap.xml','utf8'),robots=readFileSync('dist/robots.txt','utf8'),locs=[...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]);
-if(origin&&(locs.length!==53||new Set(locs).size!==53))errors.push('Expected 53 unique sitemap URLs');
+if(origin&&(locs.length!==54||new Set(locs).size!==54))errors.push('Expected 54 unique sitemap URLs');
 // Owner admitted the three specialist pages on 2026-12-08. Preview/domainless still noindex.
 for(const path of ['/monitor-color-calibration','/oled-screen-test','/hdr-test']){
  const file=join('dist',path.slice(1)+'.html');
@@ -480,6 +480,26 @@ for (const file of readdirSync('dist', { recursive: true })) {
   }
  } else if (tags.length) {
   errors.push('Unexpected Adsterra Social Bar tag outside production: ' + file);
+ }
+}
+
+
+// The admitted display planner follows the same preview/production isolation as other tools.
+{
+ const path='/display-size-planner';
+ const file=join('dist','display-size-planner.html');
+ if(!existsSync(file))errors.push('Missing display planner HTML');
+ else {
+  const html=readFileSync(file,'utf8');
+  const blocked=html.includes('name="robots" content="noindex,nofollow"');
+  if(blocked===Boolean(origin))errors.push('Display planner indexing policy mismatch');
+  if(locs.some(loc=>new URL(loc).pathname===path)!==Boolean(origin))errors.push('Display planner sitemap mismatch');
+  if(!readFileSync('dist/index.html','utf8').includes('href="'+path+'"'))errors.push('Missing planner homepage link');
+  if((html.match(/<h1[\s>]/gi)||[]).length!==1)errors.push('Display planner must have exactly one H1');
+  if(!html.includes('id="display-form"')||!html.includes('id="main-content"')||!html.includes('How are screen dimensions calculated?'))errors.push('Missing planner static form or instructions');
+  const expectedCanonical=origin+path;
+  if(origin&&!html.includes('rel="canonical" href="'+expectedCanonical+'"'))errors.push('Planner self-canonical mismatch');
+  if(!origin&&html.includes('rel="canonical"'))errors.push('Planner preview leaked canonical');
  }
 }
 

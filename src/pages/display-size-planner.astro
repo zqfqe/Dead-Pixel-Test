@@ -1,0 +1,179 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+<BaseLayout title="Screen Size Comparison & TV Dimensions Calculator | DeadPixelTest" description="Compare monitor and TV screen sizes side by side, calculate width, height and area in inches or centimeters, and check installation clearance and viewing angle." canonicalPath="/display-size-planner">
+  <main id="main-content" class="mx-auto max-w-7xl px-4 py-10 md:px-8" tabindex="-1">
+    <header class="mb-7">
+      <p class="text-xs font-semibold uppercase tracking-widest text-[#125CC9]">Display planning / geometry</p>
+      <h1 class="mt-2 text-3xl font-bold tracking-tight md:text-5xl">Screen size comparison &amp; TV fit planner</h1>
+      <p class="mt-3 max-w-3xl text-base text-[#344256]">Compare two screens at their true relative proportions, check an available opening, and estimate your horizontal viewing angle. All calculations stay in your browser.</p>
+    </header>
+    <section class="planner" aria-label="Interactive display planner">
+      <form id="display-form" class="controls">
+        <h2>Screen specifications</h2>
+        <div class="input-grid">
+          <fieldset>
+            <legend>Screen A</legend>
+            <label for="diag-a">Diagonal (inches)</label>
+            <input id="diag-a" inputmode="decimal" type="number" min="1" max="300" step="0.1" value="55" required />
+            <label for="ratio-a">Aspect ratio</label>
+            <select id="ratio-a"><option value="16:9">16:9</option><option value="16:10">16:10</option><option value="21:9">21:9</option><option value="32:9">32:9</option><option value="4:3">4:3</option><option value="1:1">1:1</option></select>
+          </fieldset>
+          <fieldset>
+            <legend>Screen B</legend>
+            <label for="diag-b">Diagonal (inches)</label>
+            <input id="diag-b" inputmode="decimal" type="number" min="1" max="300" step="0.1" value="65" required />
+            <label for="ratio-b">Aspect ratio</label>
+            <select id="ratio-b"><option value="16:9">16:9</option><option value="16:10">16:10</option><option value="21:9">21:9</option><option value="32:9">32:9</option><option value="4:3">4:3</option><option value="1:1">1:1</option></select>
+          </fieldset>
+        </div>
+        <details id="installation-details" class="installation-details"><summary>Installation space &amp; viewing distance</summary>
+        <p class="hint">All opening measurements are in centimeters. Enter manufacturer dimensions instead of active panel size when checking an actual TV.</p>
+        <div class="input-grid">
+          <div><label for="opening-w">Opening width (cm)</label><input id="opening-w" type="number" min="1" max="2000" step="0.1" value="150" required /></div>
+          <div><label for="opening-h">Opening height (cm)</label><input id="opening-h" type="number" min="1" max="2000" step="0.1" value="100" required /></div>
+          <div><label for="clearance">Extra clearance per side (cm)</label><input id="clearance" type="number" min="0" max="100" step="0.1" value="2" required /></div>
+          <div><label for="distance">Viewing distance (cm)</label><input id="distance" type="number" min="1" max="2000" step="0.1" value="250" required /></div>
+          <div><label for="body-w">Screen B outer width (cm, optional)</label><input id="body-w" type="number" min="1" max="2000" step="0.1" placeholder="Actual width" /></div>
+          <div><label for="body-h">Screen B outer height (cm, optional)</label><input id="body-h" type="number" min="1" max="2000" step="0.1" placeholder="Actual height" /></div>
+        </div>
+        </details>
+        <div class="actions"><button type="reset">Reset defaults</button><button id="copy-results" type="button">Copy results</button></div>
+        <p id="form-error" role="alert" class="error" hidden></p>
+        <p id="copy-status" role="status" class="hint"></p>
+      </form>
+      <div class="result">
+        <div class="result-heading"><span>PROPORTIONAL VIEW</span><span>Active screen area</span></div>
+        <svg id="display-preview" viewBox="0 0 640 360" role="img" aria-labelledby="preview-title">
+          <title id="preview-title">Overlaid active display areas A and B</title>
+          <rect x="0" y="0" width="640" height="360" rx="18" fill="#101827"/>
+          <rect id="screen-b-rect" fill="#125CC9" fill-opacity=".35" stroke="#72B5FF" stroke-width="2" rx="3"/>
+          <rect id="screen-a-rect" fill="#E6F3E9" fill-opacity=".14" stroke="#A8E2B6" stroke-dasharray="7 5" stroke-width="2" rx="3"/>
+        </svg>
+        <div class="legend"><span><i class="legend-a"></i>A</span><span><i class="legend-b"></i>B</span><span>Same scale, not life-size</span></div>
+        <div class="metric-grid" aria-live="polite">
+          <div><h3>Screen A</h3><p id="dimensions-a" class="metric">—</p><small id="inches-a">—</small><small id="angle-a">—</small></div>
+          <div><h3>Screen B</h3><p id="dimensions-b" class="metric">—</p><small id="inches-b">—</small><small id="angle-b">—</small></div>
+          <div><h3>Area change (B vs A)</h3><p id="area-change" class="metric">—</p></div>
+          <div><h3>Screen B fit estimate</h3><p id="fit-status" class="metric">—</p><small id="fit-detail">—</small></div>
+        </div>
+        <p class="hint">The fit check is a rectangular geometry estimate, not installation approval. Confirm the full TV body, stand, mount, ventilation, cable space and manufacturer instructions.</p>
+      </div>
+    </section>
+    <noscript><p class="mt-4">Enable JavaScript to calculate dimensions and compare screens.</p></noscript>
+    <section class="mt-10 max-w-3xl space-y-4">
+      <h2 class="text-2xl font-bold">How are screen dimensions calculated?</h2>
+      <p>For a monitor size comparison, select the diagonal and aspect ratio of each display. A 27-inch 16:9 monitor and a 29-inch ultrawide do not have the same height. The overlay compares rectangular active areas at a shared scale, so you can see differences in width and height before deciding what fits your desk.</p>
+      <p>Screen size is the diagonal length of the active panel. For aspect ratio a:b and diagonal d, width = d × a / √(a² + b²) and height = d × b / √(a² + b²). One inch equals exactly 2.54 centimeters. A 55-inch 16:9 display has an active width of approximately 121.8 cm and height of 68.5 cm.</p>
+      <h2 class="text-2xl font-bold">What does the viewing angle mean?</h2>
+      <p>The horizontal angle is twice the arctangent of half the screen width divided by the viewing distance. The result describes geometry, not a universal recommended seating distance. Comfort depends on content, eyesight, resolution and preference.</p>
+      <h2 class="text-2xl font-bold">Can I use this to check a cabinet?</h2>
+      <p>Enter the actual outer width and height of Screen B from its specifications, plus clearance on each side. Without those measurements, the tool uses the smaller active panel area and labels the result accordingly. Curved displays, stand depth and mounting loads are outside this calculation.</p>
+      <p><a class="font-semibold text-[#125CC9] underline" href="/screen-resolution-test">Check your display resolution and PPI</a> · <a class="font-semibold text-[#125CC9] underline" href="/">Run a dead pixel test</a></p>
+    </section>
+  </main>
+</BaseLayout>
+<script>
+  import { displayDimensions, viewingAngle, fitDisplay } from '../lib/displayGeometry';
+  const byId = (id: string) => document.getElementById(id)!;
+  const form = byId('display-form') as HTMLFormElement;
+  const input = (id: string) => byId(id) as HTMLInputElement;
+  const val = (id: string) => input(id).valueAsNumber;
+  const ratio = (id: string) => (byId(id) as HTMLSelectElement).value.split(':').map(Number);
+  const put = (id: string, value: string) => { byId(id).textContent = value; };
+  const fmt = (v: number) => v.toFixed(1);
+  const metricIds = ['dimensions-a','dimensions-b','inches-a','inches-b','angle-a','angle-b','area-change','fit-status','fit-detail'];
+  const clear = () => {
+    metricIds.forEach(id => put(id,'—'));
+    ['screen-a-rect','screen-b-rect'].forEach(id => { byId(id).setAttribute('width','0'); byId(id).setAttribute('height','0'); });
+  };
+  function render() {
+    const error = byId('form-error');
+    const hasW = input('body-w').value.trim() !== '';
+    const hasH = input('body-h').value.trim() !== '';
+    if (!form.checkValidity() || hasW !== hasH) {
+      error.hidden = false;
+      error.textContent = hasW !== hasH ? 'Enter both outer dimensions or leave both blank.' : 'Enter valid measurements within the displayed limits.';
+      clear(); return false;
+    }
+    try {
+      const [ax,ay] = ratio('ratio-a'), [bx,by] = ratio('ratio-b');
+      const a = displayDimensions(val('diag-a')*2.54,ax,ay);
+      const b = displayDimensions(val('diag-b')*2.54,bx,by);
+      if (hasW && (val('body-w') + .05 < b.width || val('body-h') + .05 < b.height)) throw new Error('Outer dimensions cannot be smaller than the active screen area.');
+      const fit = fitDisplay(hasW?val('body-w'):b.width,hasH?val('body-h'):b.height,val('opening-w'),val('opening-h'),val('clearance'));
+      const scale = Math.min(560 / Math.max(a.width,b.width), 280 / Math.max(a.height,b.height));
+      for (const [id, dims] of [['screen-a-rect',a],['screen-b-rect',b]] as const) {
+        const rect = byId(id);
+        rect.setAttribute('x', String((640-dims.width*scale)/2));
+        rect.setAttribute('y', String((360-dims.height*scale)/2));
+        rect.setAttribute('width', String(dims.width*scale));
+        rect.setAttribute('height', String(dims.height*scale));
+      }
+      put('dimensions-a',fmt(a.width)+' × '+fmt(a.height)+' cm');
+      put('dimensions-b',fmt(b.width)+' × '+fmt(b.height)+' cm');
+      put('inches-a',fmt(a.width/2.54)+' × '+fmt(a.height/2.54)+' in');
+      put('inches-b',fmt(b.width/2.54)+' × '+fmt(b.height/2.54)+' in');
+      put('angle-a',fmt(viewingAngle(a.width,val('distance')))+'° horizontal');
+      put('angle-b',fmt(viewingAngle(b.width,val('distance')))+'° horizontal');
+      const change=(b.area/a.area-1)*100;
+      put('area-change',(change>0?'+':'')+fmt(change)+'%');
+      put('fit-status',fit.fits?'Fits geometry estimate':'Insufficient space');
+      put('fit-detail',(hasW?'Outer body':'Active panel only')+' · required '+fmt(fit.requiredWidth)+' × '+fmt(fit.requiredHeight)+' cm; remaining '+fmt(fit.widthRemaining)+' × '+fmt(fit.heightRemaining)+' cm');
+      error.hidden = true;
+      return true;
+    } catch (e) {
+      error.hidden=false; error.textContent=e instanceof Error?e.message:'Invalid measurements'; clear(); return false;
+    }
+  }
+  form.addEventListener('input',()=>{put('copy-status',''); render();});
+  form.addEventListener('submit',e=>e.preventDefault());
+  form.addEventListener('reset',()=>{requestAnimationFrame(()=>{put('copy-status','');render();});});
+  byId('copy-results').addEventListener('click',async()=>{
+    if(!render())return;
+    const summary = ['Display size & TV fit planner','Screen A: '+byId('dimensions-a').textContent,'Screen B: '+byId('dimensions-b').textContent,'Area change: '+byId('area-change').textContent,'Viewing angles: '+byId('angle-a').textContent+' / '+byId('angle-b').textContent,'Fit: '+byId('fit-status').textContent+' — '+byId('fit-detail').textContent,'Geometry estimate only; confirm actual product dimensions.'].join('\n');
+    try { await navigator.clipboard.writeText(summary); put('copy-status','Results copied.'); } catch { put('copy-status','Clipboard unavailable. Select and copy the displayed results.'); }
+  });
+  const installation=byId('installation-details') as HTMLDetailsElement;
+  installation.open=window.matchMedia('(min-width: 851px)').matches;
+  render();
+</script>
+<style>
+  .planner {display:grid;grid-template-columns:minmax(0, 1fr) minmax(0, 1.25fr);gap:20px}
+  .controls,.result {background:white;border:1px solid #DCE3EA;border-radius:18px;padding:24px;min-width:0}
+  .controls h2 {font-size:1.1rem;font-weight:700;margin-bottom:12px}
+  .installation-details{margin-top:20px;border-top:1px solid #DCE3EA;padding-top:12px}
+  .installation-details summary{font-size:1rem;font-weight:700;cursor:pointer;min-height:44px;align-content:center}
+  .installation-details[open] summary{margin-bottom:6px}
+  .controls h2:not(:first-child){margin-top:24px}
+  .input-grid,.metric-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  fieldset{border:1px solid #DCE3EA;border-radius:12px;padding:12px;min-width:0}
+  legend{font-weight:700;padding:0 4px}
+  label{display:block;font-size:.83rem;font-weight:600;margin:8px 0 4px}
+  input,select{background:#F6F8FB;border:1px solid #BCC9D9;border-radius:8px;min-height:44px;padding:8px 10px;width:100%;color:#101827}
+  .result-heading{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font-size:.75rem;font-weight:600;color:#344256;margin-bottom:12px}
+  svg{width:100%;height:auto;display:block}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;align-items:center;font-size:.8rem;margin:12px 0 20px}
+  .legend span{display:flex;gap:5px;align-items:center}
+  .legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
+  .legend-a{background:#A8E2B6}.legend-b{background:#72B5FF}
+  .metric-grid>div{background:#F6F8FB;border:1px solid #DCE3EA;border-radius:12px;padding:14px;overflow-wrap:anywhere}
+  h3{font-size:.8rem;color:#344256;font-weight:600}
+  .metric{font-size:clamp(1rem,2vw,1.4rem);font-weight:700;margin:6px 0}
+  small{display:block;line-height:1.5;font-size:.78rem}
+  .hint{font-size:.82rem;color:#344256;line-height:1.6;margin:10px 0}
+  .error{color:#9C2525;font-weight:600;margin:10px 0}
+  .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+  button{border-radius:9px;padding:10px 14px;min-height:44px;font-weight:600;border:1px solid #BCC9D9;background:#fff}
+  #copy-results{background:#125CC9;border-color:#125CC9;color:white}
+  :focus-visible{outline:3px solid #125CC9;outline-offset:2px}
+  @media(max-width:850px){.planner{grid-template-columns:1fr}.controls,.result{padding:16px}}
+  @media(max-width:440px){
+    .metric-grid{grid-template-columns:1fr}
+    .controls>.input-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+    .controls fieldset{padding:8px}
+    .controls fieldset label{font-size:.76rem}
+    .controls fieldset input,.controls fieldset select{padding:6px}
+    .installation-details .input-grid{grid-template-columns:1fr}
+  }
+</style>

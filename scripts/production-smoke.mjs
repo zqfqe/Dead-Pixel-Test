@@ -23,7 +23,7 @@ const legacy = [
   '/tests/color-gradient', '/tests/audio-sync',
   '/tests/test-patterns'
 ];
-const indexed = [...new Set([...planned, ...legacy])];
+const indexed = [...new Set([...planned, ...legacy, '/display-size-planner'])];
 const hreflangPairs = [
   ['/','/pt-br'],
   ['/laptop-screen-dead-pixel-test','/pt-br/pixel-morto-notebook'],
@@ -87,7 +87,7 @@ if (robotsRes && !robotsRes.ok) failures.push('robots HTTP '+robotsRes.status);
 const sitemap=sitemapRes?.ok ? await sitemapRes.text() : '';
 const robots=robotsRes?.ok ? await robotsRes.text() : '';
 const locs=[...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]);
-if (locs.length!==53) failures.push('Expected 53 indexable URLs; got '+locs.length);
+if (locs.length!==54) failures.push('Expected 54 indexable URLs; got '+locs.length);
 if (new Set(locs).size!==locs.length) failures.push('Duplicate sitemap <loc> entries');
 const datesSeen=new Set();
 for(const entry of sitemap.matchAll(/<url>([\s\S]*?)<\/url>/g)){
@@ -141,4 +141,4 @@ if (failures.length) {
   for(const f of failures)console.error('FAIL '+f);
   process.exit(1);
 }
-console.log('PASS live production domain: 15 planned + 5 legacy + 3 specialist routes, 53 sitemap URLs, reciprocal hreflang, redirects and HTTP 404.');
+console.log('PASS live production domain: 15 planned + 5 legacy + 3 specialist routes + display planner, 54 sitemap URLs, reciprocal hreflang, redirects and HTTP 404.');

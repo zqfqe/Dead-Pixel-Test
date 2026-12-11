@@ -19,7 +19,7 @@ const escapeXml=(text:string)=>text.replace(/&/g,'&amp;').replace(/</g,'&lt;').r
 const canonical=(path:string)=>origin+(path==='/'?'/':path.replace(/\/+$/,''));
 const allPaths=new Set<string>();
 if(origin){
- const staticPaths=['/about','/contact','/privacy-policy','/terms-of-service','/monitor-color-calibration','/oled-screen-test','/hdr-test'];
+ const staticPaths=['/about','/contact','/privacy-policy','/terms-of-service','/monitor-color-calibration','/oled-screen-test','/hdr-test','/display-size-planner'];
  for(const item of MENU_ITEMS){
   if(!item.isHeader&&item.path.startsWith('/'))allPaths.add(item.path);
  }
