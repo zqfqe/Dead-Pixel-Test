@@ -1,0 +1,25 @@
+/* Device workspace skin: controls distinct from actual test stimuli. */
+.signal-page .signal-device-head>p{max-width:75ch;margin-bottom:16px}
+.signal-page .signal-device-workspace .signal-device-root{padding:12px 0!important;animation:none;min-width:0}
+.signal-page .signal-device-workspace .lab-embedded-tool-intro{margin-bottom:12px!important;text-align:left;align-items:flex-start}
+.signal-page .signal-device-workspace .lab-embedded-tool-intro :is(h2,p){color:#202d26!important}
+.signal-page .signal-device-root,.signal-page .signal-controller-empty{background:#18251e;color:#f6faf5;border:1px solid #3b5242;border-radius:12px;padding:18px!important}
+.signal-page .signal-device-workspace .signal-device-root .lab-embedded-tool-intro :is(h2,p){color:#e8eee6!important}
+.signal-page .signal-controller-empty{background:white;color:#202d26;padding:18px!important}
+.signal-page .signal-controller-empty .bg-neutral-900\/50{background:#faf9f5!important;border:1px solid #d9dfd5!important;padding:20px}
+.signal-page .signal-controller-empty :is(h2,.text-neutral-400,.text-neutral-500){color:#31483a!important}
+.signal-page .signal-controller-empty .bg-black\/20{background:#edf2e9!important}
+.signal-page .signal-device-root [data-testid=mouse-polling-average],.signal-page .signal-device-root [data-testid=click-count]{font-variant-numeric:tabular-nums}
+.signal-page .signal-device-root :is(button,input,select):focus-visible,.signal-page .signal-device-workspace .lab-legacy-intro :is(button,summary):focus-visible,.signal-page .signal-device-refresh section :is(button,input,select):focus-visible{outline:3px solid #397cd7!important;outline-offset:3px}
+.signal-page .signal-device-refresh section[aria-label="Browser refresh rate sample"]{background:#fff;color:#202d26;border:1px solid #d9dfd5;padding:16px;border-radius:12px}
+.signal-page .signal-device-refresh section[aria-label="Browser refresh rate sample"] .text-neutral-300{color:#57675d!important}
+.signal-page .signal-device-refresh section[aria-label="Browser refresh rate sample"] :is(input,select){background:#faf9f5!important;color:#202d26!important;border-color:#a3afa3!important}
+.signal-page .signal-device-refresh section[aria-label="Browser refresh rate sample"] button.ui-primary-button,.signal-page .signal-device-refresh>div>button.ui-primary-button{background:#254d39!important;color:white!important}
+.signal-page .signal-device-refresh [data-testid=cadence-results],.signal-page .signal-device-refresh [data-testid=cadence-distribution]{background:#18251e;color:white;padding:12px;border-radius:8px}
+.signal-page .signal-device-workspace fieldset:has(+.lab-legacy-intro){background:#18251e;color:white;padding:12px;border-color:#3b5242}
+@media(max-width:760px){
+ .signal-page .signal-device-root{padding:12px!important}
+ .signal-page .signal-controller-empty .bg-neutral-900\/50{padding:16px}
+ .signal-page .signal-device-workspace .signal-device-root .lab-embedded-tool-intro{margin-bottom:12px!important}
+}
+@media(prefers-reduced-motion:reduce){.signal-page .signal-device-root{animation:none!important;transition:none!important}}
