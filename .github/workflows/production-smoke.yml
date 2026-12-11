@@ -49,6 +49,8 @@ jobs:
         run: node scripts/production-geo-smoke.mjs
       - name: Audit every live sitemap URL and search crawler policy
         run: node scripts/production-discovery-audit.mjs
+      - name: Verify live brand assets and locale-specific sharing metadata
+        run: node scripts/audit-brand-assets.mjs --live
       # Explicit manual request only; never run a broad live interaction suite
       # against monetized pages or mistake a blocked ad for genuine ad delivery.
       - name: Install dependencies for passive live ad audit

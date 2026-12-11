@@ -1,0 +1,51 @@
+{
+  "identity": "Pixel Focus",
+  "version": "2026-12-11",
+  "assets": [
+    {
+      "file": "apple-touch-icon.png",
+      "bytes": 3513,
+      "sha256": "130c28c4ce01bcb5a7089177a6be88138156ccaaf76c4ff27a0e8abdc059b466"
+    },
+    {
+      "file": "favicon-16.png",
+      "bytes": 715,
+      "sha256": "036a4f7c309bbb90bd14814cbaf7b4c71bc832cf823e75e4080e0952e1272f13"
+    },
+    {
+      "file": "favicon-32.png",
+      "bytes": 1291,
+      "sha256": "9673c6d62026b2f1d361619b26e71eed0acad9e1d32560ef46721fa69f293ad6"
+    },
+    {
+      "file": "favicon-48.png",
+      "bytes": 1860,
+      "sha256": "2d83208f96f086dc4a68641df6a8a48f87596db2d982f7951b1534a1291e86d3"
+    },
+    {
+      "file": "favicon.ico",
+      "bytes": 4100,
+      "sha256": "2bfb211de7bb7f08c2468421d9cd3630a711fa1f60878a035a5ce46056092531"
+    },
+    {
+      "file": "logo-512.png",
+      "bytes": 17173,
+      "sha256": "87e19e738b57dd78db6f6b011df4015c00108118c64fc3cba55fc839da375a0a"
+    },
+    {
+      "file": "logo.svg",
+      "bytes": 439,
+      "sha256": "d08de36deb778a555f852482d39519f457f0e51b5a8f5aeaa659d8ae67aa9a4d"
+    },
+    {
+      "file": "social-card-pt-br.png",
+      "bytes": 19326,
+      "sha256": "aedd68e092dc7a87e928909cff87cf4eec3bd121df0a43445533e8c839945620"
+    },
+    {
+      "file": "social-card.png",
+      "bytes": 19207,
+      "sha256": "c70f30d85c2e7a445ab5a9467dd1c81f5c65e2afd5c27c69d403962fd5426f42"
+    }
+  ]
+}
