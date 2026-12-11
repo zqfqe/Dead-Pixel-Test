@@ -1,0 +1,47 @@
+name: Signal first paint performance candidate
+on:
+  push:
+    branches: [fix/signal-first-paint-20261211]
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PUBLIC_SITE_URL: https://deadpixeltest.example
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: npm run check:types
+      - name: Build candidate
+        run: |
+          npm run build
+          mv dist /tmp/candidate-dist
+      - name: Build exact verified baseline, then restore candidate
+        run: |
+          git show HEAD:src/pages/index.astro > /tmp/index-candidate.astro
+          git restore --source=164e441c4bdbd8b6f3a69e65cf55f71c9e3a9780 -- src/pages/index.astro 'src/pages/[...slug].astro' components/tests/SignalStripInspection.tsx
+          npm run build
+          mv dist /tmp/baseline-dist
+          git restore --source=HEAD -- src/pages/index.astro 'src/pages/[...slug].astro' components/tests/SignalStripInspection.tsx
+      - run: npx playwright install --with-deps chromium
+      - name: Run paired lab first paint measurements and functional checks
+        run: |
+          python scripts/serve-first-paint.py 4321 /tmp/baseline-dist > /tmp/first-paint-baseline.log 2>&1 &
+          python scripts/serve-first-paint.py 4322 /tmp/candidate-dist > /tmp/first-paint-candidate.log 2>&1 &
+          sleep 2
+          node scripts/check-signal-first-paint.mjs
+      - name: Save lab evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: first-paint-evidence
+          path: first-paint-evidence/
+          if-no-files-found: warn
+          retention-days: 7

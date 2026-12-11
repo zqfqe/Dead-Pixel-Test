@@ -781,7 +781,7 @@ const signalRoute=Boolean(newPage && ['pixels','fixer','lines','retention','cont
          </div>
        ) : (
          <div class:list={[signalRoute?"signal-workbench":"ui-inspection-shell p-5 rounded-xl border border-[#20283C] bg-[#0A0B0E] text-white"]}>
-           {signalRoute ? <SignalStrip client:only="react" mode={inspectionMode} lang={newPage.lang} defaultDevice={/laptop|notebook/.test(normalized)?'laptop':/phone|iphone/.test(normalized)?'phone':'monitor'} /> : <ScreenInspection client:only="react" mode={inspectionMode} lang={newPage.lang} defaultDevice={/laptop|notebook/.test(normalized)?'laptop':/phone|iphone/.test(normalized)?'phone':'monitor'} /> }
+           {signalRoute ? <SignalStrip client:load mode={inspectionMode} lang={newPage.lang} defaultDevice={/laptop|notebook/.test(normalized)?'laptop':/phone|iphone/.test(normalized)?'phone':'monitor'} /> : <ScreenInspection client:only="react" mode={inspectionMode} lang={newPage.lang} defaultDevice={/laptop|notebook/.test(normalized)?'laptop':/phone|iphone/.test(normalized)?'phone':'monitor'} /> }
            <noscript>
              <div role="note" class="mt-4 rounded-lg border border-amber-400/40 bg-neutral-900 p-4 text-sm text-white">
                <strong>{isBR?'JavaScript está desativado.':'JavaScript is disabled.'}</strong>

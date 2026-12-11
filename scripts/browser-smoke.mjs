@@ -1307,7 +1307,9 @@ for(const [route,message] of [['/','JavaScript is disabled.'],['/pt-br','JavaScr
   const response=await page.goto(base+route,{waitUntil:'domcontentloaded'});
   if(response?.status()!==200)throw Error('Unexpected HTTP status '+response?.status());
   await page.getByText(message,{exact:true}).waitFor({timeout:5000});
-  if(await page.getByRole('button',{name:/Start full-screen inspection|Iniciar inspeção em tela cheia/}).count())throw Error('Hydrated start button unexpectedly available without JavaScript');
+  const launch=page.getByRole('button',{name:/Start full-screen inspection|Iniciar inspeção em tela cheia/});
+  if(await launch.count()!==1||!await launch.isDisabled())throw Error('Static launch must be rendered but disabled without JavaScript');
+  if(await page.locator('.signal-swatch:enabled').count())throw Error('Static preview must not be interactive without JavaScript');
   if(!await page.locator('main#main-content').count())throw Error('No static accessible content');
   checksPassed++;
   console.log('PASS browser: no-JavaScript fallback '+route);
