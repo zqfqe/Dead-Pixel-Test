@@ -659,9 +659,9 @@ await check('/',async page=>{
  if(body.surface!=='light'||body.bg!=='rgb(245, 247, 242)'||body.ink!=='rgb(25, 37, 34)')throw Error('Information page does not use light palette: '+JSON.stringify(body));
  const extent=await page.evaluate(()=>({body:document.body.getBoundingClientRect().height,document:document.documentElement.scrollHeight}));
  if(extent.body<extent.document-5)throw Error('Light page body ends before full page content, exposing dark root: '+JSON.stringify(extent));
- const workspace=page.getByText('Start your screen check',{exact:true}).locator('..');
+ const workspace=page.locator('.spectrum-controls');
  const bg=await workspace.evaluate(el=>getComputedStyle(el).backgroundColor);
- if(bg!=='rgb(10, 11, 14)')throw Error('Immersive workspace is not dark: '+bg);
+ if(bg!=='rgb(10, 14, 16)')throw Error('Immersive workspace is not dark: '+bg);
  await page.screenshot({path:'smoke-screenshots/site-home-desktop.png',fullPage:true});
 });
 await check('/pt-br',async page=>{
@@ -1209,7 +1209,7 @@ await check('/',async page=>{
  const rect=await link.boundingBox();
  if(!rect||rect.height<43)throw Error('Mobile tools navigation tap target too short');
  await page.emulateMedia({reducedMotion:'reduce'});
- const anim=await page.locator('.ui-hero-intro').evaluate(el=>getComputedStyle(el).animationDuration);
+ const anim=await page.locator('.spectrum-home-intro').evaluate(el=>getComputedStyle(el).animationDuration);
  if(parseFloat(anim)>0.001)throw Error('Reduced-motion animation not suppressed: '+anim);
  const transform=await page.locator('a.ui-feature-card').first().evaluate(el=>getComputedStyle(el).transform);
  if(transform!=='none')throw Error('Reduced-motion feature card moves unexpectedly');
@@ -1217,15 +1217,15 @@ await check('/',async page=>{
 
 
 await check('/',async page=>{
- const stage=page.locator('.ui-home-stage');
+ const stage=page.locator('.spectrum-home-tool');
  const stageColor=await stage.evaluate(el=>getComputedStyle(el).backgroundColor);
- if(stageColor!=='rgb(13, 20, 22)')throw Error('Premium dark instrument surface is missing: '+stageColor);
+ if(stageColor!=='rgb(22, 33, 34)')throw Error('Premium dark instrument surface is missing: '+stageColor);
  await page.getByRole('button',{name:'Start full-screen inspection'}).waitFor();
  const label=await page.getByRole('combobox',{name:/Device/}).first().locator('..').evaluate(el=>{
   const cs=getComputedStyle(el);
-  return {color:cs.color,background:getComputedStyle(el.closest('.ui-inspection-shell')).backgroundColor};
+  return {color:cs.color,background:getComputedStyle(el.closest('.spectrum-controls')).backgroundColor};
  });
- if(label.color!=='rgb(243, 250, 241)'||label.background!=='rgb(10, 11, 14)')
+ if(label.color!=='rgb(227, 238, 230)'||label.background!=='rgb(10, 14, 16)')
   throw Error('Device label is unreadable against diagnostic workbench: '+JSON.stringify(label));
  const action=await page.getByRole('button',{name:'Start full-screen inspection'}).evaluate(el=>{
   const cs=getComputedStyle(el);return {background:cs.backgroundColor,color:cs.color};
@@ -1233,10 +1233,25 @@ await check('/',async page=>{
  if(action.background!=='rgb(197, 242, 119)'||action.color!=='rgb(21, 32, 21)')
   throw Error('Primary CTA color contrast differs from chosen design tokens: '+JSON.stringify(action));
  await page.setViewportSize({width:360,height:780});
- if(await page.locator('.ui-preview-instrument').isVisible())
-  throw Error('Decorative screen sample displaces mobile Start action below the fold');
+ if(await page.locator('.ui-preview-instrument').count())throw Error('Decorative screen sample was retained');
  const button=await page.getByRole('button',{name:'Start full-screen inspection'}).boundingBox();
  if(!button||button.y+button.height>780)throw Error('Start inspection must be available within initial mobile viewport: '+JSON.stringify(button));
+});
+
+await check('/',async page=>{
+ const preview=page.locator('.spectrum-screen');
+ const white=page.getByRole('button',{name:'Preview: White',exact:true});
+ await white.click();
+ if(await white.getAttribute('aria-pressed')!=='true')throw Error('Preview selection not reflected in accessible state');
+ if(await preview.evaluate(el=>getComputedStyle(el).backgroundColor)!=='rgb(255, 255, 255)')throw Error('Preview white is not exact white');
+ await page.getByRole('button',{name:'Preview: Red',exact:true}).click();
+ if(await preview.evaluate(el=>getComputedStyle(el).backgroundColor)!=='rgb(255, 0, 0)')throw Error('Preview red is not exact red');
+ await page.getByRole('button',{name:'Start full-screen inspection'}).click();
+ const dialog=page.getByRole('dialog',{name:'Screen inspection'});
+ await dialog.waitFor();
+ await dialog.getByText('Black (1/8)',{exact:true}).waitFor();
+ await dialog.getByRole('button',{name:/Exit test/}).click();
+ await dialog.waitFor({state:'hidden'});
 });
 
 await check('/',async page=>{
