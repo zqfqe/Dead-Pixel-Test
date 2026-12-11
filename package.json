@@ -8,13 +8,14 @@
     "build": "node scripts/build-site.mjs",
     "preview": "astro preview",
     "sitemap": "tsx scripts/generate-sitemap.ts",
-    "audit:routes": "node scripts/audit-astro-build.mjs",
+    "audit:routes": "npm run test:display-geometry && node scripts/audit-astro-build.mjs",
     "check:types": "tsc --noEmit",
     "smoke:browser": "node scripts/browser-smoke.mjs",
     "smoke:crossbrowser": "node scripts/cross-browser-smoke.mjs",
     "smoke:legacy": "node scripts/legacy-tool-matrix.mjs",
     "build:astro": "astro build",
-    "audit:ad-performance": "node scripts/ad-performance-audit.mjs"
+    "audit:ad-performance": "node scripts/ad-performance-audit.mjs",
+    "test:display-geometry": "tsx scripts/display-geometry-test.ts"
   },
   "dependencies": {
     "lucide-react": "^0.344.0",
