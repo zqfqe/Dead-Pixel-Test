@@ -336,9 +336,14 @@ await check('/tests/local-dimming',async page=>{
 await check('/tests/color-gradient',expectedTitle('Color Banding'));
 await check('/image-retention-test',async page=>{
  await expectedTitle('Image Retention')(page);
+ const preview=page.locator('.signal-pattern-controls select');
+ await preview.waitFor();
+ if(await preview.inputValue()!=='0')throw Error('Unexpected initial preview');
+ await page.getByRole('button',{name:'Next preview pattern',exact:true}).click();
+ await page.waitForFunction(()=>document.querySelector('.signal-pattern-controls select')?.value==='1');
  await page.getByRole('button',{name:/Start full-screen inspection/i}).click();
  await page.getByText('Gray (1/8)',{exact:true}).waitFor({timeout:8000});
- await page.getByRole('button',{name:/Next color/i}).click();
+ await page.getByRole('dialog',{name:/Screen inspection/i}).getByRole('button',{name:/Next color/i}).click();
  await page.getByText('Near black (2/8)',{exact:true}).waitFor({timeout:5000});
  await page.getByRole('button',{name:/Exit test/i}).click();
 });
@@ -346,7 +351,7 @@ await check('/dead-pixel-line-test',async page=>{
  await expectedTitle('Dead Pixel Line Test')(page);
  await page.getByRole('button',{name:/Start full-screen inspection/i}).click();
  await page.getByText('Black (1/10)',{exact:true}).waitFor({timeout:8000});
- const next=page.getByRole('button',{name:/Next color/i});
+ const next=page.getByRole('dialog',{name:/Screen inspection/i}).getByRole('button',{name:/Next color/i});
  for(let i=0;i<5;i++)await next.click();
  await page.getByText('Horizontal (6/10)',{exact:true}).waitFor({timeout:5000});
  await next.click();
@@ -414,7 +419,7 @@ await check('/phone-screen-dead-pixel-test',async page=>{
  if(width.documentWidth>width.viewport+2)throw Error('Mobile landing page horizontally overflows: '+JSON.stringify(width));
  await page.getByRole('button',{name:/Start full-screen inspection/i}).tap();
  await page.getByRole('dialog',{name:/Screen inspection/i}).waitFor();
- await page.getByRole('button',{name:/Next color/i}).tap();
+ await page.getByRole('dialog',{name:/Screen inspection/i}).getByRole('button',{name:/Next color/i}).tap();
  await page.getByText('White (2/8)',{exact:true}).waitFor();
  await page.getByRole('button',{name:/Exit test/i}).tap();
 },{mobile:true,denyFullscreen:true});
@@ -656,17 +661,20 @@ await check('/image-retention-test',async page=>{
 });
 await check('/',async page=>{
  const body=await page.evaluate(()=>({surface:document.body.dataset.surface,bg:getComputedStyle(document.body).backgroundColor,ink:getComputedStyle(document.body).color}));
- if(body.surface!=='light'||body.bg!=='rgb(245, 247, 242)'||body.ink!=='rgb(25, 37, 34)')throw Error('Information page does not use light palette: '+JSON.stringify(body));
+ if(body.surface!=='light'||body.bg!=='rgb(250, 249, 245)'||body.ink!=='rgb(32, 45, 38)')throw Error('Information page does not use light palette: '+JSON.stringify(body));
  const extent=await page.evaluate(()=>({body:document.body.getBoundingClientRect().height,document:document.documentElement.scrollHeight}));
  if(extent.body<extent.document-5)throw Error('Light page body ends before full page content, exposing dark root: '+JSON.stringify(extent));
- const workspace=page.getByText('Start your screen check',{exact:true}).locator('..');
+ const workspace=page.locator('.signal-launch');
+ await workspace.waitFor();
  const bg=await workspace.evaluate(el=>getComputedStyle(el).backgroundColor);
- if(bg!=='rgb(10, 11, 14)')throw Error('Immersive workspace is not dark: '+bg);
+ if(bg!=='rgb(255, 255, 255)')throw Error('Signal Strip launch panel is not white: '+bg);
+ const root=await page.evaluate(()=>getComputedStyle(document.documentElement).backgroundColor);
+ if(root!=='rgb(250, 249, 245)')throw Error('Report root background differs from Signal Strip surface: '+root);
  await page.screenshot({path:'smoke-screenshots/site-home-desktop.png',fullPage:true});
 });
 await check('/pt-br',async page=>{
  const bg=await page.evaluate(()=>getComputedStyle(document.body).backgroundColor);
- if(bg!=='rgb(245, 247, 242)')throw Error('Brazilian information page uses an unexpected information surface');
+ if(bg!=='rgb(250, 249, 245)')throw Error('Brazilian information page uses an unexpected information surface');
  const extent=await page.evaluate(()=>({body:document.body.getBoundingClientRect().height,document:document.documentElement.scrollHeight}));
  if(extent.body<extent.document-5)throw Error('Brazilian page body ends before content: '+JSON.stringify(extent));
  await page.screenshot({path:'smoke-screenshots/site-pt-br-mobile.png',fullPage:true});
