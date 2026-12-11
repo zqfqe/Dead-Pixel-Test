@@ -1,0 +1,13 @@
+# Signal Strip real-engine rehearsal — 2026-12-11
+
+## Evidence recovery
+Exact original C desktop and mobile PNG files now committed (126e55de53239c775286e27c5605b60480a37577). All eight local original files were checked against the recorded SHA-256 manifest and their Git blob identifiers matched the repository tree at d5ff300b7b80cb67cd108d17c98b762b0dc8011b. This resolves the missing original screenshots, not the missing external reference research. Temporary transfer text files were trashed. Formal design-lock status remains NOT APPROVED.
+
+## Real-engine engineering rehearsal
+Only CI generates disposable noncanonical pages and a test-only copy of the original ScreenInspection engine. Actual canonical routes, shared CSS and production logic unchanged. Guided-session attachment is disabled in the rehearsal and draft storage uses an isolated namespace. First attempt failed because Astro ignored underscore-prefixed route files; fixed and rerun.
+[Successful CI 48743842070](https://github.com/zqfqe/Dead-Pixel-Test/actions/runs/48743842070) tested English/Portuguese, 1440x900/390x844 and normal/reduced motion: 8/8 PASS. Exact eight-color previews, actual eight-color overlay, manual mark/classification/notes, real JSON output, reload/draft recovery, reset and focus restore. Native fullscreen NOT RUN (forced overlay). Preview noindex, no canonical and absent from sitemap. Primary action bottom EN desktop 390.09px, EN mobile 416.13px, PT mobile 452.52px, all visible and unoccluded. Artifact 16499663017 includes 32 screenshots and report; expires 2027-01-10.
+
+## Visual critique (same agent; not independent approval)
+Downloaded and inspected actual entry captures and EN mobile report. Main layout follows C, launch controls and complete eight-color palette visible; Portuguese heading wraps and report starts below fold, not a functional blocker. Real report screenshot exposed an incumbent fixed-height black root below the viewport and low contrast. This was not caught by initial behavioral tests; visual report FAIL. Fix in f4ce8a2855df764c6b3bfb1542501b979bca8c6a and report surface regression assertions in d5ff300b7b80cb67cd108d17c98b762b0dc8011b. [Retest 48744673053](https://github.com/zqfqe/Dead-Pixel-Test/actions/runs/48744673053) pending at record creation. No claim of post-fix visual acceptance.
+
+Remaining gate: live external frontier desktop/mobile capture and required visual review; local DNS unavailable. No third-party screenshots uploaded to public repository/artifacts. Full release review and canonical implementation remain pending. No production deployment.
