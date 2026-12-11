@@ -23,7 +23,7 @@ for(const lang of ['en','pt'])for(const [width,height] of [[1440,900],[390,844]]
  // Explicitly exercise browser fullscreen fallback; native fullscreen requires separate check.
  await page.addInitScript(()=>{Element.prototype.requestFullscreen=()=>Promise.reject(Error('Rehearsal forced fallback'));});
  const click=async locator=>mobile?locator.tap():locator.click();
- const url=base+'/__signal-strip-rehearsal-'+lang;
+ const url=base+'/signal-strip-rehearsal-'+lang;
  const localized=(en,p)=>lang==='pt'?p:en;
  const startName=localized('Start full-screen inspection','Iniciar inspeção em tela cheia');
  const start=page.getByRole('button',{name:startName,exact:true});
