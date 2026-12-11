@@ -1,0 +1,60 @@
+/* Isolated engineering rehearsal only. Derived from owner-selected C; no production import. */
+.signal-page{--sg-bg:#faf9f5;--sg-ink:#202d26;--sg-muted:#57675d;--sg-line:#d9dfd5;--sg-action:#254d39;--sg-focus:#397cd7;min-height:100vh;margin:0;background:var(--sg-bg);color:var(--sg-ink);font:15px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.signal-page *{box-sizing:border-box}
+.signal-page .signal-shell{max-width:1240px;margin:auto;padding:0 32px}
+.signal-page .signal-top{border-bottom:1px solid var(--sg-line)}
+.signal-page .signal-top .signal-shell{display:flex;align-items:center;gap:16px;min-height:70px;flex-wrap:wrap}
+.signal-page .signal-brand{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:800;letter-spacing:-.045em}
+.signal-page .signal-pixel{width:32px;height:32px;display:grid;grid-template-columns:repeat(3,1fr);gap:2px;padding:4px;border:1px solid var(--sg-line);border-radius:6px}
+.signal-page .signal-pixel i{background:var(--sg-ink);opacity:.8}.signal-page .signal-pixel i:nth-child(5){background:#77a850;opacity:1}
+.signal-page .signal-notice{color:var(--sg-muted);font-size:11px;margin-left:auto}
+.signal-page .signal-intro{text-align:center;padding:35px 0 22px}
+.signal-page .signal-intro h1{font-size:clamp(35px,5vw,68px);line-height:1.04;letter-spacing:-.055em;font-weight:780;margin:6px 0}
+.signal-page .signal-intro p:last-child{max-width:66ch;margin:12px auto 0;color:var(--sg-muted);font-size:16px}
+.signal-page .signal-kicker{font:700 11px/1.5 ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--sg-muted)}
+.signal-page .signal-workbench{max-width:940px;margin:auto}
+.signal-page .signal-entry{display:grid;gap:14px}
+.signal-page .signal-launch{display:grid;grid-template-columns:minmax(0,1fr) minmax(160px,.6fr) minmax(220px,.85fr);gap:8px 18px;align-items:end;padding:18px;border:1px solid var(--sg-line);background:#fff;border-radius:12px}
+.signal-page .signal-lead{grid-row:1/3;min-width:0}
+.signal-page .signal-lead h2{font-size:23px;letter-spacing:-.035em;font-weight:720;margin:6px 0 10px}
+.signal-page .signal-lead p:last-child{color:var(--sg-muted);font-size:13px}
+.signal-page .signal-device{grid-column:2;grid-row:1/3;display:grid;gap:7px;min-width:0;font-size:13px;font-weight:650}
+.signal-page .signal-device select{width:100%;height:48px;border:1px solid var(--sg-line);background:white;color:var(--sg-ink);border-radius:8px;padding:0 12px;font:inherit}
+.signal-page .signal-start{grid-column:3;grid-row:2;background:var(--sg-action);color:white;min-height:52px;padding:12px 16px;font-weight:800;border-radius:8px;width:100%;transition:background-color .15s}
+.signal-page .signal-start:hover{background:#31583f}
+.signal-page .signal-disclaimer{grid-column:1/-1;margin:0;color:var(--sg-muted);font-size:12px}
+.signal-page .signal-visual{min-width:0;border:1px solid var(--sg-line);padding:16px;background:white;border-radius:12px}
+.signal-page .signal-visual-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.signal-page .signal-count{color:var(--sg-muted);font:600 12px/1.5 ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.signal-page .signal-preview{height:clamp(130px,17vw,230px);border:1px solid #717b74;border-radius:5px;transition:none!important;animation:none!important;filter:none}
+.signal-page .signal-palette{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:10px;margin-top:12px}
+.signal-page .signal-swatch{min-width:0;min-height:61px;padding:5px;background:#f0f2eb;color:var(--sg-ink);border-radius:6px;display:grid;justify-items:center;gap:3px;font-size:11px;line-height:1.3;overflow-wrap:anywhere}
+.signal-page .signal-swatch i{width:100%;height:23px;border:1px solid #88918b;border-radius:3px}
+.signal-page .signal-swatch[aria-pressed=true]{outline:2px solid #31583f;outline-offset:1px;font-weight:800}
+.signal-page .signal-preview-note{margin-top:10px;color:var(--sg-muted);font-size:12px}
+.signal-page .signal-entry button:focus-visible,.signal-page .signal-entry select:focus-visible,.signal-page .signal-evidence :is(button,select,textarea,input,summary):focus-visible{outline:3px solid var(--sg-focus);outline-offset:3px}
+.signal-page .signal-evidence{margin-top:24px;border-top:1px solid var(--sg-line);padding:16px 0;color:var(--sg-ink)}
+.signal-page .signal-evidence h2{font-size:23px;font-weight:720;letter-spacing:-.035em}
+.signal-page .signal-evidence :is(.text-neutral-400,.text-neutral-300,.text-neutral-200,.text-white){color:var(--sg-muted)!important}
+.signal-page .signal-evidence :is(details,section,article){background:white!important;border-color:var(--sg-line)!important}
+.signal-page .signal-evidence :is(input,select,textarea){background:white!important;color:var(--sg-ink)!important;border-color:#a3afa3!important}
+.signal-page .signal-evidence :is(button,th,td){border-color:var(--sg-line)!important}
+.signal-page .signal-evidence button{min-height:44px}
+.signal-page .signal-evidence .text-red-300{color:#952b2b!important}
+.signal-page .signal-evidence summary{min-height:44px;display:list-item;padding:10px 0}
+.signal-page .signal-evidence .text-amber-100{background:#fff5db!important;color:#74460b!important}
+.signal-page .signal-guide{max-width:940px;margin:20px auto 0;padding:24px 0 44px;border-top:1px solid var(--sg-line);color:var(--sg-muted)}
+.signal-page .signal-guide h2{color:var(--sg-ink);font-size:23px;font-weight:720;margin-bottom:12px}
+.signal-page .signal-guide ol{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;list-style:none;padding:0}
+.signal-page .signal-guide li{border-top:2px solid var(--sg-line);padding-top:12px}
+.signal-page .signal-guide li b{display:block;color:var(--sg-ink)}
+@media(max-width:760px){
+.signal-page .signal-shell{padding:0 16px}.signal-page .signal-top .signal-shell{min-height:62px;gap:8px}.signal-page .signal-brand{font-size:16px}.signal-page .signal-pixel{width:27px;height:27px}.signal-page .signal-notice{max-width:100px;text-align:right;line-height:1.3}
+.signal-page .signal-intro{text-align:left;padding:22px 0 12px}.signal-page .signal-intro p:last-child{font-size:14px;margin:8px 0 0}
+.signal-page .signal-entry{gap:10px}.signal-page .signal-launch{border:0;border-block:1px solid var(--sg-line);border-radius:0;padding:10px 0;background:transparent;display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
+.signal-page .signal-lead,.signal-page .signal-device,.signal-page .signal-start{grid-column:1;grid-row:auto}
+.signal-page .signal-lead .signal-kicker{display:none}.signal-page .signal-lead h2{font-size:18px;margin:0}.signal-page .signal-device{gap:4px}.signal-page .signal-device select{height:44px}.signal-page .signal-start{min-height:48px}
+.signal-page .signal-visual{border:0;background:transparent;padding:8px 0}.signal-page .signal-preview{height:105px}.signal-page .signal-palette{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}.signal-page .signal-swatch{min-height:52px}.signal-page .signal-visual-head{margin-bottom:7px}.signal-page .signal-preview-note{margin-top:5px}.signal-page .signal-evidence{margin-top:16px}
+.signal-page .signal-guide ol{grid-template-columns:1fr;gap:10px}
+}
+@media(prefers-reduced-motion:reduce){.signal-page .signal-entry *{transition:none!important;animation:none!important}}
