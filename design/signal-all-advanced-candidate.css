@@ -1,0 +1,47 @@
+/* Scoped static-pattern workbenches. Active test field color, geometry, motion and controls stay original. */
+.signal-page .signal-advanced-head{background:transparent!important;border:0!important;box-shadow:none!important;max-width:1160px;margin-inline:auto;padding:0!important;color:#202d26!important}
+.signal-page .signal-advanced-head h1,.signal-page .lab-specialist-hero h1{color:#202d26!important;font-size:clamp(30px,4.5vw,58px);line-height:1.08;letter-spacing:-.045em}
+.signal-page .signal-advanced-head>p,.signal-page .lab-specialist-hero>p:last-child{color:#57675d!important;line-height:1.55}
+.signal-page .signal-advanced-head>.ui-eyebrow,.signal-page .lab-specialist-hero>p:first-child{color:#57675d!important;font:700 11px/1.5 ui-monospace,monospace;letter-spacing:.08em}
+.signal-page .lab-specialist-hero{background:transparent!important;color:#202d26!important;border:0!important;box-shadow:none!important;padding:0!important}
+.signal-page .signal-advanced-workspace{min-width:0;color:#202d26}
+.signal-page .signal-advanced-workspace .lab-legacy-intro{background:white;border:1px solid #d9dfd5;border-radius:12px;padding:16px;display:grid;grid-template-columns:minmax(0,1fr) minmax(164px,auto);align-items:center;gap:10px}
+.signal-page .signal-advanced-workspace .lab-legacy-ready{margin:0;color:#57675d;gap:8px;flex-wrap:wrap}
+.signal-page .signal-advanced-workspace .lab-ready-dot{background:#254d39}
+.signal-page .signal-advanced-workspace .lab-legacy-mode{color:#57675d;margin:0;flex-basis:100%}
+.signal-page .signal-advanced-workspace .lab-legacy-start.ui-primary-button,.signal-page .signal-advanced-workspace>div>div>button.ui-primary-button{min-height:48px;background:#254d39!important;color:white!important;box-shadow:none!important;border-radius:8px!important}
+.signal-page .signal-advanced-workspace .lab-legacy-tips{grid-column:1/-1;border-color:#d9dfd5;margin-top:0}
+.signal-page .signal-advanced-workspace .lab-legacy-tips summary{color:#254d39!important}
+.signal-page .signal-advanced-workspace .lab-legacy-tips .group{background:#faf9f5!important;border:1px solid #d9dfd5!important;padding:16px;box-shadow:none!important;backdrop-filter:none}
+.signal-page .signal-advanced-workspace .lab-legacy-tips :is(h2,p,.text-neutral-400){color:#31483a!important}
+.signal-page .signal-advanced-workspace>div>div>p.text-neutral-300{color:#57675d!important}
+.signal-page #specialist-workbench,.signal-page #hdr-test{border-radius:12px;border-color:#d9dfd5}
+.signal-page .lab-workbench{--lab-workbench-border:#d9dfd5;--lab-workbench-muted:#57675d;color:#202d26}
+.signal-page .lab-workbench-stage{box-shadow:none;border-color:#d9dfd5}
+.signal-page .lab-workbench .lab-step-button{border-radius:8px}
+.signal-page .lab-workbench .lab-primary{background:#254d39!important;box-shadow:none;border-radius:8px}
+.signal-page .lab-workbench .lab-step-button[aria-pressed=true]{background:#edf2e9!important;border-color:#31583f!important}
+.signal-page .lab-workbench :is(input,select,textarea){border-color:#a3afa3;accent-color:#254d39}
+.signal-page .lab-workbench :is(button,input,select,textarea,summary):focus-visible,.signal-page .signal-advanced-workspace .lab-legacy-intro :is(button,summary):focus-visible{outline:3px solid #397cd7!important;outline-offset:3px}
+.signal-page .lab-workbench .lab-preview-caption{font:700 11px/1.5 ui-monospace,monospace;color:#57675d}
+.signal-page .signal-pattern-demo-settings .bg-neutral-900\/50,.signal-page .signal-cvd-sources>*{background:white!important;border:1px solid #d9dfd5!important;box-shadow:none!important;border-radius:12px;padding:20px}
+.signal-page .signal-pattern-demo-settings :is(.text-white,.text-neutral-400,.text-neutral-500,.text-neutral-600),.signal-page .signal-cvd :is(.lab-embedded-tool-intro h2,.lab-embedded-tool-intro p,.signal-cvd-sources h3,.signal-cvd-sources p){color:#31483a!important}
+.signal-page .signal-pattern-demo-settings button{min-height:44px}
+.signal-page .signal-pattern-demo-settings input[type=range]{accent-color:#254d39;height:24px;background:#d9dfd5}
+.signal-page .signal-pattern-demo-settings .bg-red-900\/20{background:#fff4ef!important;color:#952b2b!important;border-color:#e6b9aa}
+.signal-page .signal-pattern-demo-settings .text-red-400,.signal-page .signal-pattern-demo-settings .text-red-200\/70{color:#952b2b!important}
+.signal-page .signal-cvd-sources label:focus-within{outline:3px solid #397cd7;outline-offset:3px}
+.signal-page .signal-cvd-controls{background:white;border-color:#d9dfd5}
+.signal-page .signal-cvd-controls button{min-height:44px}
+.signal-page .signal-cvd-controls button[aria-pressed=true]{background:#254d39;color:white}
+.signal-page .signal-cvd>.bg-amber-400\/5{background:#fff5e2;color:#74460b;border-color:#e5d6b0}
+@media(max-width:760px){
+ .signal-page .signal-advanced-head h1,.signal-page .lab-specialist-hero h1{font-size:clamp(28px,8vw,38px)}
+ .signal-page .signal-advanced-head>p,.signal-page .lab-specialist-hero>p:last-child{margin-block:8px 12px;font-size:14px}
+ .signal-page .signal-advanced-workspace .lab-legacy-intro{grid-template-columns:1fr;padding:12px;gap:8px}
+ .signal-page .lab-specialist-hero{margin-bottom:0}
+ .signal-page .signal-cvd-sources>*{padding:14px}
+ .signal-page .signal-cvd-sources .w-20{width:44px;height:44px;margin-bottom:8px}
+ .signal-page .signal-cvd-sources svg{width:24px;height:24px}
+ .signal-page .signal-pattern-demo-settings .bg-neutral-900\/50{padding:14px}
+}
