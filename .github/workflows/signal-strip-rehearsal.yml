@@ -34,10 +34,10 @@ jobs:
       - name: Enforce preview exclusion
         run: |
           for lang in en pt; do
-            grep -q 'noindex,nofollow' "dist/__signal-strip-rehearsal-$lang.html"
-            ! grep -q 'rel="canonical"' "dist/__signal-strip-rehearsal-$lang.html"
+            grep -q 'noindex,nofollow' "dist/signal-strip-rehearsal-$lang.html"
+            ! grep -q 'rel="canonical"' "dist/signal-strip-rehearsal-$lang.html"
           done
-          ! grep -q '__signal-strip-rehearsal' dist/sitemap.xml
+          ! grep -q 'signal-strip-rehearsal' dist/sitemap.xml
           test ! -e dist/site-release.json
       - run: npx playwright install --with-deps chromium
       - name: Run actual engine tests
