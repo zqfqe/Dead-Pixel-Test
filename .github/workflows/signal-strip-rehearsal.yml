@@ -1,0 +1,57 @@
+name: Signal Strip actual engine rehearsal (not deployed)
+on:
+  push:
+    branches: [design/ui-v3-study-20261211]
+    paths:
+      - '.github/workflows/signal-strip-rehearsal.yml'
+      - 'scripts/*signal-strip-rehearsal.mjs'
+      - 'design/signal-strip-rehearsal.css'
+permissions:
+  contents: read
+concurrency:
+  group: signal-strip-rehearsal
+  cancel-in-progress: true
+jobs:
+  rehearsal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      SIGNAL_STRIP_REHEARSAL: '1'
+      SMOKE_BASE: http://127.0.0.1:4321
+      CF_PAGES: '1'
+      CF_PAGES_BRANCH: design/ui-v3-study-20261211
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - name: Create temporary noncanonical source only in CI checkout
+        run: node scripts/prepare-signal-strip-rehearsal.mjs
+      - run: npm run check:types
+      - run: npm run sitemap
+      - run: npm run build:astro
+      - name: Enforce preview exclusion
+        run: |
+          for lang in en pt; do
+            grep -q 'noindex,nofollow' "dist/__signal-strip-rehearsal-$lang.html"
+            ! grep -q 'rel="canonical"' "dist/__signal-strip-rehearsal-$lang.html"
+          done
+          ! grep -q '__signal-strip-rehearsal' dist/sitemap.xml
+          test ! -e dist/site-release.json
+      - run: npx playwright install --with-deps chromium
+      - name: Run actual engine tests
+        run: |
+          npm run preview -- --host 127.0.0.1 --port 4321 > /tmp/signal-strip-preview.log 2>&1 &
+          sleep 4
+          node scripts/test-signal-strip-rehearsal.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: signal-strip-engine-rehearsal
+          path: study-evidence/
+          if-no-files-found: error
+          retention-days: 30
+      - name: Ensure original canonical source unchanged
+        if: always()
+        run: git diff --exit-code -- components/tests/ScreenInspection.tsx src/pages/index.astro 'src/pages/[...slug].astro' index.css
