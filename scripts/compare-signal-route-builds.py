@@ -15,6 +15,10 @@ if os.getenv("SIGNAL_ALL_ADVANCED_CANDIDATE") == "1":
     TARGETS.update({"hdr-test.html","oled-screen-test.html","monitor-color-calibration.html","tests/brightness.html","tests/color-distance.html","tests/color-gradient.html","tests/contrast.html","tests/gamma.html","tests/local-dimming.html","tests/matrix.html","tests/test-patterns.html","tests/text-clarity.html","tests/uniformity.html","tests/viewing-angle.html","tools/burn-in-wiper.html","tools/color-blindness.html"})
 if os.getenv("SIGNAL_DEVICE_CANDIDATE") == "1":
     TARGETS.update({"tests/audio-sync.html","tests/refresh-rate.html","tests/response-time.html","tools/controller.html","tools/double-click-test.html","tools/input-lag.html","tools/keyboard.html","tools/mouse-polling.html","tools/reaction-time.html","tools/speaker-test.html","tools/touch.html","tools/webcam.html"})
+READING_TARGETS=set()
+if os.getenv("SIGNAL_READING_CANDIDATE") == "1":
+    READING_TARGETS={"about.html","blog.html","blog/dead-pixel-vs-stuck-pixel-ultimate-guide.html","blog/ips-glow-vs-backlight-bleed-guide.html","blog/monitor-calibration-guide-no-hardware.html","contact.html","privacy-policy.html","pt-br/o-que-e-dead-pixel.html","terms-of-service.html","what-is-a-dead-pixel.html"}
+    TARGETS.update(READING_TARGETS)
 def norm(s): return re.sub(r"\s+", " ", s).strip()
 class Snapshot(HTMLParser):
     def __init__(self, source):
@@ -71,7 +75,7 @@ rows=[];errors=[]
 for name in sorted(old):
     a,b=(Snapshot(p.read_text()).record() for p in (old[name],new[name]))
     fields=["lang","title","meta","alternates","schema","links","headings","lower"]
-    if name not in TARGETS:fields.append("body")
+    if name not in TARGETS or name in READING_TARGETS:fields.append("body")
     diff=[f for f in fields if a[f]!=b[f]]
     if diff:errors.append({"file":name,"differences":diff})
     rows.append({"file":name,"scope":"route-candidate" if name in TARGETS else "unchanged", "protectedFields":fields,"status":"FAIL" if diff else "PASS"})
