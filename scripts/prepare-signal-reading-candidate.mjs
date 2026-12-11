@@ -17,6 +17,12 @@ edit('src/pages/[...slug].astro',s=>{
  return once(s,'class="max-w-6xl mx-auto px-5 py-12"','class="signal-reading-index max-w-6xl mx-auto px-5 py-12"');
 });
 edit('src/components/SiteInformation.astro',s=>once(s,'class="mx-auto max-w-4xl px-5 py-12 text-[#101827] md:py-16"','class="signal-reading-trust mx-auto max-w-4xl px-5 py-12 text-[#101827] md:py-16"'));
+// Input lag overlay needs its own focus, independent of the launch button or other controls.
+edit('components/tools/InputLagTest.tsx',s=>{
+ s=once(s,'const startRef = useRef(0);','const startRef = useRef(0);\n  const activeFieldRef = useRef<HTMLDivElement>(null);');
+ s=once(s,'  if (isActive) {\n    return (','  useEffect(() => { if (isActive) activeFieldRef.current?.focus({preventScroll:true}); }, [isActive]);\n\n  if (isActive) {\n    return (');
+ return once(s,'className={`fixed inset-0 z-50 flex flex-col items-center justify-center font-mono cursor-crosshair','ref={activeFieldRef} tabIndex={-1} data-testid="input-lag-active-field" aria-label="Input lag visual test area"\n        className={`fixed inset-0 z-50 flex flex-col items-center justify-center font-mono cursor-crosshair');
+});
 const f='study-evidence/route-candidate-scope.json',scope=JSON.parse(readFileSync(f,'utf8'));scope.routes.push(...routes);
 if(scope.routes.length!==54||new Set(scope.routes).size!==54)throw Error('Unexpected full route inventory');
 scope.untouched='54 canonical page shells covered; original text, sources, links, legal terms, algorithms and report contracts preserved. Noncanonical 404 and alias untouched.';
