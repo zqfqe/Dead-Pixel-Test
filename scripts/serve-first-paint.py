@@ -8,7 +8,10 @@ class Handler(SimpleHTTPRequestHandler):
     def translate_path(self, path):
         result=super().translate_path(path)
         candidate=Path(result)
-        if not candidate.exists() and not candidate.suffix:
+        # /pt-br has both a directory of child pages and a standalone .html file.
+        # Resolve the latter for the extensionless document path, like Pages.
+        request_path=urlsplit(path).path
+        if request_path!="/" and not candidate.suffix:
             html=candidate.with_suffix(".html")
             if html.is_file():
                 return str(html)
