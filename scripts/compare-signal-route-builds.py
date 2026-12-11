@@ -1,9 +1,12 @@
 """Compare actual baseline/candidate static HTML, not simulated metadata."""
 from html.parser import HTMLParser
 from pathlib import Path
-import json, re, xml.etree.ElementTree as ET
+import json, re, os, xml.etree.ElementTree as ET
+from urllib.parse import urlparse
 
 TARGETS = {"index.html", "laptop-screen-dead-pixel-test.html", "phone-screen-dead-pixel-test.html", "pt-br.html", "pt-br/pixel-morto-notebook.html", "pt-br/pixel-morto-iphone.html"}
+if os.getenv("SIGNAL_ADVANCED_CANDIDATE") == "1":
+    TARGETS.update({"dead-pixel-fixer.html", "dead-pixel-line-test.html", "image-retention-test.html", "screen-contrast-test.html", "pt-br/reparar-pixel-preso.html", "pt-br/teste-de-cores.html"})
 def norm(s): return re.sub(r"\s+", " ", s).strip()
 class Snapshot(HTMLParser):
     def __init__(self, source):
@@ -52,6 +55,10 @@ for name in ("sitemap.xml","robots.txt","_redirects"):
     if (before/name).exists(): assert (before/name).read_bytes()==(after/name).read_bytes(),name
 locs=[x.text for x in ET.parse(after/"sitemap.xml").getroot().findall("{*}url/{*}loc")]
 assert len(locs)==54 and len(set(locs))==54
+matrix=json.loads(Path("design/signal-strip-route-matrix.json").read_text())
+listed=[p for group in matrix["groups"] for p in group["routes"]]
+actual={urlparse(loc).path for loc in locs}
+assert len(listed)==54 and len(set(listed))==54 and set(listed)==actual, {"matrix_only":sorted(set(listed)-actual),"sitemap_only":sorted(actual-set(listed))}
 rows=[];errors=[]
 for name in sorted(old):
     a,b=(Snapshot(p.read_text()).record() for p in (old[name],new[name]))
@@ -59,7 +66,7 @@ for name in sorted(old):
     if name not in TARGETS:fields.append("body")
     diff=[f for f in fields if a[f]!=b[f]]
     if diff:errors.append({"file":name,"differences":diff})
-    rows.append({"file":name,"scope":"six-route-candidate" if name in TARGETS else "unchanged", "protectedFields":fields,"status":"FAIL" if diff else "PASS"})
+    rows.append({"file":name,"scope":"route-candidate" if name in TARGETS else "unchanged", "protectedFields":fields,"status":"FAIL" if diff else "PASS"})
 out=Path("study-evidence");out.mkdir(exist_ok=True)
 result={"status":"FAIL" if errors else "PASS","scope":"Local static production-like test only; no publication", "canonicalCount":len(locs),"htmlCount":len(rows),"changedRouteCount":len(TARGETS),"records":rows,"errors":errors}
 (out/"route-parity.json").write_text(json.dumps(result,indent=2)+"\n")
