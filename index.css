@@ -448,7 +448,7 @@ html.cadence-sampling *,html.cadence-sampling *::before,html.cadence-sampling *:
 .spectrum-tool-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 3px 14px}
 .spectrum-tool-heading h2{font-size:1rem;font-weight:750;color:#f5f9f3}
 .spectrum-tool-heading>span{font-size:.78rem;color:#c6d2c9}
-.spectrum-console{min-width:0;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:18px;align-items:start;color:#f3f7f3}
+.spectrum-console{min-width:0;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:18px;align-items:start;color:#f3f7f3}
 .spectrum-visual,.spectrum-controls{min-width:0;background:#0a0e10;border:1px solid #45564e;border-radius:13px;padding:16px}
 .spectrum-visual-top{display:flex;justify-content:space-between;gap:10px;color:#b6c4bd;font:600 .7rem/1.5 ui-monospace,monospace;letter-spacing:.03em;padding:0 0 10px}
 .spectrum-screen{aspect-ratio:16/8.5;border:1px solid #64746b;border-radius:5px;min-height:90px;max-height:340px}
