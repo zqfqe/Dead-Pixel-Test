@@ -66,6 +66,11 @@ for(const lang of ['en','pt'])for(const [width,height] of [[1440,900],[390,844]]
   const d=await pending;const payload=JSON.parse(readFileSync(await d.path(),'utf8'));
   assert.equal(payload.kind,'user_observed_screen_inspection');assert.equal(payload.certified,false);assert.equal(payload.marks.length,1);assert.equal(payload.marks[0].notes,'Signal Strip rehearsal');assert.equal(payload.marks[0].category,'stuck-color');
   assert.equal(payload.observedCount,8);assert.deepEqual(payload.observedPatterns,patterns);assert.ok(payload.marks[0].xRatio>=0&&payload.marks[0].xRatio<=1);
+  rec.reportSurface=await page.evaluate(()=>({root:getComputedStyle(document.documentElement).backgroundColor,body:getComputedStyle(document.body).backgroundColor,bodyHeight:document.body.getBoundingClientRect().height,documentHeight:document.documentElement.scrollHeight,documentWidth:document.documentElement.scrollWidth,viewportWidth:innerWidth}));
+  assert.equal(rec.reportSurface.root,'rgb(250, 249, 245)');
+  assert.equal(rec.reportSurface.body,'rgb(250, 249, 245)');
+  assert.ok(rec.reportSurface.bodyHeight>=rec.reportSurface.documentHeight-2,'Report extends past body surface');
+  assert.ok(rec.reportSurface.documentWidth<=rec.reportSurface.viewportWidth+2,'Report overflows viewport');
   await page.screenshot({path:out+'/'+key+'-report.png',fullPage:true,animations:'disabled'});
   await page.reload({waitUntil:'networkidle'});await page.getByRole('textbox',{name:localized('Notes','Observações'),exact:true}).first().waitFor();
   assert.equal(await page.getByRole('textbox',{name:localized('Notes','Observações'),exact:true}).first().inputValue(),'Signal Strip rehearsal');
