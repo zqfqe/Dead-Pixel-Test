@@ -22,6 +22,26 @@ for(const [path,lang] of [['/','en'],['/pt-br','pt'],['/dead-pixel-line-test','e
  rows.push({path,width,name,...measurements});console.log(id,'CLS',measurements.cls);
  }finally{await context.close()}
 }
+// File upload must remain genuinely disabled while hydrating, then validate and import locally.
+const importContext=await browser.newContext({viewport:{width:390,height:844}});
+try{
+ const page=await importContext.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
+ let release;const gate=new Promise(r=>{release=r});
+ await importContext.route('**/*',async route=>{const url=new URL(route.request().url());if(url.origin!=='http://127.0.0.1:4322')return route.abort();if(route.request().resourceType()==='script')await gate;return route.continue()});
+ try{
+  await page.goto('http://127.0.0.1:4322/',{waitUntil:'commit'});
+  const input=page.getByLabel('Import previous JSON report (local only)');
+  await input.waitFor({state:'attached'});assert.ok(await input.isDisabled(),'Input must be disabled before hydration');
+  release();await page.locator('.signal-start:enabled').waitFor();assert.ok(await input.isEnabled());
+  const invalid={kind:'user_observed_screen_inspection',certified:false,testMode:'pixels',marks:[{xRatio:1.5,yRatio:.3,observedOn:['Black'],notObservedOn:[],category:'dark',notes:''}]};
+  await input.setInputFiles({name:'bad.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(invalid))});
+  await page.getByText(/not a valid self-check report/i).waitFor();assert.equal(await page.getByRole('button',{name:'Export self-check JSON'}).count(),0);
+  const valid={...invalid,deviceType:'monitor',observedPatterns:['Black'],marks:[{...invalid.marks[0],xRatio:.5,viewportAtMark:{width:390,height:844,dpr:1,orientation:'portrait'}}]};
+  await input.setInputFiles({name:'good.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(valid))});
+  await page.getByText('Previous self-check loaded locally. Review each marked spot before continuing.').waitFor();await page.getByText('Suspect spots: 1',{exact:true}).waitFor();assert.deepEqual(errors,[]);
+  console.log('PASS delayed hydration: disabled import before hydration; invalid report rejected and valid report imported after hydration.');
+ }finally{release();}
+}finally{await importContext.close()}
 for(const [path,lang] of [['/','en'],['/pt-br','pt']]){
  const context=await browser.newContext({javaScriptEnabled:false,viewport:{width:390,height:844}});try{const page=await context.newPage();await page.goto('http://127.0.0.1:4322'+path);assert.equal(await page.locator('.signal-start').count(),1);assert.ok(await page.locator('.signal-start').isDisabled());assert.equal(await page.locator('.signal-swatch:enabled').count(),0);await page.getByText(lang==='pt'?'JavaScript está desativado.':'JavaScript is disabled.',{exact:true}).waitFor();}finally{await context.close()}
 }
