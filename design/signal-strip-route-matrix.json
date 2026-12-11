@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 1,
+  "source": "Canonical sitemap from actual incumbent CI run 48742008897, artifact 16499592554; main afa2bbdd5b052748d48d376b15e39e2a5f28eb64",
+  "status": "STUDY_ONLY_NOT_APPROVED",
+  "canonicalCount": 54,
+  "groups": [
+    {
+      "family": "quick-pixels",
+      "layout": "Signal Strip C",
+      "test": "Exact eight static colors, device defaults, mark/recheck, real JSON/HTML, focus, fallback, guided evidence",
+      "routes": [
+        "/",
+        "/laptop-screen-dead-pixel-test",
+        "/phone-screen-dead-pixel-test",
+        "/pt-br",
+        "/pt-br/pixel-morto-notebook",
+        "/pt-br/pixel-morto-iphone"
+      ],
+      "status": "LOCAL_ROUTE_REHEARSAL_NOT_RELEASED"
+    },
+    {
+      "family": "advanced-display",
+      "layout": "Task-specific static canvas / focused controls; no reuse of eight-color-only design for complex tasks",
+      "test": "Preserve pattern count and sequence, exact static colors, manual limits, HDR source image where applicable, no repair promises",
+      "routes": [
+        "/dead-pixel-fixer",
+        "/dead-pixel-line-test",
+        "/hdr-test",
+        "/image-retention-test",
+        "/monitor-color-calibration",
+        "/oled-screen-test",
+        "/pt-br/reparar-pixel-preso",
+        "/pt-br/teste-de-cores",
+        "/screen-contrast-test",
+        "/tests/brightness",
+        "/tests/color-distance",
+        "/tests/color-gradient",
+        "/tests/contrast",
+        "/tests/gamma",
+        "/tests/local-dimming",
+        "/tests/matrix",
+        "/tests/test-patterns",
+        "/tests/text-clarity",
+        "/tests/uniformity",
+        "/tests/viewing-angle",
+        "/tools/burn-in-wiper",
+        "/tools/color-blindness"
+      ],
+      "status": "NOT MIGRATED"
+    },
+    {
+      "family": "measurements",
+      "layout": "Measurement inputs and readouts; clearly separate browser observations from confirmed physical specifications",
+      "test": "Known numerical cases, invalid input, units, resize, copy/export, data provenance",
+      "routes": [
+        "/display-size-planner",
+        "/screen-resolution-test",
+        "/tools/ppi-calculator",
+        "/tools/ruler"
+      ],
+      "status": "NOT MIGRATED"
+    },
+    {
+      "family": "interactive-device-and-motion",
+      "layout": "Task-specific result-led workspace; do not use static pixel palette for timing/audio/input tests",
+      "test": "Real interactions, permission error, touch, keyboard, lifecycle cleanup, timing units, safe audio/media behavior",
+      "routes": [
+        "/tests/audio-sync",
+        "/tests/refresh-rate",
+        "/tests/response-time",
+        "/tools/controller",
+        "/tools/double-click-test",
+        "/tools/input-lag",
+        "/tools/keyboard",
+        "/tools/mouse-polling",
+        "/tools/reaction-time",
+        "/tools/speaker-test",
+        "/tools/touch",
+        "/tools/webcam"
+      ],
+      "status": "NOT MIGRATED"
+    },
+    {
+      "family": "reading-and-trust",
+      "layout": "Readable single-column prose / topical navigation, preserve sources and technical limits",
+      "test": "No-JS reading, correct links, unique titles and headings, legal/author/source content, locale",
+      "routes": [
+        "/about",
+        "/blog",
+        "/blog/dead-pixel-vs-stuck-pixel-ultimate-guide",
+        "/blog/ips-glow-vs-backlight-bleed-guide",
+        "/blog/monitor-calibration-guide-no-hardware",
+        "/contact",
+        "/privacy-policy",
+        "/pt-br/o-que-e-dead-pixel",
+        "/terms-of-service",
+        "/what-is-a-dead-pixel"
+      ],
+      "status": "NOT MIGRATED"
+    }
+  ],
+  "noncanonicalProtected": [
+    "/tests/dead-pixel",
+    "/404"
+  ],
+  "constraints": "No route change or deployment. Actual six-route rehearsal only, rest require design and functional review. All 54 canonical entries protected."
+}
