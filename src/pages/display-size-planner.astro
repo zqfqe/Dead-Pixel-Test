@@ -1,11 +1,11 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 ---
-<BaseLayout title="Display Size & TV Fit Planner | DeadPixelTest" description="Compare actual rectangular display dimensions, plan cabinet and wall clearance, and estimate horizontal viewing angle. No account required." canonicalPath="/display-size-planner" noindex={true}>
+<BaseLayout title="Screen Size Comparison & TV Dimensions Calculator | DeadPixelTest" description="Compare monitor and TV screen sizes side by side, calculate width, height and area in inches or centimeters, and check installation clearance and viewing angle." canonicalPath="/display-size-planner" noindex={true}>
   <main id="main-content" class="mx-auto max-w-7xl px-4 py-10 md:px-8" tabindex="-1">
     <header class="mb-7">
       <p class="text-xs font-semibold uppercase tracking-widest text-[#125CC9]">Display planning / geometry</p>
-      <h1 class="mt-2 text-3xl font-bold tracking-tight md:text-5xl">Display size &amp; TV fit planner</h1>
+      <h1 class="mt-2 text-3xl font-bold tracking-tight md:text-5xl">Screen size comparison &amp; TV fit planner</h1>
       <p class="mt-3 max-w-3xl text-base text-[#344256]">Compare two screens at their true relative proportions, check an available opening, and estimate your horizontal viewing angle. All calculations stay in your browser.</p>
     </header>
     <section class="planner" aria-label="Interactive display planner">
@@ -15,28 +15,29 @@ import BaseLayout from '../layouts/BaseLayout.astro';
           <fieldset>
             <legend>Screen A</legend>
             <label for="diag-a">Diagonal (inches)</label>
-            <input id="diag-a" type="number" min="1" max="300" step="0.1" value="55" required />
+            <input id="diag-a" inputmode="decimal" type="number" min="1" max="300" step="0.1" value="55" required />
             <label for="ratio-a">Aspect ratio</label>
             <select id="ratio-a"><option value="16:9">16:9</option><option value="16:10">16:10</option><option value="21:9">21:9</option><option value="32:9">32:9</option><option value="4:3">4:3</option><option value="1:1">1:1</option></select>
           </fieldset>
           <fieldset>
             <legend>Screen B</legend>
             <label for="diag-b">Diagonal (inches)</label>
-            <input id="diag-b" type="number" min="1" max="300" step="0.1" value="65" required />
+            <input id="diag-b" inputmode="decimal" type="number" min="1" max="300" step="0.1" value="65" required />
             <label for="ratio-b">Aspect ratio</label>
             <select id="ratio-b"><option value="16:9">16:9</option><option value="16:10">16:10</option><option value="21:9">21:9</option><option value="32:9">32:9</option><option value="4:3">4:3</option><option value="1:1">1:1</option></select>
           </fieldset>
         </div>
-        <h2>Installation opening</h2>
+        <details id="installation-details" class="installation-details"><summary>Installation space &amp; viewing distance</summary>
         <p class="hint">All opening measurements are in centimeters. Enter manufacturer dimensions instead of active panel size when checking an actual TV.</p>
         <div class="input-grid">
           <div><label for="opening-w">Opening width (cm)</label><input id="opening-w" type="number" min="1" max="2000" step="0.1" value="150" required /></div>
           <div><label for="opening-h">Opening height (cm)</label><input id="opening-h" type="number" min="1" max="2000" step="0.1" value="100" required /></div>
           <div><label for="clearance">Extra clearance per side (cm)</label><input id="clearance" type="number" min="0" max="100" step="0.1" value="2" required /></div>
           <div><label for="distance">Viewing distance (cm)</label><input id="distance" type="number" min="1" max="2000" step="0.1" value="250" required /></div>
-          <div><label for="body-w">Screen B outer width (cm, optional)</label><input id="body-w" type="number" min="1" max="2000" step="0.1" placeholder="Manufacturer specification" /></div>
-          <div><label for="body-h">Screen B outer height (cm, optional)</label><input id="body-h" type="number" min="1" max="2000" step="0.1" placeholder="Manufacturer specification" /></div>
+          <div><label for="body-w">Screen B outer width (cm, optional)</label><input id="body-w" type="number" min="1" max="2000" step="0.1" placeholder="Actual width" /></div>
+          <div><label for="body-h">Screen B outer height (cm, optional)</label><input id="body-h" type="number" min="1" max="2000" step="0.1" placeholder="Actual height" /></div>
         </div>
+        </details>
         <div class="actions"><button type="reset">Reset defaults</button><button id="copy-results" type="button">Copy results</button></div>
         <p id="form-error" role="alert" class="error" hidden></p>
         <p id="copy-status" role="status" class="hint"></p>
@@ -132,12 +133,17 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     const summary = ['Display size & TV fit planner','Screen A: '+byId('dimensions-a').textContent,'Screen B: '+byId('dimensions-b').textContent,'Area change: '+byId('area-change').textContent,'Viewing angles: '+byId('angle-a').textContent+' / '+byId('angle-b').textContent,'Fit: '+byId('fit-status').textContent+' — '+byId('fit-detail').textContent,'Geometry estimate only; confirm actual product dimensions.'].join('\n');
     try { await navigator.clipboard.writeText(summary); put('copy-status','Results copied.'); } catch { put('copy-status','Clipboard unavailable. Select and copy the displayed results.'); }
   });
+  const installation=byId('installation-details') as HTMLDetailsElement;
+  installation.open=window.matchMedia('(min-width: 851px)').matches;
   render();
 </script>
 <style>
   .planner {display:grid;grid-template-columns:minmax(0, 1fr) minmax(0, 1.25fr);gap:20px}
   .controls,.result {background:white;border:1px solid #DCE3EA;border-radius:18px;padding:24px;min-width:0}
   .controls h2 {font-size:1.1rem;font-weight:700;margin-bottom:12px}
+  .installation-details{margin-top:20px;border-top:1px solid #DCE3EA;padding-top:12px}
+  .installation-details summary{font-size:1rem;font-weight:700;cursor:pointer;min-height:44px;align-content:center}
+  .installation-details[open] summary{margin-bottom:6px}
   .controls h2:not(:first-child){margin-top:24px}
   .input-grid,.metric-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
   fieldset{border:1px solid #DCE3EA;border-radius:12px;padding:12px;min-width:0}
@@ -161,5 +167,12 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   #copy-results{background:#125CC9;border-color:#125CC9;color:white}
   :focus-visible{outline:3px solid #125CC9;outline-offset:2px}
   @media(max-width:850px){.planner{grid-template-columns:1fr}.controls,.result{padding:16px}}
-  @media(max-width:440px){.input-grid,.metric-grid{grid-template-columns:1fr}}
+  @media(max-width:440px){
+    .metric-grid{grid-template-columns:1fr}
+    .controls>.input-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+    .controls fieldset{padding:8px}
+    .controls fieldset label{font-size:.76rem}
+    .controls fieldset input,.controls fieldset select{padding:6px}
+    .installation-details .input-grid{grid-template-columns:1fr}
+  }
 </style>
