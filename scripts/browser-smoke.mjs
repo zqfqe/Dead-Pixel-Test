@@ -41,6 +41,16 @@ async function check(url,fn,{mobile=false,denyFullscreen=false,media=false,width
   await page.screenshot({path:'smoke-screenshots/failure-'+url.replaceAll('/','_').replace(/[^a-z0-9_-]/gi,'')+'.png',fullPage:true}).catch(()=>{});
  }finally{await ctx.close();}
 }
+// setInputFiles does not wait for the same actionability conditions as a user click.
+// The SSR file input is intentionally disabled before React hydration.
+async function importScreenReport(page,file){
+ const input=page.getByLabel('Import previous JSON report (local only)');
+ await page.locator('.signal-start:enabled').waitFor({timeout:12000});
+ if(!await input.isEnabled())throw Error('Report input still disabled after hydration');
+ const status=page.locator('.signal-evidence [role="status"]').filter({hasText:/not a valid self-check report/i});
+ if(await status.count())await page.waitForFunction(()=>document.querySelector('.signal-evidence input[type=file]')?.value==='');
+ await input.setInputFiles(file);
+}
 const expectedTitle=(needle)=>async page=>{
  await page.waitForTimeout(450);
  const title=await page.title();
@@ -770,7 +780,7 @@ await check('/',async page=>{
    viewportAtMark:{width:1366,height:900,dpr:1,orientation:'landscape'}
   }]
  };
- await page.getByLabel('Import previous JSON report (local only)').setInputFiles({
+ await importScreenReport(page,{
   name:'previous-check.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(prior))
  });
  await page.getByText('Previous self-check loaded locally. Review each marked spot before continuing.').waitFor();
@@ -796,13 +806,13 @@ await check('/',async page=>{
   marks:[{xRatio:1.5,yRatio:0.3,observedOn:['Black'],notObservedOn:[],
    category:'dark',notes:'Invalid',viewportAtMark:{width:100,height:100,dpr:1,orientation:'portrait'}}]
  };
- await page.getByLabel('Import previous JSON report (local only)').setInputFiles({
+ await importScreenReport(page,{
   name:'invalid-check.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(invalid))
  });
  await page.getByText(/not a valid self-check report/i).waitFor();
  if(await page.getByRole('button',{name:'Export self-check JSON'}).count())throw Error('Invalid report entered a saved test session');
  const wrongMode={...invalid,testMode:'lines',marks:[{...invalid.marks[0],xRatio:0.5}]};
- await page.getByLabel('Import previous JSON report (local only)').setInputFiles({
+ await importScreenReport(page,{
    name:'wrong-mode.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(wrongMode))
  });
  if(await page.getByRole('button',{name:'Export self-check JSON'}).count())throw Error('Wrong test mode was imported into pixel report');
@@ -817,7 +827,7 @@ await check('/',async page=>{
    viewportAtMark:{width:800,height:600,dpr:1,orientation:'landscape'}
   }]
  };
- await page.getByLabel('Import previous JSON report (local only)').setInputFiles({
+ await importScreenReport(page,{
   name:'observations.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(report))
  });
  await page.getByText('Previous self-check loaded locally. Review each marked spot before continuing.').waitFor();
@@ -847,7 +857,7 @@ await check('/',async page=>{
    category:'line-or-other',notes:'Grid from wrong mode',
    viewportAtMark:{width:1366,height:900,dpr:1,orientation:'landscape'}}]
  };
- await page.getByLabel('Import previous JSON report (local only)').setInputFiles({
+ await importScreenReport(page,{
   name:'legacy-cross-mode.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(modeLess))
  });
  await page.getByText(/not a valid self-check report/i).waitFor();
@@ -905,7 +915,7 @@ await check('/',async page=>{
    category:'dark',notes:'Viewport regression',
    viewportAtMark:{width:1366,height:900,dpr:1,orientation:'landscape'}}]
  };
- await page.getByLabel('Import previous JSON report (local only)').setInputFiles({
+ await importScreenReport(page,{
   name:'same-viewport.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(prior))
  });
  await page.getByText('Previous self-check loaded locally. Review each marked spot before continuing.').waitFor();
@@ -1122,7 +1132,7 @@ await check('/',async page=>{
     category:'dark',notes:'<script>do not run</script>',
     viewportAtMark:{width:1440,height:900,dpr:2,orientation:'landscape-primary'}}]
  };
- await page.getByLabel('Import previous JSON report (local only)').setInputFiles({
+ await importScreenReport(page,{
   name:'evidence.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(prior))
  });
  await page.getByText('Previous self-check loaded locally. Review each marked spot before continuing.').waitFor();
@@ -1307,7 +1317,9 @@ for(const [route,message] of [['/','JavaScript is disabled.'],['/pt-br','JavaScr
   const response=await page.goto(base+route,{waitUntil:'domcontentloaded'});
   if(response?.status()!==200)throw Error('Unexpected HTTP status '+response?.status());
   await page.getByText(message,{exact:true}).waitFor({timeout:5000});
-  if(await page.getByRole('button',{name:/Start full-screen inspection|Iniciar inspeção em tela cheia/}).count())throw Error('Hydrated start button unexpectedly available without JavaScript');
+  const launch=page.getByRole('button',{name:/Start full-screen inspection|Iniciar inspeção em tela cheia/});
+  if(await launch.count()!==1||!await launch.isDisabled())throw Error('Static launch must be rendered but disabled without JavaScript');
+  if(await page.locator('.signal-swatch:enabled').count())throw Error('Static preview must not be interactive without JavaScript');
   if(!await page.locator('main#main-content').count())throw Error('No static accessible content');
   checksPassed++;
   console.log('PASS browser: no-JavaScript fallback '+route);

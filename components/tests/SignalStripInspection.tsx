@@ -83,6 +83,8 @@ const modeHint=mode==='lines'
  const [,setViewportRevision]=useState(0);
  const [importStatus,setImportStatus]=useState(''),[active,setActive]=useState(false),[index,setIndex]=useState(0),[viewed,setViewed]=useState<Name[]>([]),[hideControls,setHideControls]=useState(false),[compactCorner,setCompactCorner]=useState(0),[markMode,setMarkMode]=useState(false),[showMarks,setShowMarks]=useState(false),[marks,setMarks]=useState<Mark[]>([]),[selected,setSelected]=useState(''),[device,setDevice]=useState<Device>(defaultDevice),[started,setStarted]=useState(''),[ran,setRan]=useState(false),[warning,setWarning]=useState(false),[patchColor,setPatchColor]=useState('#f00'),[patchSize,setPatchSize]=useState(140),[patchPos,setPatchPos]=useState({x:50,y:50});
  const [previewIndex,setPreviewIndex]=useState(0);
+ const [hydrated,setHydrated]=useState(false);
+ useEffect(()=>{setHydrated(true);},[]);
  const root=useRef<HTMLDivElement>(null),dialog=useRef<HTMLDivElement>(null),startButton=useRef<HTMLButtonElement>(null),native=useRef(false);
  const touchStart=useRef<{x:number;y:number}|null>(null);
  useEffect(()=>{
@@ -308,12 +310,12 @@ const modeHint=mode==='lines'
  <div className={"signal-entry"+(mode!=="pixels"?" signal-specialist":"")} data-inspection-mode={mode}>
  <div className="signal-launch">
  <div className="signal-lead"><p className="signal-kicker">01 / {lang==="pt-BR"?"Preparar":"Prepare"}</p><h2>{lang==="pt-BR"?"Pronto para inspecionar?":"Ready to inspect?"}</h2><p>{lang==="pt-BR"?"Limpe a tela. Nunca pressione ou aqueça o painel.":"Clean your screen. Never press or heat the panel."}</p></div>
- <label className="signal-device">{t.device}<select value={device} onChange={e=>setDevice(e.target.value as Device)}><option value="monitor">{t.monitor}</option><option value="laptop">{t.laptop}</option><option value="phone">{t.phone}</option><option value="tablet">{t.tablet}</option><option value="other">{t.other}</option></select></label>
- <button ref={startButton} type="button" onClick={start} className="signal-start">{t.start}</button>
+ <label className="signal-device">{t.device}<select disabled={!hydrated} value={device} onChange={e=>setDevice(e.target.value as Device)}><option value="monitor">{t.monitor}</option><option value="laptop">{t.laptop}</option><option value="phone">{t.phone}</option><option value="tablet">{t.tablet}</option><option value="other">{t.other}</option></select></label>
+ <button ref={startButton} type="button" disabled={!hydrated} onClick={start} className="signal-start">{t.start}</button>
  <p className="signal-disclaimer">{t.disclaimer}</p></div>
  <div className="signal-visual"><div className="signal-visual-head"><p className="signal-kicker">{lang==="pt-BR"?"02 / Amostra de cor":"02 / Color preview"}</p><span className="signal-count" aria-live="polite">{patternLabel(patterns[previewIndex].name)} · {previewIndex+1}/{patterns.length}</span></div>
- {mode!=="pixels"&&(<div className="signal-pattern-controls"><label>{t.patterns}<select value={previewIndex} onChange={e=>setPreviewIndex(Number(e.target.value))}>{patterns.map((p,i)=><option key={p.name} value={i}>{patternLabel(p.name)}</option>)}</select></label><button type="button" aria-label={lang==="pt-BR"?"Amostra anterior":"Previous preview pattern"} onClick={()=>setPreviewIndex(i=>(i+patterns.length-1)%patterns.length)}>←</button><button type="button" aria-label={lang==="pt-BR"?"Próxima amostra":"Next preview pattern"} onClick={()=>setPreviewIndex(i=>(i+1)%patterns.length)}>→</button></div>)}<div className="signal-preview" data-testid="signal-preview" aria-hidden="true" style={{backgroundColor:patterns[previewIndex].color||"#000",backgroundImage:patterns[previewIndex].background,backgroundSize:patterns[previewIndex].backgroundSize}}/>
- {mode==="pixels"?(<div role="group" aria-label={lang==="pt-BR"?"Amostras de cor":"Color previews"} className="signal-palette">{patterns.map((p,i)=><button key={p.name} type="button" className="signal-swatch" aria-pressed={i===previewIndex} onClick={()=>setPreviewIndex(i)}><i aria-hidden="true" style={{backgroundColor:p.color||"#000",backgroundImage:p.background,backgroundSize:p.backgroundSize}}/>{patternLabel(p.name)}</button>)}</div>): (<><p className="signal-preview-note">{modeHint}</p></>)}
+ {mode!=="pixels"&&(<div className="signal-pattern-controls"><label>{t.patterns}<select disabled={!hydrated} value={previewIndex} onChange={e=>setPreviewIndex(Number(e.target.value))}>{patterns.map((p,i)=><option key={p.name} value={i}>{patternLabel(p.name)}</option>)}</select></label><button type="button" disabled={!hydrated} aria-label={lang==="pt-BR"?"Amostra anterior":"Previous preview pattern"} onClick={()=>setPreviewIndex(i=>(i+patterns.length-1)%patterns.length)}>←</button><button type="button" disabled={!hydrated} aria-label={lang==="pt-BR"?"Próxima amostra":"Next preview pattern"} onClick={()=>setPreviewIndex(i=>(i+1)%patterns.length)}>→</button></div>)}<div className="signal-preview" data-testid="signal-preview" aria-hidden="true" style={{backgroundColor:patterns[previewIndex].color||"#000",backgroundImage:patterns[previewIndex].background,backgroundSize:patterns[previewIndex].backgroundSize}}/>
+ {mode==="pixels"?(<div role="group" aria-label={lang==="pt-BR"?"Amostras de cor":"Color previews"} className="signal-palette">{patterns.map((p,i)=><button key={p.name} type="button" disabled={!hydrated} className="signal-swatch" aria-pressed={i===previewIndex} onClick={()=>setPreviewIndex(i)}><i aria-hidden="true" style={{backgroundColor:p.color||"#000",backgroundImage:p.background,backgroundSize:p.backgroundSize}}/>{patternLabel(p.name)}</button>)}</div>): (<><p className="signal-preview-note">{modeHint}</p></>)}
  <p className="signal-preview-note">{lang==="pt-BR"?"Amostra apenas. Use a tela cheia para inspecionar.":"Preview only. Start full-screen inspection to check your display."}</p></div></div>
  <div className="signal-evidence"><h2>{t.report}</h2>{!marks.length&&<p className="text-sm text-neutral-400">{t.none}</p>}
  <p className="mt-3 text-xs text-neutral-400">{t.session}{ran?' · '+t.progress+': '+viewed.length+'/'+patterns.length:''}</p>
@@ -326,7 +328,7 @@ const modeHint=mode==='lines'
  <details className="mt-3 rounded-lg border border-white/15 bg-neutral-900/40 p-3 text-sm">
    <summary className="cursor-pointer font-medium text-neutral-300 focus-visible:outline-offset-4">{t.importHeading}</summary>
    <label className="mt-3 block text-xs leading-6 text-neutral-300">{t.import}
-     <input type="file" accept=".json,application/json" aria-label={t.import} onChange={importJson}
+     <input disabled={!hydrated} type="file" accept=".json,application/json" aria-label={t.import} onChange={importJson}
        className="mt-2 block max-w-full rounded-lg border border-white/25 bg-neutral-900 p-2 text-xs text-white file:mr-3 file:rounded file:border-0 file:bg-[#325541] file:px-3 file:py-2 file:text-white" />
    </label>
  </details>
