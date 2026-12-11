@@ -9,6 +9,9 @@ on:
       - 'scripts/test-signal-advanced-candidate.mjs'
       - 'scripts/prepare-signal-measurement-candidate.mjs'
       - 'scripts/test-signal-measurement-candidate.mjs'
+      - 'scripts/prepare-signal-legacy-measurement-candidate.mjs'
+      - 'scripts/test-signal-legacy-measurement-candidate.mjs'
+      - 'design/signal-legacy-measurement-candidate.css'
       - 'design/signal-measurement-candidate.css'
       - 'design/signal-strip-route-matrix.json'
       - 'scripts/compare-signal-route-builds.py'
@@ -28,6 +31,7 @@ jobs:
       SIGNAL_ROUTE_CANDIDATE: '1'
       SIGNAL_ADVANCED_CANDIDATE: '1'
       SIGNAL_MEASUREMENT_CANDIDATE: '1'
+      SIGNAL_LEGACY_MEASUREMENT_CANDIDATE: '1'
     steps:
       - uses: actions/checkout@v4
         with:
@@ -41,7 +45,7 @@ jobs:
           npm run build
           mv dist baseline-dist
       - name: Generate disposable candidate only
-        run: node scripts/prepare-signal-measurement-candidate.mjs
+        run: node scripts/prepare-signal-legacy-measurement-candidate.mjs
       - run: npm run check:types
       - name: Build candidate with original SEO audit
         run: npm run build
@@ -55,6 +59,7 @@ jobs:
           node scripts/test-signal-route-candidate.mjs
           node scripts/test-signal-advanced-candidate.mjs
           node scripts/test-signal-measurement-candidate.mjs
+          node scripts/test-signal-legacy-measurement-candidate.mjs
       - name: Upload study screenshots and reports only (no deployable HTML)
         if: always()
         uses: actions/upload-artifact@v4
@@ -66,7 +71,7 @@ jobs:
       - name: Discard temporary route edits
         if: always()
         run: |
-          git restore -- src/pages/index.astro 'src/pages/[...slug].astro' src/pages/display-size-planner.astro src/layouts/BaseLayout.astro
+          git restore -- src/pages/index.astro 'src/pages/[...slug].astro' src/pages/display-size-planner.astro src/layouts/BaseLayout.astro components/tools/PPICalculator.tsx components/tools/PhysicalRuler.tsx
           rm -f components/tests/SignalStripRehearsal.tsx
           rm -rf dist baseline-dist
-          git diff --exit-code -- src/pages src/layouts components/tests index.css
+          git diff --exit-code -- src/pages src/layouts components/tests components/tools index.css
