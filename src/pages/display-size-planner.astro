@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 ---
-<BaseLayout title="Screen Size Comparison & TV Dimensions Calculator | DeadPixelTest" description="Compare monitor and TV screen sizes side by side, calculate width, height and area in inches or centimeters, and check installation clearance and viewing angle." canonicalPath="/display-size-planner" noindex={true}>
+<BaseLayout title="Screen Size Comparison & TV Dimensions Calculator | DeadPixelTest" description="Compare monitor and TV screen sizes side by side, calculate width, height and area in inches or centimeters, and check installation clearance and viewing angle." canonicalPath="/display-size-planner">
   <main id="main-content" class="mx-auto max-w-7xl px-4 py-10 md:px-8" tabindex="-1">
     <header class="mb-7">
       <p class="text-xs font-semibold uppercase tracking-widest text-[#125CC9]">Display planning / geometry</p>
@@ -63,6 +63,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     <noscript><p class="mt-4">Enable JavaScript to calculate dimensions and compare screens.</p></noscript>
     <section class="mt-10 max-w-3xl space-y-4">
       <h2 class="text-2xl font-bold">How are screen dimensions calculated?</h2>
+      <p>For a monitor size comparison, select the diagonal and aspect ratio of each display. A 27-inch 16:9 monitor and a 29-inch ultrawide do not have the same height. The overlay compares rectangular active areas at a shared scale, so you can see differences in width and height before deciding what fits your desk.</p>
       <p>Screen size is the diagonal length of the active panel. For aspect ratio a:b and diagonal d, width = d × a / √(a² + b²) and height = d × b / √(a² + b²). One inch equals exactly 2.54 centimeters. A 55-inch 16:9 display has an active width of approximately 121.8 cm and height of 68.5 cm.</p>
       <h2 class="text-2xl font-bold">What does the viewing angle mean?</h2>
       <p>The horizontal angle is twice the arctangent of half the screen width divided by the viewing distance. The result describes geometry, not a universal recommended seating distance. Comfort depends on content, eyesight, resolution and preference.</p>
