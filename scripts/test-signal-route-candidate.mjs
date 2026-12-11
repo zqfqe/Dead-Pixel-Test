@@ -28,6 +28,14 @@ try{
    assert.equal(await page.getByRole('combobox',{name:t('Device','Dispositivo'),exact:true}).first().inputValue(),device);
    rec.geometry=await start.evaluate(e=>{const r=e.getBoundingClientRect(),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return {x:r.x,y:r.y,bottom:r.bottom,width:r.width,height:r.height,documentWidth:document.documentElement.scrollWidth,viewport:innerWidth,unoccluded:e===hit||e.contains(hit)};});
    const g=rec.geometry;assert.ok(g.y>=0&&g.bottom<=height+1&&g.height>=44&&g.unoccluded&&g.documentWidth<=g.viewport+2,'Primary launch/overflow');
+   const skip=page.locator('.skip-link');
+   assert.equal(await skip.evaluate(e=>getComputedStyle(e).clipPath),'inset(50%)');
+   await page.keyboard.press('Tab');assert.equal(await skip.evaluate(e=>e===document.activeElement),true);
+   assert.equal(await skip.evaluate(e=>getComputedStyle(e).clipPath),'none');
+   await page.keyboard.press('Tab');await page.evaluate(()=>scrollTo(0,0));
+   rec.palette=await page.locator('.signal-palette').evaluate(e=>({bottom:e.getBoundingClientRect().bottom,swatches:e.querySelectorAll('button').length}));
+   assert.equal(rec.palette.swatches,8);
+   if(mobile&&(path==='/'||path==='/pt-br'))assert.ok(rec.palette.bottom<=height+1,'Complete homepage palette must fit first viewport');
    await page.screenshot({path:out+'/'+id+'-entry.png',animations:'disabled'});
    await click(page.getByRole('group',{name:t('Color previews','Amostras de cor')}).getByRole('button',{name:t('Red','Vermelho'),exact:true}));
    assert.equal(await page.getByTestId('signal-preview').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(255, 0, 0)');
@@ -44,6 +52,7 @@ try{
    const pending=page.waitForEvent('download');await click(page.getByRole('button',{name:t('Export self-check JSON','Exportar inspeção JSON'),exact:true}).first());
    const d=await pending,payload=JSON.parse(readFileSync(await d.path(),'utf8'));
    assert.equal(payload.kind,'user_observed_screen_inspection');assert.equal(payload.certified,false);assert.equal(payload.marks.length,1);assert.equal(payload.deviceType,device);assert.deepEqual(payload.marks[0].observedOn,['White']);
+   await page.evaluate(()=>scrollTo(0,0));
    await page.screenshot({path:out+'/'+id+'-report.png',fullPage:true,animations:'disabled'});
    assert.deepEqual(errors,[]);assert.deepEqual(remote,[]);rec.status='PASS';
   }catch(e){rec.error=String(e);await page.screenshot({path:out+'/'+id+'-failure.png',fullPage:true}).catch(()=>{});}
