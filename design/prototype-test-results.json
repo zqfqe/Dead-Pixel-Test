@@ -1,0 +1,134 @@
+[
+  {
+    "variant": "a",
+    "viewport": [
+      1440,
+      900
+    ],
+    "primary_button_bottom": 563.2,
+    "motion": "no-preference",
+    "checks": "PASS",
+    "native_fullscreen": "NOT RUN (overlay fallback forced)"
+  },
+  {
+    "variant": "a",
+    "viewport": [
+      1440,
+      900
+    ],
+    "primary_button_bottom": 563.2,
+    "motion": "reduce",
+    "checks": "PASS",
+    "native_fullscreen": "NOT RUN (overlay fallback forced)"
+  },
+  {
+    "variant": "a",
+    "viewport": [
+      390,
+      844
+    ],
+    "primary_button_bottom": 451.5,
+    "motion": "no-preference",
+    "checks": "PASS",
+    "native_fullscreen": "NOT RUN (overlay fallback forced)"
+  },
+  {
+    "variant": "a",
+    "viewport": [
+      390,
+      844
+    ],
+    "primary_button_bottom": 451.5,
+    "motion": "reduce",
+    "checks": "PASS",
+    "native_fullscreen": "NOT RUN (overlay fallback forced)"
+  },
+  {
+    "variant": "b",
+    "viewport": [
+      1440,
+      900
+    ],
+    "primary_button_bottom": 556.1,
+    "motion": "no-preference",
+    "checks": "PASS",
+    "native_fullscreen": "NOT RUN (overlay fallback forced)"
+  },
+  {
+    "variant": "b",
+    "viewport": [
+      1440,
+      900
+    ],
+    "primary_button_bottom": 556.1,
+    "motion": "reduce",
+    "checks": "PASS",
+    "native_fullscreen": "NOT RUN (overlay fallback forced)"
+  },
+  {
+    "variant": "b",
+    "viewport": [
+      390,
+      844
+    ],
+    "primary_button_bottom": 448.4,
+    "motion": "no-preference",
+    "checks": "PASS",
+    "native_fullscreen": "NOT RUN (overlay fallback forced)"
+  },
+  {
+    "variant": "b",
+    "viewport": [
+      390,
+      844
+    ],
+    "primary_button_bottom": 448.4,
+    "motion": "reduce",
+    "checks": "PASS",
+    "native_fullscreen": "NOT RUN (overlay fallback forced)"
+  },
+  {
+    "variant": "c",
+    "viewport": [
+      1440,
+      900
+    ],
+    "primary_button_bottom": 386.1,
+    "motion": "no-preference",
+    "checks": "PASS",
+    "native_fullscreen": "NOT RUN (overlay fallback forced)"
+  },
+  {
+    "variant": "c",
+    "viewport": [
+      1440,
+      900
+    ],
+    "primary_button_bottom": 386.1,
+    "motion": "reduce",
+    "checks": "PASS",
+    "native_fullscreen": "NOT RUN (overlay fallback forced)"
+  },
+  {
+    "variant": "c",
+    "viewport": [
+      390,
+      844
+    ],
+    "primary_button_bottom": 402.1,
+    "motion": "no-preference",
+    "checks": "PASS",
+    "native_fullscreen": "NOT RUN (overlay fallback forced)"
+  },
+  {
+    "variant": "c",
+    "viewport": [
+      390,
+      844
+    ],
+    "primary_button_bottom": 402.1,
+    "motion": "reduce",
+    "checks": "PASS",
+    "native_fullscreen": "NOT RUN (overlay fallback forced)"
+  }
+]
