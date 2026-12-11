@@ -1,0 +1,45 @@
+name: UI V3 incumbent baseline (study only)
+on:
+  push:
+    branches: [design/ui-v3-study-20261211]
+    paths:
+      - 'scripts/ui-v3-baseline.mjs'
+      - '.github/workflows/ui-v3-baseline.yml'
+permissions:
+  contents: read
+concurrency:
+  group: ui-v3-study-baseline
+  cancel-in-progress: true
+jobs:
+  baseline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      PUBLIC_SITE_URL: https://deadpixeltest.example
+      SMOKE_BASE: http://127.0.0.1:4321
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: npm run build
+      - name: Verify canonical route baseline
+        run: |
+          node scripts/audit-astro-build.mjs
+          test "$(grep -o '<loc>' dist/sitemap.xml | wc -l | tr -d ' ')" -eq 54
+          mkdir -p study-evidence
+          cp dist/sitemap.xml study-evidence/incumbent-sitemap.xml
+      - run: npx playwright install --with-deps chromium
+      - name: Capture original route and task baseline
+        run: |
+          npm run preview -- --host 127.0.0.1 --port 4321 > /tmp/ui-v3-preview.log 2>&1 &
+          sleep 4
+          node scripts/ui-v3-baseline.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: incumbent-ui-v3-evidence
+          path: study-evidence/
+          if-no-files-found: error
+          retention-days: 30
