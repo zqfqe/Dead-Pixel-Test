@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/signal-strip-rehearsal.yml'
       - 'scripts/*signal-strip-rehearsal.mjs'
+      - 'scripts/test-signal-strip-extended.mjs'
       - 'design/signal-strip-rehearsal.css'
 permissions:
   contents: read
@@ -14,7 +15,7 @@ concurrency:
 jobs:
   rehearsal:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     env:
       SIGNAL_STRIP_REHEARSAL: '1'
       SMOKE_BASE: http://127.0.0.1:4321
@@ -39,12 +40,13 @@ jobs:
           done
           ! grep -q 'signal-strip-rehearsal' dist/sitemap.xml
           test ! -e dist/site-release.json
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps chromium firefox webkit
       - name: Run actual engine tests
         run: |
           npm run preview -- --host 127.0.0.1 --port 4321 > /tmp/signal-strip-preview.log 2>&1 &
           sleep 4
           node scripts/test-signal-strip-rehearsal.mjs
+          node scripts/test-signal-strip-extended.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
