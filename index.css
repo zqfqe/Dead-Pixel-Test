@@ -430,3 +430,60 @@ html.cadence-sampling *,html.cadence-sampling *::before,html.cadence-sampling *:
 .ui-tool-workspace .lab-embedded-tool-intro p{font-size:.85rem;line-height:1.55;margin:0;max-width:70ch}
 .ui-tool-workspace [data-tool-workspace] .lab-legacy-start.ui-primary-button{background:#DDF58A!important;color:#172419!important;border-radius:10px!important;min-width:144px;font-weight:750!important}.ui-tool-workspace [data-tool-workspace] .lab-legacy-start:hover{background:#E9FAB1!important}
 @media(max-width:639px){.ui-tool-workspace [data-tool-workspace]>div:has(.lab-embedded-tool-intro){padding-block:12px!important;padding-inline:0!important}.lab-specialist-hero{padding:14px!important}.lab-specialist-hero>p:last-child{font-size:.82rem;line-height:1.45}.lab-workbench[data-workbench=visual]>.text-sm:first-child,.lab-workbench[data-workbench=hdr]>.text-sm:first-child{font-size:.8rem;line-height:1.5}.lab-workbench .lab-progress-copy{font-size:.8rem;line-height:1.35}.lab-pattern-guide{font-size:.8rem;line-height:1.5}.lab-hdr-mode-options{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px!important}.lab-hdr-mode-options button{padding:7px 4px!important;font-size:.75rem;line-height:1.25;white-space:normal;overflow-wrap:anywhere}.lab-visual-layout .lab-actions .lab-primary{min-height:48px}}
+
+
+/* Spectrum Console — tool-first layout. Only entry chrome and previews are styled;
+   the active fullscreen dialog and its pattern surface retain the original CSS. */
+.spectrum-home-intro{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:24px;padding:6px 0 26px}
+.spectrum-page-kicker{display:flex;align-items:center;gap:9px;font:700 .72rem/1.4 ui-monospace,monospace;letter-spacing:.09em;color:#31583f}
+.spectrum-page-kicker>span{width:9px;height:9px;background:#31583f;border-radius:2px}
+.spectrum-home-intro h1{font-size:clamp(2.4rem,5vw,4.5rem);line-height:1.02;letter-spacing:-.065em;font-weight:800;margin:10px 0;color:#192522}
+.spectrum-home-intro p:not(.spectrum-page-kicker){max-width:62ch;color:#4e6056;font-size:1rem;line-height:1.6}
+.spectrum-home-meta{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.spectrum-home-meta>span{font:700 1.8rem/1.15 ui-monospace,monospace;color:#243a2f}
+.spectrum-home-meta small{display:block;font:500 .72rem/1.5 system-ui,sans-serif;color:#52645a}
+.spectrum-home-meta a{font-size:.82rem;font-weight:700;min-height:44px;display:flex;align-items:center;gap:6px;color:#254d39;text-decoration:underline;text-underline-offset:4px}
+.spectrum-home-tool.ui-landing-hero{padding:20px 22px 22px;border-radius:18px}
+.spectrum-home-tool .ui-inspection-shell{max-width:none;padding:0;border:0;background:transparent;box-shadow:none}
+.spectrum-tool-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 3px 14px}
+.spectrum-tool-heading h2{font-size:1rem;font-weight:750;color:#f5f9f3}
+.spectrum-tool-heading>span{font-size:.78rem;color:#c6d2c9}
+.spectrum-console{min-width:0;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:18px;align-items:start;color:#f3f7f3}
+.spectrum-visual,.spectrum-controls{min-width:0;background:#0a0e10;border:1px solid #45564e;border-radius:13px;padding:16px}
+.spectrum-visual-top{display:flex;justify-content:space-between;gap:10px;color:#b6c4bd;font:600 .7rem/1.5 ui-monospace,monospace;letter-spacing:.03em;padding:0 0 10px}
+.spectrum-screen{aspect-ratio:16/8.5;border:1px solid #64746b;border-radius:5px;min-height:90px;max-height:340px}
+.spectrum-palette{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-top:12px}
+.spectrum-swatch{display:flex;align-items:center;gap:7px;min-width:0;min-height:44px;padding:7px 8px;border:1px solid #49584e;border-radius:7px;background:#18211e;font-size:.78rem;line-height:1.2;text-align:left;color:#e8f0e9;overflow-wrap:anywhere}
+.spectrum-swatch[aria-pressed=true]{border-color:#c5f277;box-shadow:inset 0 0 0 1px #c5f277;color:#fff}
+.spectrum-swatch:hover{background:#293b31;filter:none!important}
+.spectrum-chip{display:block;flex:none;width:18px;height:18px;border:1px solid #8e9c93;border-radius:3px}
+.spectrum-caption{font-size:.75rem;line-height:1.55;color:#b6c4bd;margin-top:12px}
+.spectrum-eyebrow{font:700 .7rem/1.4 ui-monospace,monospace;color:#c5f277;letter-spacing:.08em}
+.spectrum-control-title{font-size:clamp(1.3rem,2vw,1.75rem);font-weight:750;letter-spacing:-.03em;margin:10px 0 7px;line-height:1.2;color:#f3f7f3}
+.spectrum-control-lead{color:#c3cec7;font-size:.87rem;line-height:1.6;margin-bottom:16px}
+.spectrum-launch{display:grid!important;grid-template-columns:minmax(0,1fr)}
+.spectrum-launch>button{grid-row:2;width:100%;min-height:52px;font-size:.95rem}
+.spectrum-launch>label{grid-row:1;display:flex;align-items:center;justify-content:space-between;gap:10px;color:#e3eee6}
+.spectrum-launch>label select{min-height:44px;max-width:70%;min-width:0}
+.spectrum-launch>span{color:#b6c4bd!important;font-size:.78rem;line-height:1.5}
+.spectrum-controls summary{min-height:44px;display:list-item;align-content:center}
+.spectrum-controls details{padding:4px 12px 8px}
+.spectrum-controls .spectrum-launch button:focus-visible,.spectrum-swatch:focus-visible{outline:3px solid #c5f277;outline-offset:3px}
+.spectrum-shortcuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
+.spectrum-shortcuts a{min-width:0;min-height:74px;display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:11px;align-items:center;padding:12px 14px;border:1px solid #d1dfd4;border-radius:10px;background:#fff;color:#253b30}
+.spectrum-shortcuts a:hover{border-color:#6a9d79;background:#f3f8f0}
+.spectrum-shortcuts strong{display:block;font-size:.86rem;line-height:1.3}
+.spectrum-shortcuts small{display:block;font-size:.73rem;color:#52665a;margin-top:3px;line-height:1.3}
+.spectrum-mini-pattern{width:42px;height:36px;border:1px solid #aab8ac;border-radius:4px}
+.spectrum-mini-lines{background:repeating-linear-gradient(90deg,#26312a 0 3px,#e1e6df 3px 6px)}
+.spectrum-mini-retention{background:radial-gradient(ellipse at center,#929d95 0 22%,#d3d9d4 23% 36%,#aeb7b0 37%)}
+.spectrum-mini-contrast{background:linear-gradient(90deg,#000,#fff)}
+/* Shared tool pages and long Portuguese labels: stack without horizontal scroll. */
+@media(max-width:950px){.spectrum-home-intro{grid-template-columns:1fr;gap:12px}.spectrum-home-meta{gap:18px}.spectrum-console{grid-template-columns:1fr}.spectrum-controls{grid-row:1}.spectrum-screen{max-height:210px}.spectrum-visual{grid-row:2}}
+@media(max-width:639px){.spectrum-home-intro{padding:3px 0 16px;gap:5px}.spectrum-home-intro h1{margin:6px 0;font-size:clamp(2.05rem,9vw,3rem)}.spectrum-home-intro p:not(.spectrum-page-kicker){font-size:.88rem}.spectrum-home-meta{display:none}.spectrum-home-tool.ui-landing-hero{padding:12px;border-radius:12px}.spectrum-tool-heading{padding:1px 0 10px}.spectrum-tool-heading>span{font-size:.67rem}.spectrum-console{gap:12px}.spectrum-visual,.spectrum-controls{padding:12px;border-radius:9px}.spectrum-control-title{margin:6px 0}.spectrum-control-lead{font-size:.81rem;margin-bottom:10px}.spectrum-palette{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.spectrum-swatch{flex-direction:column;justify-content:center;gap:4px;font-size:.7rem;padding:5px 3px;min-height:50px}.spectrum-screen{aspect-ratio:16/7}.spectrum-shortcuts{grid-template-columns:1fr;gap:6px}.spectrum-shortcuts a{min-height:58px}.spectrum-launch>button{min-height:48px}}
+/* Narrow embedded consoles use container queries independently of viewport. */
+.ui-inspection-shell{container-type:inline-size}
+@container (max-width:720px){.spectrum-console{grid-template-columns:1fr}.spectrum-controls{grid-row:1}.spectrum-visual{grid-row:2}.spectrum-screen{max-height:210px}}
+/* A fixed test overlay must not be trapped by containment on browsers without
+   native fullscreen. Only use containment before inspection starts. */
+.ui-inspection-shell:has([role="dialog"][aria-modal="true"]){container-type:normal}

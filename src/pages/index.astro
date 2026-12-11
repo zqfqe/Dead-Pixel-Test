@@ -95,44 +95,26 @@ const schema={
 <BaseLayout title="Dead Pixel Test – Free Online Screen Check | DeadPixelTest"
   description={page.description} canonicalPath="/" lang="en" schema={schema}>
   <main id="main-content" tabindex="-1" class="ui-site-main mx-auto max-w-7xl px-4 pt-7 md:px-8 md:pt-12">
-    <div class="ui-home-stage">
-      <section class="ui-hero-intro ui-enter" aria-label="Dead pixel test introduction">
-        <p class="ui-kicker"><span class="ui-status-dot" aria-hidden="true"></span> DISPLAY DIAGNOSTICS <span class="ui-kicker-id">/ 01</span></p>
-        <h1 class="ui-display-title">Dead Pixel Test</h1>
-        <p class="ui-headline-sub">See every detail.</p>
-        <p class="ui-hero-description">Check any screen with eight solid colors. Find suspicious dots, compare what you see, and record your observations. No installation or automatic diagnosis.</p>
-        <div class="ui-hero-metrics" aria-label="Test characteristics">
-          <span><span aria-hidden="true">↗</span> No installation</span>
-          <span><span aria-hidden="true">◈</span> Eight solid colors</span>
-          <span><span aria-hidden="true">◎</span> Manual inspection</span>
-        </div>
-        <div class="ui-preview-instrument" aria-hidden="true">
-          <div class="ui-preview-head"><span>VISUAL SAMPLE / COLOR FIELD</span><span>1920 × 1080</span></div>
-          <div class="ui-preview-screen">
-            <div class="ui-preview-target"><span class="ui-preview-dot"></span></div>
-          </div>
-          <div class="ui-preview-bottom"><span class="ui-preview-signal"></span><span>01 / 08 · STATIC PATTERN</span><span>RGB</span></div>
-        </div>
-      </section>
-      <section class="ui-workbench-panel ui-enter" aria-label="Interactive screen inspection workspace">
-        <div class="ui-workbench-heading">
-          <p class="ui-kicker">SCREEN CHECK <span class="ui-kicker-id">/ READY</span></p>
-          <h2 class="ui-workbench-title">Inspect your screen</h2>
-          <p class="ui-workbench-description">Start with a color. Observe the surface. Record only what you can actually see.</p>
-        </div>
-        <div class="ui-inspection-shell">
-          <p class="ui-workbench-label">Start your screen check</p>
-          <ScreenInspection client:only="react" mode="pixels" lang="en" />
-          <noscript>
-            <div role="note" class="mt-4 rounded-lg border border-amber-400/40 bg-neutral-900 p-4 text-sm text-white">
-              <strong>JavaScript is disabled.</strong> The full-screen color test, manual spot marking and report download need JavaScript. Enable it and reload this page to inspect your display. No account is required.
-            </div>
-          </noscript>
-          <p class="ui-workbench-footnote">Black, white, red, green, blue and more. Keyboard arrows and touch-friendly controls. Record suspect spots for manual rechecks.</p>
-          <a href="#device-inspection" class="mt-4 inline-flex min-h-[44px] items-center rounded-lg border border-white/25 px-4 py-2 text-sm font-semibold text-white hover:bg-white/10">Open device inspection checklist <span aria-hidden="true" class="ml-2">↓</span></a>
-        </div>
-      </section>
-    </div>
+    <section class="spectrum-home-intro" aria-label="Dead pixel test introduction">
+      <div>
+        <p class="spectrum-page-kicker"><span aria-hidden="true"></span> DISPLAY LAB / PIXEL INSPECTION</p>
+        <h1>Dead Pixel Test</h1>
+        <p>Inspect your monitor, laptop or phone with eight solid colors. Compare suspicious spots and keep a record of what you see.</p>
+      </div>
+      <div class="spectrum-home-meta"><span>08 <small>static colors</small></span><span>01 <small>visual self-check</small></span><a href="#device-inspection">Full device checklist <span aria-hidden="true">↘</span></a></div>
+    </section>
+    <section class="spectrum-home-tool ui-landing-hero" aria-label="Interactive screen inspection workspace">
+      <div class="spectrum-tool-heading"><h2>Screen inspection</h2><span>Manual · No installation</span></div>
+      <div class="ui-inspection-shell">
+        <ScreenInspection client:only="react" mode="pixels" lang="en" />
+        <noscript><div role="note" class="mt-4 rounded-lg border border-amber-400/40 bg-neutral-900 p-4 text-sm text-white"><strong>JavaScript is disabled.</strong> Enable it and reload to use full-screen inspection, spot marking and report downloads.</div></noscript>
+      </div>
+    </section>
+    <nav class="spectrum-shortcuts" aria-label="Frequently used screen tests">
+      <a href="/dead-pixel-line-test"><span class="spectrum-mini-pattern spectrum-mini-lines" aria-hidden="true"></span><span><strong>Screen lines</strong><small>Horizontal &amp; vertical</small></span><span aria-hidden="true">↗</span></a>
+      <a href="/image-retention-test"><span class="spectrum-mini-pattern spectrum-mini-retention" aria-hidden="true"></span><span><strong>Image retention</strong><small>Persistent outlines</small></span><span aria-hidden="true">↗</span></a>
+      <a href="/screen-contrast-test"><span class="spectrum-mini-pattern spectrum-mini-contrast" aria-hidden="true"></span><span><strong>Contrast &amp; color</strong><small>Grayscale patterns</small></span><span aria-hidden="true">↗</span></a>
+    </nav>
 
     <section id="quick-answer" data-geo-answer class="mt-8 rounded-xl border border-[#DCE3EA] bg-white px-5 py-6 md:px-8" aria-labelledby="quick-answer-heading">
       <p class="text-xs font-bold uppercase tracking-wider text-[#31583F]">IN BRIEF / DIRECT ANSWER</p>
