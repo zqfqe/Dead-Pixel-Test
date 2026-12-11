@@ -58,3 +58,7 @@
 .signal-page .signal-guide ol{grid-template-columns:1fr;gap:10px}
 }
 @media(prefers-reduced-motion:reduce){.signal-page .signal-entry *{transition:none!important;animation:none!important}}
+
+/* Full-page report must not expose the incumbent fixed-height black root. */
+html:has(>body.signal-page){height:auto;min-height:100%;background:#faf9f5;color:#202d26;color-scheme:light}
+body.signal-page{height:auto;min-height:100vh;overflow-x:visible}
