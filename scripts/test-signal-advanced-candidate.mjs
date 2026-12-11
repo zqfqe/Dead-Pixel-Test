@@ -31,6 +31,8 @@ for(const [path,lang,mode,count,pattern,index] of cases)for(const [width,height]
   const geometry=await start.evaluate(e=>{const r=e.getBoundingClientRect(),h=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return {bottom:r.bottom,y:r.y,height:r.height,unoccluded:e===h||e.contains(h),overflow:document.documentElement.scrollWidth-innerWidth}});
   rec.geometry=geometry;assert.ok(geometry.bottom<=height+1&&geometry.y>=0&&geometry.height>=44&&geometry.unoccluded&&geometry.overflow<=2,'Primary launch/overflow');
   const picker=entry.locator('.signal-pattern-controls select');assert.equal(await picker.locator('option').count(),count);
+  rec.pickerGeometry=await picker.evaluate(e=>{const r=e.getBoundingClientRect(),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return {top:r.y,bottom:r.bottom,height:r.height,unoccluded:e===hit||e.contains(hit)}});
+  assert.ok(rec.pickerGeometry.top>=0&&rec.pickerGeometry.bottom<=height+1&&rec.pickerGeometry.height>=44&&rec.pickerGeometry.unoccluded,'Pattern selector must be reachable in first viewport');
   await picker.selectOption(String(index));assert.equal(await picker.locator('option:checked').textContent(),pattern);
   const preview=entry.getByTestId('signal-preview');
   const previewStyle=await preview.evaluate(e=>{const s=getComputedStyle(e);return {color:s.backgroundColor,image:s.backgroundImage,size:s.backgroundSize}});
