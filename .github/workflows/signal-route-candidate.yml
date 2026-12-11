@@ -11,6 +11,9 @@ on:
       - 'scripts/test-signal-measurement-candidate.mjs'
       - 'scripts/prepare-signal-legacy-measurement-candidate.mjs'
       - 'scripts/test-signal-legacy-measurement-candidate.mjs'
+      - 'scripts/prepare-signal-all-advanced-candidate.mjs'
+      - 'scripts/test-signal-all-advanced-candidate.mjs'
+      - 'design/signal-all-advanced-candidate.css'
       - 'design/signal-legacy-measurement-candidate.css'
       - 'design/signal-measurement-candidate.css'
       - 'design/signal-strip-route-matrix.json'
@@ -25,13 +28,14 @@ concurrency:
 jobs:
   route-study:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     env:
       PUBLIC_SITE_URL: https://deadpixeltest.example
       SIGNAL_ROUTE_CANDIDATE: '1'
       SIGNAL_ADVANCED_CANDIDATE: '1'
       SIGNAL_MEASUREMENT_CANDIDATE: '1'
       SIGNAL_LEGACY_MEASUREMENT_CANDIDATE: '1'
+      SIGNAL_ALL_ADVANCED_CANDIDATE: '1'
     steps:
       - uses: actions/checkout@v4
         with:
@@ -45,7 +49,7 @@ jobs:
           npm run build
           mv dist baseline-dist
       - name: Generate disposable candidate only
-        run: node scripts/prepare-signal-legacy-measurement-candidate.mjs
+        run: node scripts/prepare-signal-all-advanced-candidate.mjs
       - run: npm run check:types
       - name: Build candidate with original SEO audit
         run: npm run build
@@ -60,6 +64,7 @@ jobs:
           node scripts/test-signal-advanced-candidate.mjs
           node scripts/test-signal-measurement-candidate.mjs
           node scripts/test-signal-legacy-measurement-candidate.mjs
+          node scripts/test-signal-all-advanced-candidate.mjs
       - name: Upload study screenshots and reports only (no deployable HTML)
         if: always()
         uses: actions/upload-artifact@v4
@@ -71,7 +76,7 @@ jobs:
       - name: Discard temporary route edits
         if: always()
         run: |
-          git restore -- src/pages/index.astro 'src/pages/[...slug].astro' src/pages/display-size-planner.astro src/layouts/BaseLayout.astro components/tools/PPICalculator.tsx components/tools/PhysicalRuler.tsx
+          git restore -- src/pages src/layouts components/tests components/tools index.css
           rm -f components/tests/SignalStripRehearsal.tsx
           rm -rf dist baseline-dist
           git diff --exit-code -- src/pages src/layouts components/tests components/tools index.css
