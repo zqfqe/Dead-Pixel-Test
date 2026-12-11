@@ -1,0 +1,32 @@
+name: Signal Strip candidate asset plan (study only)
+on:
+  push:
+    branches: [design/ui-v3-study-20261211]
+    paths:
+      - '.github/workflows/ui-study-assets.yml'
+      - 'design/ui-asset-intake.json'
+permissions:
+  contents: read
+jobs:
+  candidate-plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: chenmu2024/Website-Starter-Standard
+          ref: d6194fc6b3af603535401dc8b0a68442095c4e1d
+          path: starter-source
+          persist-credentials: false
+      - name: Generate official asset plan
+        run: |
+          mkdir -p study-evidence
+          python starter-source/tools/plan_ui_assets.py --root starter-source --brief design/ui-asset-intake.json --output study-evidence/ui-asset-plan.json
+          cat study-evidence/ui-asset-plan.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: signal-strip-candidate-plan
+          path: study-evidence/ui-asset-plan.json
+          if-no-files-found: error
+          retention-days: 30
