@@ -7,6 +7,8 @@ from urllib.parse import urlparse
 TARGETS = {"index.html", "laptop-screen-dead-pixel-test.html", "phone-screen-dead-pixel-test.html", "pt-br.html", "pt-br/pixel-morto-notebook.html", "pt-br/pixel-morto-iphone.html"}
 if os.getenv("SIGNAL_ADVANCED_CANDIDATE") == "1":
     TARGETS.update({"dead-pixel-fixer.html", "dead-pixel-line-test.html", "image-retention-test.html", "screen-contrast-test.html", "pt-br/reparar-pixel-preso.html", "pt-br/teste-de-cores.html"})
+if os.getenv("SIGNAL_MEASUREMENT_CANDIDATE") == "1":
+    TARGETS.update({"display-size-planner.html", "screen-resolution-test.html"})
 def norm(s): return re.sub(r"\s+", " ", s).strip()
 class Snapshot(HTMLParser):
     def __init__(self, source):
