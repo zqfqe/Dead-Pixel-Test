@@ -25,3 +25,16 @@
  .signal-page .signal-reading-index>div>a{padding:16px}
  .signal-page .signal-reading-trust section.rounded-xl{padding:16px}
 }
+
+/* Follow-up on actual advanced screenshots, constrained to entry workbenches. */
+.signal-page .signal-advanced-head .signal-advanced-workspace :is(.text-neutral-200,.text-neutral-300){color:#57675d!important}
+.signal-page .signal-advanced-head .signal-device-refresh [role=dialog] :is(.text-neutral-200,.text-neutral-300){color:#e5e5e5!important}
+@media(max-width:760px){
+ .signal-page #specialist-workbench{padding:10px!important;margin-top:12px}
+ .signal-page #specialist-workbench .lab-workbench>.space-y-4{margin-top:8px}
+ .signal-page #specialist-workbench .lab-workbench>.rounded-xl{padding:8px}
+ .signal-page #specialist-workbench .lab-workbench-stage{padding:10px}
+ .signal-page #specialist-workbench .lab-pattern-guide{margin-top:4px;line-height:1.4}
+ .signal-page #specialist-workbench .lab-actions{margin-top:8px}
+ .signal-page #specialist-workbench .lab-visual-layout .lab-actions .lab-primary{min-height:48px}
+}
