@@ -1388,7 +1388,7 @@ await check('/display-size-planner',async page=>{
 for(const width of [320,390,768,1440])await check('/display-size-planner',async page=>{
  await page.waitForFunction(()=>document.getElementById('dimensions-a')?.textContent?.includes('121.8'));
  if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1))throw Error('Planner layout overflows');
- await page.screenshot({path:'smoke-screenshots/display-size-planner-'+width+'.png',fullPage:true,animations:'disabled'});
+ await page.screenshot({path:'smoke-screenshots/site-display-size-planner-'+width+'.png',fullPage:true,animations:'disabled'});
 },{width});
 
 await browser.close();
