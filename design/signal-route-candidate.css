@@ -37,3 +37,12 @@ body[data-surface=light].signal-page{background:#faf9f5;color:#202d26;height:aut
 .signal-page .skip-link:focus-visible{clip-path:none;pointer-events:auto}
 .signal-page .signal-workbench-context{margin:14px 0 6px}
 @media(max-width:760px){.signal-page .signal-home .signal-intro{padding-top:12px}}
+
+/* Specialist study: preserve actual pattern geometry; select a named pattern rather than squeeze 14 swatches into a rail. */
+.signal-page .signal-specialist .signal-preview{height:clamp(180px,26vw,300px)}
+.signal-page .signal-pattern-controls{display:grid;grid-template-columns:minmax(0,1fr) 48px 48px;align-items:end;gap:8px;margin-top:14px}
+.signal-page .signal-pattern-controls label{display:grid;gap:4px;font-size:13px;font-weight:650;min-width:0}
+.signal-page .signal-pattern-controls select{width:100%;min-width:0;height:48px;padding:0 10px;color:#202d26;background:white;border:1px solid #a3afa3;border-radius:8px}
+.signal-page .signal-pattern-controls button{min-height:48px;font-size:20px;border:1px solid #a3afa3;background:#f0f2eb;border-radius:8px;color:#254d39}
+.signal-page .signal-pattern-controls button:hover{background:#e3ebe0}
+@media(max-width:760px){.signal-page .signal-specialist .signal-preview{height:140px}.signal-page .signal-pattern-controls{grid-template-columns:minmax(0,1fr) 44px 44px;gap:6px}}
