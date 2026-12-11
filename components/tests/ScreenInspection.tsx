@@ -63,6 +63,7 @@ const esc=(s:string)=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,
 const save=(body:string,type:string,name:string)=>{const u=URL.createObjectURL(new Blob([body],{type}));const a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);};
 export const ScreenInspection:React.FC<{mode?:'pixels'|'fixer'|'lines'|'retention'|'contrast';lang?:'en'|'pt-BR';defaultDevice?:Device}>=({mode='pixels',lang='en',defaultDevice='monitor'})=>{
  const t=lang==='pt-BR'?TEXT.pt:TEXT.en;
+ const [previewIndex,setPreviewIndex]=useState(0);
  const patterns=useMemo(()=>{
  const select=(names:Name[])=>names.map(name=>PATTERNS.find(p=>p.name===name)).filter((p):p is Pattern=>Boolean(p));
  if(mode==='lines')return select(['Black','White','Red','Green','Blue','Horizontal','Vertical','Horizontal fine','Vertical fine','Grid']);
@@ -304,7 +305,20 @@ const modeHint=mode==='lines'
   save(html,'text/html;charset=utf-8','screen-self-check-report.html');
  };
  return <div ref={root}>
- <div className="flex flex-wrap items-center gap-3"><button ref={startButton} type="button" onClick={start} className="w-full sm:w-auto rounded-lg bg-[#C5F277] px-6 py-3 min-h-[48px] font-bold text-[#152015] transition-colors hover:bg-[#D8FFA0] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5F277]">{t.start}</button><label className="flex items-center gap-2 text-sm">{t.device}<select value={device} onChange={e=>setDevice(e.target.value as Device)} className="rounded border border-white/20 bg-neutral-900 p-2 text-white"><option value="monitor">{t.monitor}</option><option value="laptop">{t.laptop}</option><option value="phone">{t.phone}</option><option value="tablet">{t.tablet}</option><option value="other">{t.other}</option></select></label><span className="text-sm text-neutral-400">{t.disclaimer}</span></div>
+ <div className="spectrum-console">
+  <section className="spectrum-visual" aria-label={lang==='pt-BR'?'Prévia dos padrões':'Test pattern preview'}>
+   <div className="spectrum-visual-top"><span>{lang==='pt-BR'?'PRÉVIA / PADRÃO ESTÁTICO':'PREVIEW / STATIC PATTERN'}</span><span>{String((previewIndex % patterns.length)+1).padStart(2,'0')} / {String(patterns.length).padStart(2,'0')}</span></div>
+   <div className="spectrum-screen" style={{backgroundColor:(patterns[previewIndex]??patterns[0]).color||'#000',backgroundImage:(patterns[previewIndex]??patterns[0]).background,backgroundSize:(patterns[previewIndex]??patterns[0]).backgroundSize}} role="img" aria-label={patternLabel((patterns[previewIndex]??patterns[0]).name)} />
+   <div className="spectrum-palette" role="group" aria-label={lang==='pt-BR'?'Escolher prévia':'Choose preview pattern'}>
+    {patterns.map((pattern,i)=><button key={pattern.name} type="button" onClick={()=>setPreviewIndex(i)} aria-pressed={previewIndex===i} aria-label={(lang==='pt-BR'?'Prévia: ':'Preview: ')+patternLabel(pattern.name)} className="spectrum-swatch"><span className="spectrum-chip" aria-hidden="true" style={{backgroundColor:pattern.color||'#000',backgroundImage:pattern.background,backgroundSize:pattern.backgroundSize}}/><span>{patternLabel(pattern.name)}</span></button>)}
+   </div>
+   <p className="spectrum-caption">{lang==='pt-BR'?'A prévia não registra observações. Inicie o teste em tela cheia para inspecionar todos os padrões.':'Preview only. Start the full-screen inspection to check all patterns and record observations.'}</p>
+  </section>
+  <div className="spectrum-controls">
+   <p className="spectrum-eyebrow">{lang==='pt-BR'?'01 / PREPARAR':'01 / PREPARE'}</p>
+   <h3 className="spectrum-control-title">{lang==='pt-BR'?'Pronto para testar?':'Ready to inspect?'}</h3>
+   <p className="spectrum-control-lead">{lang==='pt-BR'?'Escolha o dispositivo e inicie o teste. Use as setas ou deslize para mudar o padrão.':'Choose the device, then start. Use the arrow keys or swipe to change patterns.'}</p>
+ <div className="spectrum-launch flex flex-wrap items-center gap-3"><button ref={startButton} type="button" onClick={start} className="w-full sm:w-auto rounded-lg bg-[#C5F277] px-6 py-3 min-h-[48px] font-bold text-[#152015] transition-colors hover:bg-[#D8FFA0] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5F277]">{t.start}</button><label className="flex items-center gap-2 text-sm">{t.device}<select value={device} onChange={e=>setDevice(e.target.value as Device)} className="rounded border border-white/20 bg-neutral-900 p-2 text-white"><option value="monitor">{t.monitor}</option><option value="laptop">{t.laptop}</option><option value="phone">{t.phone}</option><option value="tablet">{t.tablet}</option><option value="other">{t.other}</option></select></label><span className="text-sm text-neutral-400">{t.disclaimer}</span></div>
  <p className="mt-3 text-xs text-neutral-400">{t.session}{ran?' · '+t.progress+': '+viewed.length+'/'+patterns.length:''}</p>
  <p className="mt-3 text-xs leading-5 text-neutral-300">{lang==='pt-BR'?'Limpe a tela; nunca pressione ou aqueça o painel.':'Clean the display; never press or heat the panel.'}</p>
  <details className="mt-4 rounded-xl border border-white/15 bg-neutral-900/60 p-3.5">
@@ -319,6 +333,7 @@ const modeHint=mode==='lines'
        className="mt-2 block max-w-full rounded-lg border border-white/25 bg-neutral-900 p-2 text-xs text-white file:mr-3 file:rounded file:border-0 file:bg-[#325541] file:px-3 file:py-2 file:text-white" />
    </label>
  </details>
+ </div></div>
  {ran && draftStatus !== 'idle' && <p className="mt-2 text-xs text-neutral-300">
     {draftStatus === 'saved'
       ? (lang === 'pt-BR' ? 'Rascunho salvo neste navegador.' : 'Draft saved in this browser.')
