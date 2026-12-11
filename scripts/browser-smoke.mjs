@@ -1350,6 +1350,47 @@ for(const route of ['/monitor-color-calibration','/oled-screen-test','/hdr-test'
    await page.screenshot({path:'smoke-screenshots/site-'+route.slice(1)+'-'+width+'.png',fullPage:true,animations:'disabled'});
  },{width});
 }
+
+await check('/display-size-planner',async page=>{
+ const textAt=async id=>await page.locator('#'+id).textContent();
+ const requireText=async(id,expected)=>{const actual=await textAt(id);if(!actual?.includes(expected))throw Error(id+' expected '+expected+' got '+actual);};
+ if(await page.locator('h1').count()!==1)throw Error('Planner needs one H1');
+ if(!(await page.locator('meta[name="robots"]').getAttribute('content'))?.includes('noindex'))throw Error('Planner must remain noindex until admission');
+ await page.waitForFunction(()=>document.getElementById('dimensions-a')?.textContent?.includes('121.8'));
+ await requireText('dimensions-a','121.8 × 68.5 cm');
+ await requireText('dimensions-b','143.9 × 80.9 cm');
+ await requireText('area-change','+39.7%');
+ await requireText('fit-status','Fits geometry estimate');
+ await page.locator('#opening-w').fill('140');
+ await requireText('fit-status','Insufficient space');
+ await page.locator('#opening-w').fill('150');
+ await page.locator('#body-w').fill('145');
+ if(!(await page.locator('#form-error').isVisible()))throw Error('One outer dimension should be rejected');
+ await requireText('dimensions-a','—');
+ await page.locator('#body-h').fill('83');
+ await requireText('fit-detail','Outer body');
+ await requireText('fit-status','Fits geometry estimate');
+ await page.locator('#body-w').fill('100');
+ if(!(await page.locator('#form-error').isVisible()))throw Error('Impossible outer dimensions should be rejected');
+ await page.getByRole('button',{name:'Reset defaults'}).click();
+ await page.waitForFunction(()=>document.getElementById('dimensions-a')?.textContent?.includes('121.8'));
+ await page.locator('#ratio-a').selectOption('1:1');
+ await requireText('dimensions-a','98.8 × 98.8 cm');
+ await page.locator('#diag-a').fill('0');
+ if(!(await page.locator('#form-error').isVisible()))throw Error('Zero diagonal should be rejected');
+ await page.getByRole('button',{name:'Reset defaults'}).click();
+ await page.waitForFunction(()=>document.getElementById('dimensions-a')?.textContent?.includes('121.8'));
+ await page.evaluate(()=>Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async value=>{window.__plannerCopied=value;}}}));
+ await page.getByRole('button',{name:'Copy results'}).click();
+ await page.getByText('Results copied.',{exact:true}).waitFor();
+ if(!(await page.evaluate(()=>window.__plannerCopied))?.includes('Geometry estimate only'))throw Error('Copied summary missing qualification');
+});
+for(const width of [320,390,768,1440])await check('/display-size-planner',async page=>{
+ await page.waitForFunction(()=>document.getElementById('dimensions-a')?.textContent?.includes('121.8'));
+ if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1))throw Error('Planner layout overflows');
+ await page.screenshot({path:'smoke-screenshots/display-size-planner-'+width+'.png',fullPage:true,animations:'disabled'});
+},{width});
+
 await browser.close();
 if(failures.length){console.error(failures.join('\n'));process.exit(1);}
 console.log('PASS all '+checksPassed+' Chromium browser scenarios, including orientation/resize rechecks and compact controls');
