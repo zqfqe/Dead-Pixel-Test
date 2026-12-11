@@ -14,6 +14,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -25,7 +26,6 @@ jobs:
           mv dist /tmp/candidate-dist
       - name: Build exact verified baseline, then restore candidate
         run: |
-          git show HEAD:src/pages/index.astro > /tmp/index-candidate.astro
           git restore --source=164e441c4bdbd8b6f3a69e65cf55f71c9e3a9780 -- src/pages/index.astro 'src/pages/[...slug].astro' components/tests/SignalStripInspection.tsx
           npm run build
           mv dist /tmp/baseline-dist
