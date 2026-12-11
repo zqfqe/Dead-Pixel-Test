@@ -1,0 +1,13 @@
+{
+  "project": "DeadPixelTest",
+  "task": "Manually inspect display pixels using eight static colors, mark suspect locations, compare patterns and export observations",
+  "audience": "Monitor, laptop and phone owners; English and Brazilian Portuguese search visitors",
+  "family": "Canvas",
+  "scope": "major-ui",
+  "intake_reference": "Owner-requested redesign of existing site; approved V1.2 project scope and existing main at afa2bbdd5b052748d48d376b15e39e2a5f28eb64; no new keyword or route authorization",
+  "capabilities": [
+    "selection",
+    "compare",
+    "export"
+  ]
+}
