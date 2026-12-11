@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "status": "DRAFT_NOT_APPROVED",
+  "project": "DeadPixelTest",
+  "task": "Manual screen pixel inspection with exact static patterns and observation export",
+  "audience": "Monitor, laptop and phone owners; EN and PT-BR",
+  "identity_thesis": "A compact inspection instrument: real solid-color signal fields, a pixel matrix and direct start action, rather than a marketing dashboard.",
+  "signature_graphic": {
+    "description": "Original 3x3 CSS pixel matrix with green center",
+    "purpose": "Screen pixel inspection identity",
+    "source_path": "design/pixel-mark-source.txt",
+    "author": "ChatGPT, original prototype",
+    "rights": "Original generated markup/CSS; no third-party asset included"
+  },
+  "typography": {
+    "display": "System sans clamp(35px,5vw,68px)",
+    "body": "System UI 15px/1.55",
+    "data": "Tabular pattern count",
+    "labels": "Monospace small uppercase; readable text controls",
+    "long_content_fixture": "PT-BR production labels and long screen-calibration labels must be tested, NOT RUN"
+  },
+  "semantic_colors": {
+    "page": "#faf9f5",
+    "surface": "#ffffff",
+    "text": "#202d26",
+    "muted": "#57675d",
+    "action": "#254d39",
+    "on_action": "#ffffff",
+    "border": "#d9dfd5",
+    "focus": "#397cd7",
+    "error": "#952b2b"
+  },
+  "composition": {
+    "first_action": "Start full-screen inspection, fully visible before fold",
+    "primary_result": "Actual static color field and manual observation summary",
+    "secondary_controls": "Device selector, eight swatches, report export and reset",
+    "mobile_order": [
+      "Heading",
+      "Device and launch strip",
+      "Preview and palette",
+      "Report",
+      "Guide"
+    ]
+  },
+  "motion": {
+    "trigger": "Control hover/selection",
+    "purpose": "Brief action feedback, no animation on test pixels",
+    "duration_ms": 150,
+    "reduced_motion": "Disable transitions",
+    "cancellation": "CSS transition follows latest state; no deferred data"
+  },
+  "portfolio_comparisons": [
+    {
+      "project": "Audio Effects Studio",
+      "difference": "No waveform or transport timeline; exact static color field instead"
+    },
+    {
+      "project": "Tournament Bracket Maker",
+      "difference": "No bracket geometry or multi-match editor; single action strip and static pattern"
+    }
+  ],
+  "source_evidence": [
+    {
+      "url": "https://linear.app/now/behind-the-latest-design-refresh",
+      "observed": "Reduce competing interface layers (written design case)",
+      "limitation": "No live desktop/mobile captures"
+    },
+    {
+      "url": "https://squoosh.app/",
+      "observed": "Artifact-led tool design (prior research)",
+      "limitation": "No live desktop/mobile captures"
+    }
+  ],
+  "review": {
+    "status": "DIRECTION_APPROVED_ONLY",
+    "reviewer": "Project owner (chat)",
+    "date": "2026-12-11",
+    "evidence": [
+      "design/approval.md",
+      "design/desktop.png",
+      "design/mobile.png"
+    ]
+  }
+}
