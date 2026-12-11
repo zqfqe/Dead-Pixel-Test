@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "status": "NOT APPROVED",
+  "direction": "C / Signal Strip (owner selected; full gate pending)",
+  "designer": "ChatGPT",
+  "reviewer": "Project owner (chat)",
+  "approved_date": "2026-12-11",
+  "artifacts": [
+    {
+      "role": "design",
+      "path": "DESIGN.md",
+      "sha256": "2a31dc2e1b8d2955e6029d61b64575901f750684fa59e904936d292b25b74468"
+    },
+    {
+      "role": "prototype",
+      "path": "design/prototype.html",
+      "sha256": "87d0b7cdafc1fdca9bb823a2262e1db4ba1efc99b02a83b8e29b0ed8207c630c"
+    },
+    {
+      "role": "desktop",
+      "path": "design/desktop.png",
+      "sha256": "d246ebaffd86f77faf4f1fcd2f74018e708eb43a0731a67bcde4025cc9f687ea"
+    },
+    {
+      "role": "mobile",
+      "path": "design/mobile.png",
+      "sha256": "ebb942e398c2ea667bcbdea169cc7ee925666cf6776ba5ffbe1ab71963bd09d2"
+    },
+    {
+      "role": "approval",
+      "path": "design/approval.md",
+      "sha256": "741c7842dcb577bb099c90c59b793f846ee0ec2b0ec8657cb64c677f7c1c7b14"
+    },
+    {
+      "role": "art-direction",
+      "path": "design/art-direction.json",
+      "sha256": "f2c27c49fc25ad27bb2b45cdc796964b82877a6452871d3cc55f593dd12060b2"
+    },
+    {
+      "role": "graphic",
+      "path": "design/pixel-mark-source.txt",
+      "sha256": "65195899d5d9a912db181df14dd640f6df527c6546bf039214e79b16137dd9fb"
+    },
+    {
+      "role": "prototype-test",
+      "path": "design/prototype-test-results.json",
+      "sha256": "c11665d9ea825286303130ab0783e7c337abe446d1f838c4175acd257f886f6b"
+    }
+  ]
+}
