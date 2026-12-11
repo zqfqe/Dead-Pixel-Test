@@ -494,7 +494,7 @@ for (const file of readdirSync('dist', { recursive: true })) {
   const html=readFileSync(file,'utf8');
   if(!html.includes('name="robots" content="noindex,nofollow"'))errors.push('Unreviewed display planner unexpectedly indexable');
   if(locs.some(loc=>new URL(loc).pathname===path))errors.push('Unreviewed planner appears in sitemap');
-  if((html.match(/<h1[\\s>]/gi)||[]).length!==1)errors.push('Display planner must have exactly one H1');
+  if((html.match(/<h1[\s>]/gi)||[]).length!==1)errors.push('Display planner must have exactly one H1');
   if(!html.includes('id="display-form"')||!html.includes('id="main-content"')||!html.includes('How are screen dimensions calculated?'))errors.push('Missing planner static form or instructions');
   const expectedCanonical=origin+path;
   if(origin&&!html.includes('rel="canonical" href="'+expectedCanonical+'"'))errors.push('Planner self-canonical mismatch');
