@@ -80,54 +80,55 @@ html:has(>body.signal-page){height:auto;min-height:100%;background:#0b0c0e;color
 body.signal-page{height:auto;min-height:100vh;overflow-x:clip;isolation:isolate;background:#0b0c0e;color:#fafafa;color-scheme:dark}
 
 /* Unified Darkroom remapping for Tailwind light-surface utilities across all 57 pages.
-   NEVER touch fullscreen [role="dialog"] overlays, .signal-preview color fields, or swatch chips. */
-.signal-page :is(main,section,article,aside,header,div,details,form,fieldset,table,thead,tbody,tr,th,td).bg-white:not([role="dialog"]):not([role="dialog"] *):not(.signal-preview):not(i),
-.signal-page .bg-white:not([role="dialog"]):not([role="dialog"] *):not(.signal-preview):not(i):not(button){background-color:#13151b!important;color:#fafafa}
-.signal-page .bg-white\/95:not([role="dialog"] *){background-color:rgba(19,21,27,.95)!important}
-.signal-page .bg-slate-50:not([role="dialog"] *),.signal-page .bg-slate-100:not([role="dialog"] *),.signal-page .bg-\[\#F6F8FB\]:not([role="dialog"] *){background-color:#1a1d25!important}
-.signal-page .hover\:bg-slate-50:hover:not([role="dialog"] *){background-color:#232734!important}
-.signal-page .bg-amber-50:not([role="dialog"] *){background-color:#241a0d!important}
-.signal-page .border-amber-200:not([role="dialog"] *),.signal-page .border-amber-300:not([role="dialog"] *){border-color:#78350f!important}
-.signal-page .bg-\[\#EDF5E9\]:not([role="dialog"] *),.signal-page .bg-\[\#F0F6ED\]:not([role="dialog"] *){background-color:#1e1712!important}
-.signal-page .border-\[\#A5BBA9\]:not([role="dialog"] *),.signal-page .border-\[\#C7DCC6\]:not([role="dialog"] *){border-color:#7c2d12!important}
-.signal-page .border-\[\#DCE3EA\]:not([role="dialog"] *),.signal-page .border-\[\#E2E8F0\]:not([role="dialog"] *),.signal-page .border-slate-200:not([role="dialog"] *){border-color:#242833!important}
-.signal-page .border-slate-300:not([role="dialog"] *),.signal-page .border-\[\#CBD5E1\]:not([role="dialog"] *){border-color:#323746!important}
+   NEVER touch fullscreen [role="dialog"] or .fixed optical test overlays (e.g., InputLagTest,
+   ContrastTest, BrightnessTest), .signal-preview color fields, or swatch chips. */
+.signal-page :is(main,section,article,aside,header,div,details,form,fieldset,table,thead,tbody,tr,th,td).bg-white:not([role="dialog"]):not([role="dialog"] *):not(.fixed):not(.fixed *):not(.signal-preview):not(i),
+.signal-page .bg-white:not([role="dialog"]):not([role="dialog"] *):not(.fixed):not(.fixed *):not(.signal-preview):not(i):not(button){background-color:#13151b!important;color:#fafafa}
+.signal-page .bg-white\/95:not([role="dialog"] *):not(.fixed):not(.fixed *){background-color:rgba(19,21,27,.95)!important}
+.signal-page .bg-slate-50:not([role="dialog"] *):not(.fixed):not(.fixed *),.signal-page .bg-slate-100:not([role="dialog"] *):not(.fixed):not(.fixed *),.signal-page .bg-\[\#F6F8FB\]:not([role="dialog"] *):not(.fixed):not(.fixed *){background-color:#1a1d25!important}
+.signal-page .hover\:bg-slate-50:hover:not([role="dialog"] *):not(.fixed):not(.fixed *){background-color:#232734!important}
+.signal-page .bg-amber-50:not([role="dialog"] *):not(.fixed):not(.fixed *){background-color:#241a0d!important}
+.signal-page .border-amber-200:not([role="dialog"] *):not(.fixed):not(.fixed *),.signal-page .border-amber-300:not([role="dialog"] *):not(.fixed):not(.fixed *){border-color:#78350f!important}
+.signal-page .bg-\[\#EDF5E9\]:not([role="dialog"] *):not(.fixed):not(.fixed *),.signal-page .bg-\[\#F0F6ED\]:not([role="dialog"] *):not(.fixed):not(.fixed *){background-color:#1e1712!important}
+.signal-page .border-\[\#A5BBA9\]:not([role="dialog"] *):not(.fixed):not(.fixed *),.signal-page .border-\[\#C7DCC6\]:not([role="dialog"] *):not(.fixed):not(.fixed *){border-color:#7c2d12!important}
+.signal-page .border-\[\#DCE3EA\]:not([role="dialog"] *):not(.fixed):not(.fixed *),.signal-page .border-\[\#E2E8F0\]:not([role="dialog"] *):not(.fixed):not(.fixed *),.signal-page .border-slate-200:not([role="dialog"] *):not(.fixed):not(.fixed *){border-color:#242833!important}
+.signal-page .border-slate-300:not([role="dialog"] *):not(.fixed):not(.fixed *),.signal-page .border-\[\#CBD5E1\]:not([role="dialog"] *):not(.fixed):not(.fixed *){border-color:#323746!important}
 
 /* Typography & ink harmonization on dark surfaces. */
-.signal-page :is(.text-slate-900,.text-slate-800,.text-\[\#101827\],.text-\[\#23452F\]):not([role="dialog"] *){color:#fafafa!important}
-.signal-page :is(.text-slate-700,.text-\[\#344256\]):not([role="dialog"] *){color:#d4d4d8!important}
-.signal-page :is(.text-slate-600,.text-slate-500,.text-\[\#475569\],.text-\[\#64748B\]):not([role="dialog"] *){color:#a1a1aa!important}
-.signal-page .text-\[\#28513B\]:not([role="dialog"] *){color:#fed7aa!important}
-.signal-page .text-\[\#31583F\]:not([role="dialog"] *){color:#fb923c!important}
-.signal-page .text-\[\#125CC9\]:not([role="dialog"] *){color:#fb923c!important}
-.signal-page .text-blue-700:not([role="dialog"] *){color:#fb923c!important}
-.signal-page .text-amber-900:not([role="dialog"] *),.signal-page .text-amber-800:not([role="dialog"] *){color:#fde68a!important}
-.signal-page .text-red-700:not([role="dialog"] *),.signal-page .text-red-800:not([role="dialog"] *){color:#fca5a5!important}
-.signal-page .border-\[\#31583F\]:not([role="dialog"] *){border-color:#ea580c!important}
-.signal-page .accent-\[\#31583F\]:not([role="dialog"] *){accent-color:#f97316!important}
+.signal-page :is(.text-slate-900,.text-slate-800,.text-\[\#101827\],.text-\[\#23452F\]):not([role="dialog"] *):not(.fixed):not(.fixed *){color:#fafafa!important}
+.signal-page :is(.text-slate-700,.text-\[\#344256\]):not([role="dialog"] *):not(.fixed):not(.fixed *){color:#d4d4d8!important}
+.signal-page :is(.text-slate-600,.text-slate-500,.text-\[\#475569\],.text-\[\#64748B\]):not([role="dialog"] *):not(.fixed):not(.fixed *){color:#a1a1aa!important}
+.signal-page .text-\[\#28513B\]:not([role="dialog"] *):not(.fixed):not(.fixed *){color:#fed7aa!important}
+.signal-page .text-\[\#31583F\]:not([role="dialog"] *):not(.fixed):not(.fixed *){color:#fb923c!important}
+.signal-page .text-\[\#125CC9\]:not([role="dialog"] *):not(.fixed):not(.fixed *){color:#fb923c!important}
+.signal-page .text-blue-700:not([role="dialog"] *):not(.fixed):not(.fixed *){color:#fb923c!important}
+.signal-page .text-amber-900:not([role="dialog"] *):not(.fixed):not(.fixed *),.signal-page .text-amber-800:not([role="dialog"] *):not(.fixed):not(.fixed *){color:#fde68a!important}
+.signal-page .text-red-700:not([role="dialog"] *):not(.fixed):not(.fixed *),.signal-page .text-red-800:not([role="dialog"] *):not(.fixed):not(.fixed *){color:#fca5a5!important}
+.signal-page .border-\[\#31583F\]:not([role="dialog"] *):not(.fixed):not(.fixed *){border-color:#ea580c!important}
+.signal-page .accent-\[\#31583F\]:not([role="dialog"] *):not(.fixed):not(.fixed *){accent-color:#f97316!important}
 .signal-page .focus-visible\:outline-\[\#125CC9\]:focus-visible{outline-color:#f97316!important}
 .signal-page .focus-visible\:ring-\[\#C5F277\]:focus-visible{--tw-ring-color:#f97316!important}
 
-/* Native dark form controls across all pages (outside fullscreen dialogs). */
-.signal-page :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),select,textarea):not([role="dialog"] *){background-color:#0b0c0e!important;color:#fafafa!important;border-color:#323746!important}
-.signal-page :is(input,textarea):not([role="dialog"] *)::placeholder{color:#71717a!important}
-.signal-page input[type="file"]:not([role="dialog"] *)::file-selector-button{background:#1b1e26;color:#fafafa;border:1px solid #323746;border-radius:8px;padding:6px 12px;margin-right:10px;cursor:pointer}
-.signal-page input[type="file"]:not([role="dialog"] *)::file-selector-button:hover{border-color:#f97316}
+/* Native dark form controls across all pages (outside fullscreen overlays). */
+.signal-page :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),select,textarea):not([role="dialog"] *):not(.fixed *){background-color:#0b0c0e!important;color:#fafafa!important;border-color:#323746!important}
+.signal-page :is(input,textarea):not([role="dialog"] *):not(.fixed *)::placeholder{color:#71717a!important}
+.signal-page input[type="file"]:not([role="dialog"] *):not(.fixed *)::file-selector-button{background:#1b1e26;color:#fafafa;border:1px solid #323746;border-radius:8px;padding:6px 12px;margin-right:10px;cursor:pointer}
+.signal-page input[type="file"]:not([role="dialog"] *):not(.fixed *)::file-selector-button:hover{border-color:#f97316}
 
 /* Unified Signal Orange primary buttons & darkroom secondary buttons. */
-.signal-page .bg-\[\#31583F\]:not([role="dialog"] *),
-.signal-page .bg-\[\#DDF58A\]:not([role="dialog"] *),
-.signal-page .bg-\[\#C5F277\]:not([role="dialog"] *){background-color:#f97316!important;color:#09090b!important;border-color:#f97316!important;font-weight:750}
-.signal-page .hover\:bg-\[\#244631\]:hover:not([role="dialog"] *),
-.signal-page .hover\:bg-\[\#E9FAB1\]:hover:not([role="dialog"] *),
-.signal-page .hover\:bg-\[\#D8FFA0\]:hover:not([role="dialog"] *){background-color:#fb923c!important;color:#09090b!important}
-.signal-page .border-\[\#DDF58A\]:not([role="dialog"] *),.signal-page .border-\[\#C5F277\]:not([role="dialog"] *){border-color:#f97316!important}
-.signal-page .text-\[\#C5F277\]:not([role="dialog"] *){color:#fb923c!important}
-.signal-page .bg-\[\#325541\]:not([role="dialog"] *){background-color:#ea580c!important;color:#fff!important}
-.signal-page .bg-\[\#125CC9\]:not([role="dialog"] *){background-color:#f97316!important;color:#09090b!important;font-weight:750}
-.signal-page .hover\:bg-\[\#0e4aa3\]:hover:not([role="dialog"] *){background-color:#fb923c!important}
-.signal-page button.bg-white:not([role="dialog"] *){background-color:#1b1e26!important;color:#fafafa!important;border-color:#323746!important}
-.signal-page button.bg-white:hover:not([role="dialog"] *){background-color:#252a35!important;border-color:#f97316!important}
+.signal-page .bg-\[\#31583F\]:not([role="dialog"] *):not(.fixed *),
+.signal-page .bg-\[\#DDF58A\]:not([role="dialog"] *):not(.fixed *),
+.signal-page .bg-\[\#C5F277\]:not([role="dialog"] *):not(.fixed *){background-color:#f97316!important;color:#09090b!important;border-color:#f97316!important;font-weight:750}
+.signal-page .hover\:bg-\[\#244631\]:hover:not([role="dialog"] *):not(.fixed *),
+.signal-page .hover\:bg-\[\#E9FAB1\]:hover:not([role="dialog"] *):not(.fixed *),
+.signal-page .hover\:bg-\[\#D8FFA0\]:hover:not([role="dialog"] *):not(.fixed *){background-color:#fb923c!important;color:#09090b!important}
+.signal-page .border-\[\#DDF58A\]:not([role="dialog"] *):not(.fixed *),.signal-page .border-\[\#C5F277\]:not([role="dialog"] *):not(.fixed *){border-color:#f97316!important}
+.signal-page .text-\[\#C5F277\]:not([role="dialog"] *):not(.fixed *){color:#fb923c!important}
+.signal-page .bg-\[\#325541\]:not([role="dialog"] *):not(.fixed *){background-color:#ea580c!important;color:#fff!important}
+.signal-page .bg-\[\#125CC9\]:not([role="dialog"] *):not(.fixed *){background-color:#f97316!important;color:#09090b!important;font-weight:750}
+.signal-page .hover\:bg-\[\#0e4aa3\]:hover:not([role="dialog"] *):not(.fixed *){background-color:#fb923c!important}
+.signal-page button.bg-white:not([role="dialog"] *):not(.fixed *){background-color:#1b1e26!important;color:#fafafa!important;border-color:#323746!important}
+.signal-page button.bg-white:hover:not([role="dialog"] *):not(.fixed *){background-color:#252a35!important;border-color:#f97316!important}
 .signal-page [data-testid="cadence-results"] polyline,.signal-page [data-testid="cadence-results"] line{stroke:#fb923c!important}
 
 /* Consistent elevation on major section cards. */
