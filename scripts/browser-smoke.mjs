@@ -671,20 +671,20 @@ await check('/image-retention-test',async page=>{
 });
 await check('/',async page=>{
  const body=await page.evaluate(()=>({surface:document.body.dataset.surface,bg:getComputedStyle(document.body).backgroundColor,ink:getComputedStyle(document.body).color}));
- if(body.surface!=='light'||body.bg!=='rgb(250, 249, 245)'||body.ink!=='rgb(32, 45, 38)')throw Error('Information page does not use light palette: '+JSON.stringify(body));
+ if(body.surface!=='light'||body.bg!=='rgb(242, 244, 247)'||body.ink!=='rgb(15, 23, 42)')throw Error('Information page does not use light palette: '+JSON.stringify(body));
  const extent=await page.evaluate(()=>({body:document.body.getBoundingClientRect().height,document:document.documentElement.scrollHeight}));
  if(extent.body<extent.document-5)throw Error('Light page body ends before full page content, exposing dark root: '+JSON.stringify(extent));
  const workspace=page.locator('.signal-launch');
  await workspace.waitFor();
  const bg=await workspace.evaluate(el=>getComputedStyle(el).backgroundColor);
- if(bg!=='rgb(255, 255, 255)')throw Error('Signal Strip launch panel is not white: '+bg);
+ if(bg!=='rgb(20, 22, 27)')throw Error('Darkroom launch bezel mismatch: '+bg);
  const root=await page.evaluate(()=>getComputedStyle(document.documentElement).backgroundColor);
- if(root!=='rgb(250, 249, 245)')throw Error('Report root background differs from Signal Strip surface: '+root);
+ if(root!=='rgb(242, 244, 247)')throw Error('Report root background differs from light editorial surface: '+root);
  await page.screenshot({path:'smoke-screenshots/site-home-desktop.png',fullPage:true});
 });
 await check('/pt-br',async page=>{
  const bg=await page.evaluate(()=>getComputedStyle(document.body).backgroundColor);
- if(bg!=='rgb(250, 249, 245)')throw Error('Brazilian information page uses an unexpected information surface');
+ if(bg!=='rgb(242, 244, 247)')throw Error('Brazilian information page uses an unexpected information surface');
  const extent=await page.evaluate(()=>({body:document.body.getBoundingClientRect().height,document:document.documentElement.scrollHeight}));
  if(extent.body<extent.document-5)throw Error('Brazilian page body ends before content: '+JSON.stringify(extent));
  await page.screenshot({path:'smoke-screenshots/site-pt-br-mobile.png',fullPage:true});
@@ -1237,12 +1237,12 @@ await check('/',async page=>{
 await check('/',async page=>{
  const root=page.locator('body.signal-page');
  const stageColor=await root.evaluate(el=>getComputedStyle(el).backgroundColor);
- if(stageColor!=='rgb(250, 249, 245)')throw Error('Signal Strip warm surface mismatch: '+stageColor);
+ if(stageColor!=='rgb(242, 244, 247)')throw Error('Light editorial surface mismatch: '+stageColor);
  await page.getByRole('button',{name:'Start full-screen inspection'}).waitFor();
  const label=await page.getByRole('combobox',{name:/Device/}).first().locator('..').evaluate(el=>({color:getComputedStyle(el).color,background:getComputedStyle(el.closest('.signal-launch')).backgroundColor}));
- if(label.color!=='rgb(32, 45, 38)'||label.background!=='rgb(255, 255, 255)')throw Error('Device label contrast mismatch: '+JSON.stringify(label));
+ if(label.color!=='rgb(250, 250, 250)'||label.background!=='rgb(20, 22, 27)')throw Error('Device label contrast mismatch: '+JSON.stringify(label));
  const action=await page.getByRole('button',{name:'Start full-screen inspection'}).evaluate(el=>({background:getComputedStyle(el).backgroundColor,color:getComputedStyle(el).color}));
- if(action.background!=='rgb(37, 77, 57)'||action.color!=='rgb(255, 255, 255)')throw Error('Signal Strip CTA token mismatch: '+JSON.stringify(action));
+ if(action.background!=='rgb(249, 115, 22)'||action.color!=='rgb(9, 9, 11)')throw Error('Signal Orange CTA token mismatch: '+JSON.stringify(action));
  await page.setViewportSize({width:360,height:780});
  if(await page.locator('.signal-palette button').count()!==8)throw Error('Eight actual preview controls required');
  const button=await page.getByRole('button',{name:'Start full-screen inspection'}).boundingBox();
@@ -1293,7 +1293,7 @@ await check('/screen-resolution-test',async page=>{
  if(await cards.count()!==3)throw Error('Three resolution panels expected');
  for(const card of await cards.all()){
   const x=await card.evaluate(el=>({bg:getComputedStyle(el).backgroundColor,fg:getComputedStyle(el).color}));
-  if(x.bg!=='rgb(255, 255, 255)'||x.fg!=='rgb(32, 45, 38)')
+  if(x.bg!=='rgb(255, 255, 255)'||x.fg!=='rgb(15, 23, 42)')
     throw Error('Resolution text/background contrast mismatch: '+JSON.stringify(x));
  }
  await page.setViewportSize({width:360,height:780});

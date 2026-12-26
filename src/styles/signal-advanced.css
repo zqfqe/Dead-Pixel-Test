@@ -1,44 +1,52 @@
-/* Signal Strip release: scoped styles for advanced. */
-.signal-page .signal-advanced-head{background:transparent!important;border:0!important;box-shadow:none!important;max-width:1160px;margin-inline:auto;padding:0!important;color:#202d26!important}
-.signal-page .signal-advanced-head h1,.signal-page .lab-specialist-hero h1{color:#202d26!important;font-size:clamp(30px,4.5vw,58px);line-height:1.08;letter-spacing:-.045em}
-.signal-page .signal-advanced-head>p,.signal-page .lab-specialist-hero>p:last-child{color:#57675d!important;line-height:1.55}
-.signal-page .signal-advanced-head>.ui-eyebrow,.signal-page .lab-specialist-hero>p:first-child{color:#57675d!important;font:700 11px/1.5 ui-monospace,monospace;letter-spacing:.08em}
-.signal-page .lab-specialist-hero{background:transparent!important;color:#202d26!important;border:0!important;box-shadow:none!important;padding:0!important}
-.signal-page .signal-advanced-workspace{min-width:0;color:#202d26}
-.signal-page .signal-advanced-workspace .lab-legacy-intro{background:white;border:1px solid #d9dfd5;border-radius:12px;padding:16px;display:grid;grid-template-columns:minmax(0,1fr) minmax(164px,auto);align-items:center;gap:10px}
-.signal-page .signal-advanced-workspace .lab-legacy-ready{margin:0;color:#57675d;gap:8px;flex-wrap:wrap}
-.signal-page .signal-advanced-workspace .lab-ready-dot{background:#254d39}
-.signal-page .signal-advanced-workspace .lab-legacy-mode{color:#57675d;margin:0;flex-basis:100%}
-.signal-page .signal-advanced-workspace .lab-legacy-start.ui-primary-button,.signal-page .signal-advanced-workspace>div>div>button.ui-primary-button{min-height:48px;background:#254d39!important;color:white!important;box-shadow:none!important;border-radius:8px!important}
-.signal-page .signal-advanced-workspace .lab-legacy-tips{grid-column:1/-1;border-color:#d9dfd5;margin-top:0}
-.signal-page .signal-advanced-workspace .lab-legacy-tips summary{color:#254d39!important}
-.signal-page .signal-advanced-workspace .lab-legacy-tips .group{background:#faf9f5!important;border:1px solid #d9dfd5!important;padding:16px;box-shadow:none!important;backdrop-filter:none}
-.signal-page .signal-advanced-workspace .lab-legacy-tips :is(h2,p,.text-neutral-400){color:#31483a!important}
-.signal-page .signal-advanced-workspace>div>div>p.text-neutral-300{color:#57675d!important}
-.signal-page #specialist-workbench,.signal-page #hdr-test{border-radius:12px;border-color:#d9dfd5}
-.signal-page .lab-workbench{--lab-workbench-border:#d9dfd5;--lab-workbench-muted:#57675d;color:#202d26}
-.signal-page .lab-workbench-stage{box-shadow:none;border-color:#d9dfd5}
-.signal-page .lab-workbench .lab-step-button{border-radius:8px}
-.signal-page .lab-workbench .lab-primary{background:#254d39!important;box-shadow:none;border-radius:8px}
-.signal-page .lab-workbench .lab-step-button[aria-pressed=true]{background:#edf2e9!important;border-color:#31583f!important}
-.signal-page .lab-workbench :is(input,select,textarea){border-color:#a3afa3;accent-color:#254d39}
-.signal-page .lab-workbench :is(button,input,select,textarea,summary):focus-visible,.signal-page .signal-advanced-workspace .lab-legacy-intro :is(button,summary):focus-visible{outline:3px solid #397cd7!important;outline-offset:3px}
-.signal-page .lab-workbench .lab-preview-caption{font:700 11px/1.5 ui-monospace,monospace;color:#57675d}
-.signal-page .signal-pattern-demo-settings .bg-neutral-900\/50,.signal-page .signal-cvd-sources>*{background:white!important;border:1px solid #d9dfd5!important;box-shadow:none!important;border-radius:12px;padding:20px}
-.signal-page .signal-pattern-demo-settings :is(.text-white,.text-neutral-400,.text-neutral-500,.text-neutral-600),.signal-page .signal-cvd :is(.lab-embedded-tool-intro h2,.lab-embedded-tool-intro p,.signal-cvd-sources h3,.signal-cvd-sources p){color:#31483a!important}
+/* Darkroom Console + Light Editorial Canvas: scoped advanced tool styles. */
+.signal-page .signal-advanced-head{background-color:#0b0c0e!important;background-image:radial-gradient(ellipse 75% 45% at 50% 0%,rgba(249,115,22,.12),transparent 68%),radial-gradient(rgba(255,255,255,.05) 1px,transparent 1px);background-size:100% 100%,24px 24px;border:1px solid #262a34!important;border-radius:20px!important;box-shadow:0 20px 50px rgba(15,23,42,.16)!important;max-width:1160px;margin-inline:auto;padding:30px 32px!important;color:#fafafa!important}
+.signal-page .signal-advanced-head h1,.signal-page .lab-specialist-hero h1{color:#fafafa!important;font-size:clamp(30px,4.5vw,56px);line-height:1.06;letter-spacing:-.045em}
+.signal-page .signal-advanced-head>p,.signal-page .lab-specialist-hero>p:last-child{color:#a1a1aa!important;line-height:1.55}
+.signal-page .signal-advanced-head>.ui-eyebrow,.signal-page .lab-specialist-hero>p:first-child{color:#fb923c!important;font:700 11px/1.5 ui-monospace,monospace;letter-spacing:.1em}
+.signal-page .lab-specialist-hero{background-color:#0b0c0e!important;background-image:radial-gradient(ellipse 75% 55% at 50% 0%,rgba(249,115,22,.14),transparent 70%),radial-gradient(rgba(255,255,255,.05) 1px,transparent 1px);background-size:100% 100%,24px 24px;color:#fafafa!important;border:1px solid #262a34!important;border-radius:20px!important;box-shadow:0 18px 44px rgba(15,23,42,.15)!important;padding:30px 34px!important}
+.signal-page .signal-advanced-workspace{min-width:0;color:#fafafa}
+.signal-page .signal-advanced-workspace .lab-legacy-intro{background:#14161b;border:1px solid #262a34;border-radius:16px;padding:18px;display:grid;grid-template-columns:minmax(0,1fr) minmax(164px,auto);align-items:center;gap:12px;color:#fafafa;box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 12px 28px rgba(0,0,0,.32)}
+.signal-page .signal-advanced-workspace .lab-legacy-ready{margin:0;color:#a1a1aa;gap:8px;flex-wrap:wrap}
+.signal-page .signal-advanced-workspace .lab-ready-dot{background:#f97316}
+.signal-page .signal-advanced-workspace .lab-legacy-mode{color:#a1a1aa;margin:0;flex-basis:100%}
+.signal-page .signal-advanced-workspace .lab-legacy-start.ui-primary-button,.signal-page .signal-advanced-workspace>div>div>button.ui-primary-button{min-height:48px;background:#f97316!important;color:#09090b!important;font-weight:800!important;box-shadow:0 4px 18px rgba(249,115,22,.3)!important;border-radius:10px!important}
+.signal-page .signal-advanced-workspace .lab-legacy-start.ui-primary-button:hover,.signal-page .signal-advanced-workspace>div>div>button.ui-primary-button:hover{background:#fb923c!important}
+.signal-page .signal-advanced-workspace .lab-legacy-tips{grid-column:1/-1;border-color:#262a34;margin-top:0}
+.signal-page .signal-advanced-workspace .lab-legacy-tips summary{color:#fb923c!important}
+.signal-page .signal-advanced-workspace .lab-legacy-tips .group{background:#0b0c0e!important;border:1px solid #262a34!important;padding:16px;box-shadow:none!important;backdrop-filter:none}
+.signal-page .signal-advanced-workspace .lab-legacy-tips :is(h2,p,.text-neutral-400){color:#d4d4d8!important}
+.signal-page .signal-advanced-workspace>div>div>p.text-neutral-300{color:#a1a1aa!important}
+.signal-page #specialist-workbench,.signal-page #hdr-test{border-radius:16px;border-color:rgba(15,23,42,.08);box-shadow:0 1px 2px rgba(15,23,42,.05),0 8px 24px rgba(15,23,42,.04)}
+.signal-page .lab-workbench{--lab-workbench-border:rgba(15,23,42,.1);--lab-workbench-muted:#475569;color:#0f172a}
+.signal-page .lab-workbench-stage{box-shadow:0 1px 2px rgba(15,23,42,.05),0 8px 24px rgba(15,23,42,.04);border-color:rgba(15,23,42,.08)}
+.signal-page .lab-workbench .lab-step-button{border-radius:10px}
+.signal-page .lab-workbench .lab-primary{background:#0f172a!important;color:#fff!important;box-shadow:0 1px 2px rgba(0,0,0,.14);border-radius:10px}
+.signal-page .lab-workbench .lab-step-button[aria-pressed=true]{background:#fff7ed!important;border-color:#ea580c!important}
+.signal-page .lab-workbench :is(input,select,textarea){border-color:#cbd5e1;accent-color:#ea580c}
+.signal-page .lab-workbench :is(button,input,select,textarea,summary):focus-visible,.signal-page .signal-advanced-workspace .lab-legacy-intro :is(button,summary):focus-visible{outline:3px solid #f97316!important;outline-offset:3px}
+.signal-page .lab-workbench .lab-preview-caption{font:700 11px/1.5 ui-monospace,monospace;color:#e4e4e7}
+.signal-page .signal-pattern-demo-settings .bg-neutral-900\/50,.signal-page .signal-cvd-sources>*{background:white!important;border:1px solid rgba(15,23,42,.09)!important;box-shadow:0 4px 14px rgba(0,0,0,.18)!important;border-radius:14px;padding:20px;color:#0f172a!important}
+.signal-page .signal-pattern-demo-settings :is(.text-white,.text-neutral-400,.text-neutral-500,.text-neutral-600),.signal-page .signal-cvd :is(.lab-embedded-tool-intro h2,.lab-embedded-tool-intro p,.signal-cvd-sources h3,.signal-cvd-sources p){color:#1e293b!important}
+.signal-page .signal-cvd .lab-embedded-tool-intro :is(h2,p){color:#fafafa!important}
 .signal-page .signal-pattern-demo-settings button{min-height:44px}
-.signal-page .signal-pattern-demo-settings input[type=range]{accent-color:#254d39;height:24px;background:#d9dfd5}
-.signal-page .signal-pattern-demo-settings .bg-red-900\/20{background:#fff4ef!important;color:#952b2b!important;border-color:#e6b9aa}
-.signal-page .signal-pattern-demo-settings .text-red-400,.signal-page .signal-pattern-demo-settings .text-red-200\/70{color:#952b2b!important}
-.signal-page .signal-cvd-sources label:focus-within{outline:3px solid #397cd7;outline-offset:3px}
-.signal-page .signal-cvd-controls{background:white;border-color:#d9dfd5}
-.signal-page .signal-cvd-controls button{min-height:44px}
-.signal-page .signal-cvd-controls button[aria-pressed=true]{background:#254d39;color:white}
-.signal-page .signal-cvd>.bg-amber-400\/5{background:#fff5e2;color:#74460b;border-color:#e5d6b0}
+.signal-page .signal-pattern-demo-settings input[type=range]{accent-color:#ea580c;height:24px;background:#e2e8f0}
+.signal-page .signal-pattern-demo-settings .bg-red-900\/20{background:#fef2f2!important;color:#b91c1c!important;border-color:#fecaca}
+.signal-page .signal-pattern-demo-settings .text-red-400,.signal-page .signal-pattern-demo-settings .text-red-200\/70{color:#b91c1c!important}
+.signal-page .signal-pattern-demo-settings .bg-blue-600\/20{background-color:#fff7ed!important;border-color:#ea580c!important;color:#9a3412!important}
+.signal-page .signal-pattern-demo-settings .text-blue-400{color:#c2410c!important}
+.signal-page .signal-cvd-sources .bg-blue-500\/10,.signal-page .signal-cvd .bg-blue-500\/10{background-color:#fff7ed!important;color:#c2410c!important}
+.signal-page .signal-cvd :is(.text-blue-500,.text-blue-400){color:#c2410c!important}
+.signal-page .signal-cvd .bg-blue-600{background-color:#ea580c!important;color:#fff!important}
+.signal-page .signal-cvd-sources label:focus-within{outline:3px solid #f97316;outline-offset:3px}
+.signal-page .signal-cvd-controls{background:white;border-color:rgba(15,23,42,.09);color:#0f172a}
+.signal-page .signal-cvd-controls button{min-height:44px;color:#0f172a}
+.signal-page .signal-cvd-controls button[aria-pressed=true]{background:#0f172a;color:white}
+.signal-page .signal-cvd>.bg-amber-400\/5{background:#2d1f0d;color:#fde68a;border-color:#78350f}
 @media(max-width:760px){
- .signal-page .signal-advanced-head h1,.signal-page .lab-specialist-hero h1{font-size:clamp(28px,8vw,38px)}
+ .signal-page .signal-advanced-head,.signal-page .lab-specialist-hero{padding:18px 16px!important;border-radius:16px!important}
+ .signal-page .signal-advanced-head h1,.signal-page .lab-specialist-hero h1{font-size:clamp(26px,7.5vw,36px)}
  .signal-page .signal-advanced-head>p,.signal-page .lab-specialist-hero>p:last-child{margin-block:8px 12px;font-size:14px}
- .signal-page .signal-advanced-workspace .lab-legacy-intro{grid-template-columns:1fr;padding:12px;gap:8px}
+ .signal-page .signal-advanced-workspace .lab-legacy-intro{grid-template-columns:1fr;padding:14px;gap:8px}
  .signal-page .lab-specialist-hero{margin-bottom:0}
  .signal-page .signal-cvd-sources>*{padding:14px}
  .signal-page .signal-cvd-sources .w-20{width:44px;height:44px;margin-bottom:8px}
