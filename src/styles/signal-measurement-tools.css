@@ -1,33 +1,36 @@
-/* Darkroom Console + Light Editorial Canvas: scoped measurement tool styles. */
-.signal-page .signal-legacy-measurement{color:#0f172a;max-width:1160px;margin-inline:auto;min-width:0}
-.signal-page .signal-legacy-measurement button[aria-haspopup="dialog"]{background:#fff!important;color:#0f172a!important;border:1px solid #cbd5e1!important;box-shadow:0 1px 2px rgba(15,23,42,.05)}
-.signal-page .signal-legacy-measurement button[aria-haspopup="dialog"]:hover{background:#f8fafc!important;border-color:#ea580c!important;color:#c2410c!important}
-.signal-page [role="dialog"][aria-label="Search tools"]{background:#14161b!important;border-color:#262a34!important}
-.signal-page .signal-legacy-measurement :is(.signal-ppi,.signal-ruler-setup){color:#0f172a;background:transparent}
+/* Unified Full-Site Darkroom Hardware Lab: scoped measurement tool styles. */
+.signal-page .signal-legacy-measurement{color:#fafafa;max-width:1120px;margin-inline:auto;min-width:0}
+.signal-page .signal-legacy-measurement button[aria-haspopup="dialog"]{background:#1a1d25!important;color:#fafafa!important;border:1px solid #323746!important;box-shadow:none}
+.signal-page .signal-legacy-measurement button[aria-haspopup="dialog"]:hover{background:#252a35!important;border-color:#f97316!important;color:#fb923c!important}
+.signal-page [role="dialog"][aria-label="Search tools"]{background:#13151b!important;border-color:#2a2e3b!important}
+.signal-page .signal-legacy-measurement :is(.signal-ppi,.signal-ruler-setup){color:#fafafa;background:transparent}
 .signal-page .signal-legacy-measurement .lab-embedded-tool-intro{margin-bottom:12px!important;align-items:flex-start;text-align:left}
-.signal-page .signal-legacy-measurement .lab-embedded-tool-intro h2{color:#0f172a!important}
-.signal-page .signal-legacy-measurement .lab-embedded-tool-intro p{color:#475569!important}
+.signal-page .signal-legacy-measurement .lab-embedded-tool-intro h2{color:#fafafa!important}
+.signal-page .signal-legacy-measurement .lab-embedded-tool-intro p{color:#a1a1aa!important}
 .signal-page .signal-ppi>div.grid{gap:16px}
-.signal-page .signal-ppi :is(.bg-neutral-900\/80,.bg-neutral-900\/50,.bg-black,.bg-gradient-to-br){background:#fff!important;border-color:rgba(15,23,42,.08)!important;box-shadow:0 1px 2px rgba(15,23,42,.05),0 8px 24px rgba(15,23,42,.04)!important;backdrop-filter:none}
-.signal-page .signal-ppi :is(.text-white,.text-neutral-300,.text-neutral-400,.text-neutral-500,.text-neutral-600,.text-blue-400,.text-purple-400){color:#1e293b!important}
-.signal-page .signal-ppi input[type=number]{background:#f8fafc!important;border-color:#cbd5e1!important;color:#0f172a!important;min-height:44px}
-.signal-page .signal-ppi button{min-height:44px;border-color:rgba(15,23,42,.12)!important}
-.signal-page .signal-ppi button.bg-neutral-800{background:#0f172a!important;color:#fff!important}
-.signal-page .signal-ppi .signal-ppi-presets summary{cursor:pointer;min-height:44px;align-content:center;color:#c2410c!important}
+.signal-page .signal-ppi :is(.bg-neutral-900\/80,.bg-neutral-900\/50,.bg-black,.bg-gradient-to-br){background:#13151b!important;border-color:#242833!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 12px 32px rgba(0,0,0,.28)!important;backdrop-filter:none}
+.signal-page .signal-ppi :is(.text-white,.text-neutral-200,.text-neutral-300){color:#fafafa!important}
+.signal-page .signal-ppi :is(.text-neutral-400,.text-neutral-500,.text-neutral-600){color:#a1a1aa!important}
+.signal-page .signal-ppi :is(.text-blue-400,.text-purple-400){color:#fb923c!important}
+.signal-page .signal-ppi input[type=number]{background:#0b0c0e!important;border-color:#323746!important;color:#fafafa!important;min-height:44px}
+.signal-page .signal-ppi button{min-height:44px;border-color:#323746!important;color:#fafafa}
+.signal-page .signal-ppi button.bg-neutral-800{background:#f97316!important;color:#09090b!important;font-weight:750;border-color:#f97316!important}
+.signal-page .signal-ppi .signal-ppi-presets summary{cursor:pointer;min-height:44px;align-content:center;color:#fb923c!important}
 .signal-page .signal-ppi .signal-ppi-presets[open] summary{margin-bottom:12px}
-.signal-page .signal-ppi [data-testid=signal-ppi-result]{color:#c2410c!important;font-variant-numeric:tabular-nums}
+.signal-page .signal-ppi [data-testid=signal-ppi-result]{color:#fb923c!important;font-variant-numeric:tabular-nums}
 .signal-page .signal-ppi .blur-3xl{display:none}
-.signal-page .signal-ppi .border-white\/30{border-color:#cbd5e1!important;background:#f1f5f9!important}
-.signal-page .signal-ppi [role=status]{color:#b91c1c!important;background:#fef2f2!important}
+.signal-page .signal-ppi .border-white\/30{border-color:#3f4452!important;background:#1a1d25!important}
+.signal-page .signal-ppi [role=status]{color:#fca5a5!important;background:#281414!important}
 .signal-page .signal-legacy-measurement [data-tool-workspace]>.bg-black:has(.signal-ruler-setup){background:transparent!important}
 .signal-page .signal-ruler-flow{width:100%;padding:12px 0}
-.signal-page .signal-ruler-panel{background:white;border-color:rgba(15,23,42,.08);color:#0f172a;box-shadow:0 1px 2px rgba(15,23,42,.05),0 8px 24px rgba(15,23,42,.04)}
+.signal-page .signal-ruler-panel{background:#13151b!important;border-color:#242833!important;color:#fafafa!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 12px 32px rgba(0,0,0,.28)}
 .signal-page .signal-ruler-panel [data-testid=ruler-calibration-area]{margin-bottom:22px}
-.signal-page .signal-ruler-panel [data-testid=ruler-reference-card]{background:#0f172a!important;box-shadow:none}
-.signal-page .signal-ruler-panel .border-dashed{border-color:#cbd5e1!important}
-.signal-page .signal-ruler-panel .text-neutral-400{color:#475569!important}
-.signal-page .signal-ruler-panel input[type=range]{accent-color:#ea580c;background:#e2e8f0!important;height:24px}
-.signal-page .signal-ruler-start{min-height:48px;background:#0f172a!important;color:#fff!important;max-width:100%;justify-content:center}
+.signal-page .signal-ruler-panel [data-testid=ruler-reference-card]{background:#0b0c0e!important;border:1px solid #3f4452!important;box-shadow:none}
+.signal-page .signal-ruler-panel .border-dashed{border-color:#323746!important}
+.signal-page .signal-ruler-panel .text-neutral-400{color:#a1a1aa!important}
+.signal-page .signal-ruler-panel input[type=range]{accent-color:#f97316;background:#2a2e3b!important;height:24px}
+.signal-page .signal-ruler-start{min-height:48px;background:#f97316!important;color:#09090b!important;font-weight:800;max-width:100%;justify-content:center}
+.signal-page .signal-ruler-start:hover{background:#fb923c!important}
 .signal-page .signal-legacy-measurement :is(input,button,summary):focus-visible{outline:3px solid #f97316!important;outline-offset:3px}
 .signal-page .signal-specialist .signal-pattern-controls{margin-block:0 12px}
 @media(max-width:760px){

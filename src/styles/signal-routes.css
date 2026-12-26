@@ -1,17 +1,17 @@
-/* Darkroom Console + Light Editorial Canvas: scoped route styles. */
-html:has(>body[data-surface=light].signal-page){background:#f2f4f7;color:#0f172a;height:auto}
-body[data-surface=light].signal-page{background:#f2f4f7;color:#0f172a;height:auto;min-height:100vh}
+/* Unified Full-Site Darkroom Hardware Lab: scoped route styles. */
+html:has(>body[data-surface=light].signal-page){background:#0b0c0e;color:#fafafa;color-scheme:dark;height:auto}
+body[data-surface=light].signal-page{background:#0b0c0e;color:#fafafa;color-scheme:dark;height:auto;min-height:100vh}
 
 /* Darkroom sticky top navigation bar. */
-.signal-page .ui-topbar{background:rgba(11,12,14,.95)!important;border-color:#1f2229!important;box-shadow:0 4px 20px rgba(0,0,0,.18);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.signal-page .ui-topbar{background:rgba(11,12,14,.92)!important;border-color:#1f2229!important;box-shadow:0 4px 20px rgba(0,0,0,.28);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
 .signal-page .ui-topbar .ui-brand{color:#fafafa!important}
 .signal-page .ui-topbar .ui-brand img{background:#16181e;border:1px solid #2b2f3a;padding:3px;border-radius:8px;width:32px;height:32px}
-.signal-page .ui-topbar .ui-main-nav,.signal-page .ui-topbar .ui-language-switch{border-color:#262a34!important}
+.signal-page .ui-topbar .ui-main-nav,.signal-page .ui-topbar .ui-language-switch{border-color:#242833!important}
 .signal-page .ui-topbar .ui-nav-link,.signal-page .ui-topbar .ui-lang-link{color:#a1a1aa!important}
-.signal-page .ui-topbar .ui-nav-link:hover,.signal-page .ui-topbar .ui-nav-link[aria-current=page],.signal-page .ui-topbar .ui-lang-link:hover{background:#1c1f26!important;color:#ffffff!important}
+.signal-page .ui-topbar .ui-nav-link:hover,.signal-page .ui-topbar .ui-nav-link[aria-current=page],.signal-page .ui-topbar .ui-lang-link:hover{background:#1c1f26!important;color:#fafafa!important}
 .signal-page .ui-topbar .ui-lang-current{background:#f97316!important;color:#09090b!important;font-weight:800}
 
-.signal-page .ui-site-main{max-width:1240px;padding-top:0}
+.signal-page .ui-site-main{max-width:1184px;padding-top:0}
 .signal-page .signal-home .signal-intro{padding-top:34px}
 .signal-page .signal-workbench-context{display:flex;align-items:baseline;gap:8px 14px;flex-wrap:wrap;margin:14px 0 6px}
 .signal-page .signal-workbench-context h2{font-size:16px;font-weight:740;color:#fafafa}
@@ -19,16 +19,16 @@ body[data-surface=light].signal-page{background:#f2f4f7;color:#0f172a;height:aut
 .signal-page .signal-guide-link{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:650;font-size:13px;color:#fb923c;text-decoration:underline;text-underline-offset:3px}
 .signal-page .signal-guide-link:hover{color:#fdba74}
 
-/* Darkroom console card for SEO landing pages (laptop, phone, fixer, lines, retention, contrast, pt-BR). */
-.signal-page .signal-route-head{max-width:1040px;margin:0 auto;background-color:#0b0c0e;background-image:radial-gradient(ellipse 75% 48% at 50% 0%,rgba(249,115,22,.13),transparent 68%),radial-gradient(rgba(255,255,255,.055) 1px,transparent 1px);background-size:100% 100%,24px 24px;border:1px solid #262a34;border-radius:22px;padding:32px 34px 26px;color:#fafafa;box-shadow:0 20px 50px rgba(15,23,42,.16)}
+/* Darkroom console card for SEO landing pages (aligned cleanly to main rail). */
+.signal-page .signal-route-head{max-width:1120px;margin:0 auto;background-color:#101217;background-image:radial-gradient(ellipse 75% 48% at 50% 0%,rgba(249,115,22,.12),transparent 68%),radial-gradient(rgba(255,255,255,.045) 1px,transparent 1px);background-size:100% 100%,24px 24px;border:1px solid #242833;border-radius:20px;padding:32px 34px 28px;color:#fafafa;box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 18px 44px rgba(0,0,0,.35)}
 .signal-page .signal-route-head>.ui-eyebrow{color:#fb923c!important;font:700 11px/1.5 ui-monospace,monospace;letter-spacing:.1em}
 .signal-page .signal-route-head>.ui-eyebrow .ui-status-dot{background:#f97316}
-.signal-page .signal-route-head>h1{font-size:clamp(34px,4.5vw,60px);line-height:1.06;letter-spacing:-.05em;color:#fafafa}
+.signal-page .signal-route-head>h1{font-size:clamp(34px,4.5vw,58px);line-height:1.06;letter-spacing:-.05em;color:#fafafa}
 .signal-page .signal-route-head>p:not(.ui-eyebrow){font-size:15px;line-height:1.55;color:#a1a1aa!important;margin-block:12px 20px}
-.signal-page .ui-breadcrumb{margin:18px auto;max-width:1040px;font-size:12px}
+.signal-page .ui-breadcrumb{margin:18px auto;max-width:1120px;font-size:12px}
 .signal-page .signal-home .signal-workbench,.signal-page .signal-route-head{min-width:0}
-.signal-page .signal-evidence button{padding-inline:12px;border-color:#343946!important}
-.signal-page .signal-evidence button:hover{background:#282d38}
+.signal-page .signal-evidence button{padding-inline:12px;border-color:#323746!important}
+.signal-page .signal-evidence button:hover{background:#252a35}
 .signal-page .signal-evidence .text-neutral-300{color:#a1a1aa!important}
 .signal-page .signal-evidence :is(button,input,select,textarea,summary):focus-visible{outline-color:#f97316!important}
 
@@ -50,7 +50,7 @@ body[data-surface=light].signal-page{background:#f2f4f7;color:#0f172a;height:aut
 .signal-page .signal-specialist .signal-preview{height:clamp(180px,26vw,300px)}
 .signal-page .signal-pattern-controls{display:grid;grid-template-columns:minmax(0,1fr) 48px 48px;align-items:end;gap:8px;margin-top:14px}
 .signal-page .signal-pattern-controls label{display:grid;gap:4px;font-size:13px;font-weight:650;min-width:0;color:#fafafa}
-.signal-page .signal-pattern-controls select{width:100%;min-width:0;height:48px;padding:0 10px;color:#fafafa;background:#0b0c0e;border:1px solid #343946;border-radius:10px}
-.signal-page .signal-pattern-controls button{min-height:48px;font-size:20px;border:1px solid #343946;background:#1b1e26;border-radius:10px;color:#fafafa}
-.signal-page .signal-pattern-controls button:hover{background:#252a35;border-color:#525866}
+.signal-page .signal-pattern-controls select{width:100%;min-width:0;height:48px;padding:0 10px;color:#fafafa;background:#0b0c0e;border:1px solid #323746;border-radius:10px}
+.signal-page .signal-pattern-controls button{min-height:48px;font-size:20px;border:1px solid #323746;background:#1a1d25;border-radius:10px;color:#fafafa}
+.signal-page .signal-pattern-controls button:hover{background:#252a35;border-color:#f97316}
 @media(max-width:760px){.signal-page .signal-specialist .signal-preview{height:140px}.signal-page .signal-pattern-controls{grid-template-columns:minmax(0,1fr) 44px 44px;gap:6px}}
