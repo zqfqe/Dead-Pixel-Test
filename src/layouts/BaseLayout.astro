@@ -98,21 +98,39 @@ const languageFallback=!matchedLocalePair;
     <div id="guided-inspection-return" hidden class="mx-auto max-w-7xl px-4 pt-3">
       <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#A5BBA9] bg-[#EDF5E9] p-3 text-[#23452F]">
         <p class="text-sm font-medium">Guided device inspection · complete the test, then record your observation.</p>
-        <a id="guided-inspection-return-link" class="inline-flex min-h-11 items-center rounded-lg bg-[#31583F] px-4 py-2 text-sm font-semibold text-white" href="/#device-inspection">Return to inspection</a>
+        <div class="flex flex-wrap items-center gap-2">
+          <a id="guided-inspection-return-link" class="inline-flex min-h-11 items-center rounded-lg bg-[#31583F] px-4 py-2 text-sm font-semibold text-white" href="/#device-inspection">Return to inspection</a>
+          <a id="guided-inspection-next-link" hidden class="inline-flex min-h-11 items-center rounded-lg border border-[#31583F] bg-white px-4 py-2 text-sm font-semibold text-[#23452F]" href="/">Next test →</a>
+        </div>
       </div>
     </div>
     <script>
       const revealGuidedReturn=()=>{
         const banner=document.getElementById('guided-inspection-return');
         const link=document.getElementById('guided-inspection-return-link') as HTMLAnchorElement|null;
+        const nextLink=document.getElementById('guided-inspection-next-link') as HTMLAnchorElement|null;
         if(!banner||!link)return;
         banner.hidden=true;
+        if(nextLink)nextLink.hidden=true;
         try{
           const id=new URLSearchParams(location.search).get('inspection');
           if(!id||!/^[a-zA-Z0-9-]{1,64}$/.test(id))return;
           const pending=JSON.parse(sessionStorage.getItem('deadpixeltest-inspections-v1:guided')||'null');
           if(pending?.session?.id!==id)return;
-          link.href='/?resumeInspection='+encodeURIComponent(id)+'#device-inspection';
+          const allowedReturns=['/','/used-device-check'];
+          const safeReturn=allowedReturns.includes(pending?.returnPath)?pending.returnPath:'/';
+          link.href=safeReturn+'?resumeInspection='+encodeURIComponent(id)+'#device-inspection';
+          const nextPath=typeof pending?.nextStep?.path==='string'?pending.nextStep.path:'';
+          const nextLabel=typeof pending?.nextStep?.label==='string'?pending.nextStep.label:'';
+          if(nextLink&&nextPath.startsWith('/')&&!nextPath.startsWith('//')&&nextLabel){
+            const targetUrl=new URL(nextPath,location.origin);
+            if(targetUrl.origin===location.origin&&targetUrl.pathname!==location.pathname){
+              targetUrl.searchParams.set('inspection',id);
+              nextLink.href=targetUrl.pathname+targetUrl.search+targetUrl.hash;
+              nextLink.textContent='Next test: '+nextLabel+' →';
+              nextLink.hidden=false;
+            }
+          }
           banner.hidden=false;
         }catch{}
       };

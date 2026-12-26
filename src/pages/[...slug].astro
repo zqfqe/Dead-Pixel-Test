@@ -23,12 +23,21 @@ const additionalPaths=['/tests/dead-pixel','/about','/contact','/privacy-policy'
   ...BLOG_POSTS.map(post=>'/blog/'+post.slug)];
 const pagePaths=[...new Set([...oldPaths,...additionalPaths,...SEO_LANDING_PAGES.filter(p=>p.path!=='/').map(p=>p.path)])];
 export function getStaticPaths() {
- const allPaths=[...new Set([
+ const dedicatedRoutes=new Set(['/','/monitor-color-calibration','/oled-screen-test','/hdr-test','/display-size-planner','/used-device-check','/bluetooth-delay-test','/hear-myself']);
+ const norm=(p:string)=>p==='/'?'/':p.replace(/\/+$/,'');
+ const seen=new Set<string>();
+ const allPaths:string[]=[];
+ for(const path of [
    ...MENU_ITEMS.filter(item=>!item.isHeader && item.path && item.path!=='/' && item.path.startsWith('/')).map(item=>item.path),
    '/tests/dead-pixel','/about','/contact','/privacy-policy','/terms-of-service',
    ...BLOG_POSTS.map(post=>'/blog/'+post.slug),
    ...SEO_LANDING_PAGES.filter(p=>p.path!=='/').map(p=>p.path)
- ])];
+ ]){
+   const key=norm(path);
+   if(dedicatedRoutes.has(key)||seen.has(key))continue;
+   seen.add(key);
+   allPaths.push(path);
+ }
  return allPaths.map(path=>({params:{slug:path.split('/').filter(Boolean).join('/')},props:{routePath:path}}));
 }
 const {routePath} = Astro.props;
@@ -288,6 +297,8 @@ const legacySeoGuides: Record<string,{seoTitle:string;heading:string;intro:strin
     "steps": [
       "Open the test on a touch-capable device.",
       "Tap or drag across different parts of the test area.",
+      "For hands-off ghost touch observation, switch to Event observation, place the phone flat without touching it for 30–60 seconds, and watch for unexpected event counts.",
+      "On iPhone Safari (no web Fullscreen API), swipe gently near screen edges to avoid back/forward gestures, or use Share → Add to Home Screen for a standalone check.",
       "Try simultaneous touches if the device and browser support them.",
       "Compare the same area in another app if input appears absent."
     ],

@@ -1,7 +1,7 @@
 // Session-scoped, opt-in evidence. Never infer a hardware pass or reuse unrelated tests.
 export type InspectionEvidence={key:string;summary:string;at:string;observation?:'clear'|'issue'|'na'};
 const prefix='deadpixeltest-inspection-evidence-v1:';
-const keys=['pixels','burn','refresh','motion','uniformity','color','touch','resolution','hdr','calibration'];
+const keys=['pixels','burn','refresh','motion','uniformity','color','touch','resolution','hdr','calibration','webcam','speaker','mic','bluetooth-delay','keyboard','controller'];
 export function inspectionId():string|null{
  if(typeof window==='undefined')return null;
  const id=new URLSearchParams(window.location.search).get('inspection');

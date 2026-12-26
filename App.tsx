@@ -105,7 +105,8 @@ const staticDocumentPaths=new Set([
  ...MENU_ITEMS.filter(item=>!item.isHeader&&item.path.startsWith('/')).map(item=>normalizeDocumentPath(item.path)),
  ...SEO_LANDING_PAGES.map(page=>normalizeDocumentPath(page.path)),
  ...BLOG_POSTS.map(post=>'/blog/'+post.slug),
- '/tests/dead-pixel','/about','/contact','/privacy-policy','/terms-of-service'
+ '/tests/dead-pixel','/about','/contact','/privacy-policy','/terms-of-service',
+ '/used-device-check','/bluetooth-delay-test','/hear-myself'
 ]);
 const AstroDocumentNavigation:React.FC=()=>{
  const route=useLocation();

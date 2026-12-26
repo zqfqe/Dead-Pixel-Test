@@ -16,17 +16,18 @@ if(configuredSiteUrl){
 }
 
 const escapeXml=(text:string)=>text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-const canonical=(path:string)=>origin+(path==='/'?'/':path.replace(/\/+$/,''));
+const normalizePath=(path:string)=>path==='/'?'/':path.replace(/\/+$/,'');
+const canonical=(path:string)=>origin+normalizePath(path);
 const allPaths=new Set<string>();
 if(origin){
- const staticPaths=['/about','/contact','/privacy-policy','/terms-of-service','/monitor-color-calibration','/oled-screen-test','/hdr-test','/display-size-planner'];
+ const staticPaths=['/about','/contact','/privacy-policy','/terms-of-service','/monitor-color-calibration','/oled-screen-test','/hdr-test','/display-size-planner','/used-device-check','/bluetooth-delay-test','/hear-myself'];
  for(const item of MENU_ITEMS){
-  if(!item.isHeader&&item.path.startsWith('/'))allPaths.add(item.path);
+  if(!item.isHeader&&item.path.startsWith('/'))allPaths.add(normalizePath(item.path));
  }
- for(const page of SEO_LANDING_PAGES)if(page.indexable)allPaths.add(page.path);
- for(const page of SEO_LANDING_PAGES)if(!page.indexable)allPaths.delete(page.path);
+ for(const page of SEO_LANDING_PAGES)if(page.indexable)allPaths.add(normalizePath(page.path));
+ for(const page of SEO_LANDING_PAGES)if(!page.indexable)allPaths.delete(normalizePath(page.path));
  for(const post of BLOG_POSTS)allPaths.add('/blog/'+post.slug);
- for(const path of staticPaths)allPaths.add(path);
+ for(const path of staticPaths)allPaths.add(normalizePath(path));
  allPaths.add('/');
  // The old hash/client test route is not a separate index target.
  allPaths.delete('/tests/dead-pixel');

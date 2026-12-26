@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Volume2, Play, Pause, Headphones, Radio, Mic2, AlertTriangle, Speaker, Waves, Info, Music, Activity, HelpCircle } from 'lucide-react';
 import { SEO } from '../common/SEO';
+import { attachEvidence, inspectionId } from '../../data/inspectionEvidence';
 
 type TestMode = 'stereo' | 'phase' | 'sweep';
 
@@ -18,6 +19,11 @@ const SpeakerTest: React.FC = () => {
   const sweepIntervalRef = useRef<number | undefined>(undefined);
   const [audioError,setAudioError] = useState<string | null>(null);
   const [phaseDirection,setPhaseDirection] = useState<'in'|'out'|null>(null);
+  const [balance, setBalance] = useState(0);
+  const [isBalancePlaying, setIsBalancePlaying] = useState(false);
+  const [evidenceNotice, setEvidenceNotice] = useState('');
+  const [hasInspection, setHasInspection] = useState(false);
+  useEffect(() => { setHasInspection(Boolean(inspectionId())); }, []);
 
   const initAudio = (): AudioContext | null => {
     try {
@@ -49,8 +55,51 @@ const SpeakerTest: React.FC = () => {
   const stopAudio=()=>{
     stopNodes();
     setIsPlaying(false);
+    setIsBalancePlaying(false);
     setFrequency(0);
     setPhaseDirection(null);
+  };
+
+  const toggleBalanceTone = () => {
+    if (isBalancePlaying) {
+      stopAudio();
+      return;
+    }
+    stopAudio();
+    const ctx = initAudio();
+    if (!ctx) return;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    const panner = ctx.createStereoPanner();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(330, ctx.currentTime);
+    panner.pan.value = balance;
+    gain.gain.setValueAtTime(0, ctx.currentTime);
+    gain.gain.linearRampToValueAtTime(0.06, ctx.currentTime + 0.05);
+    osc.connect(gain);
+    gain.connect(panner);
+    panner.connect(ctx.destination);
+    oscillatorRef.current = osc;
+    gainNodeRef.current = gain;
+    pannerRef.current = panner;
+    osc.onended = () => {
+      if (oscillatorRef.current !== osc) return;
+      oscillatorRef.current = null; gainNodeRef.current = null; pannerRef.current = null;
+      osc.disconnect(); gain.disconnect(); panner.disconnect();
+      setIsPlaying(false);
+      setIsBalancePlaying(false);
+    };
+    osc.start();
+    setIsPlaying(true);
+    setIsBalancePlaying(true);
+  };
+
+  const handleBalanceChange = (value: number) => {
+    const clamped = Math.max(-1, Math.min(1, value));
+    setBalance(clamped);
+    if (pannerRef.current && isBalancePlaying) {
+      pannerRef.current.pan.value = clamped;
+    }
   };
 
   // --- TEST 1: STEREO CHECK ---
@@ -315,6 +364,56 @@ const SpeakerTest: React.FC = () => {
                    <div className="bg-neutral-900/80 px-6 py-3 rounded-full text-neutral-400 text-sm border border-white/10">
                       Click speakers to verify spatial positioning.
                    </div>
+
+                   <div className="mt-8 w-full max-w-md rounded-2xl border border-white/10 bg-neutral-900/60 p-5 text-left">
+                      <div className="flex items-center justify-between gap-2 mb-3">
+                         <label htmlFor="speaker-balance-slider" className="text-sm font-bold text-white">Headphone / Speaker Balance</label>
+                         <span className="font-mono text-xs text-purple-300 tabular-nums">
+                            {balance === 0 ? 'Center (0.0)' : balance < 0 ? `Left ${Math.round(Math.abs(balance) * 100)}%` : `Right ${Math.round(balance * 100)}%`}
+                         </span>
+                      </div>
+                      <input
+                         id="speaker-balance-slider"
+                         type="range"
+                         min="-1"
+                         max="1"
+                         step="0.1"
+                         value={balance}
+                         onChange={(e) => handleBalanceChange(parseFloat(e.target.value))}
+                         className="w-full accent-purple-500 h-2 bg-neutral-800 rounded-lg appearance-none cursor-pointer"
+                      />
+                      <div className="flex justify-between text-[11px] text-neutral-400 mt-1 mb-4">
+                         <span>L (-1.0)</span>
+                         <span>Center</span>
+                         <span>R (+1.0)</span>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-2">
+                         <button
+                            type="button"
+                            onClick={toggleBalanceTone}
+                            className={`flex min-h-[44px] items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-colors ${isBalancePlaying ? 'bg-red-600 text-white hover:bg-red-500' : 'bg-purple-600 text-white hover:bg-purple-500'}`}
+                         >
+                            {isBalancePlaying ? <Pause size={16} /> : <Play size={16} />}
+                            {isBalancePlaying ? 'Stop Tone' : 'Start Balance Tone'}
+                         </button>
+                         <button
+                            type="button"
+                            onClick={() => handleBalanceChange(0)}
+                            className="min-h-[44px] rounded-lg border border-white/15 px-3 py-2 text-xs font-semibold text-neutral-300 hover:bg-white/10"
+                         >
+                            Center
+                         </button>
+                      </div>
+                   </div>
+
+                   <div className="mt-6 w-full max-w-md rounded-xl border border-white/10 bg-neutral-900/40 p-4 text-left text-xs leading-6 text-neutral-300">
+                      <p className="font-semibold text-white mb-1">Headphone quick check</p>
+                      <p>If both sides sound identical during Left or Right playback, check whether Mono Audio is enabled in your OS accessibility settings or whether the headset plug is only partially seated.</p>
+                      <p className="mt-2 flex flex-wrap gap-3">
+                         <a href="/hear-myself" className="text-purple-300 underline hover:text-white">Test microphone &amp; hear myself</a>
+                         <a href="/bluetooth-delay-test" className="text-purple-300 underline hover:text-white">Check Bluetooth audio delay</a>
+                      </p>
+                   </div>
                </div>
            )}
 
@@ -393,7 +492,22 @@ const SpeakerTest: React.FC = () => {
 
         </div>
 
-
+        {hasInspection && (
+          <div className="mt-6 rounded-xl border border-white/15 bg-neutral-900/60 p-4 flex flex-wrap items-center justify-between gap-3">
+            <p className="text-xs text-neutral-300">Attach a manual note of this speaker/headphone check to your active inspection session.</p>
+            <button
+              type="button"
+              onClick={() => {
+                const ok = attachEvidence('speaker', `Stereo/headphone test opened (mode: ${activeTest}; balance: ${balance.toFixed(1)}). Manual listening observation required.`);
+                setEvidenceNotice(ok ? 'Attached to inspection.' : 'Could not attach evidence.');
+              }}
+              className="min-h-[44px] rounded-lg border border-white/30 px-4 py-2 text-xs font-semibold text-white hover:bg-white/10"
+            >
+              Attach to inspection
+            </button>
+            {evidenceNotice && <p role="status" className="w-full text-xs text-emerald-300">{evidenceNotice}</p>}
+          </div>
+        )}
 
       </div>
     </>

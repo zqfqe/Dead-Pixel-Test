@@ -1,0 +1,106 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import contentDates from '../../data/contentDates.json';
+import MicMonitorTest from '../../components/tools/MicMonitorTest';
+
+const preview = process.env.CF_PAGES === '1' && !!process.env.CF_PAGES_BRANCH && process.env.CF_PAGES_BRANCH !== 'main';
+const origin = !preview && import.meta.env.PUBLIC_SITE_URL ? new URL(import.meta.env.PUBLIC_SITE_URL).origin : undefined;
+const path = '/hear-myself';
+const title = 'Hear Myself & Online Microphone Test – Live Mic Monitor | DeadPixelTest';
+const description = 'Test your microphone locally with real-time headphone monitoring, input level meter, waveform, and local playback. Includes feedback protection and browser permission fixes.';
+const modifiedDate = contentDates.modified[path] || '2026-12-26';
+const identity = origin
+  ? { '@type': 'Organization', name: 'DeadPixelTest', '@id': origin + '/#organization', url: origin + '/' }
+  : { '@type': 'Organization', name: 'DeadPixelTest' };
+const url = origin ? origin + path : undefined;
+const schema = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebPage',
+      name: title,
+      description,
+      inLanguage: 'en',
+      author: identity,
+      publisher: identity,
+      dateModified: modifiedDate,
+      citation: 'https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getUserMedia',
+      ...(url ? { url, '@id': url + '#webpage', isPartOf: { '@id': origin + '/#website' }, mainEntity: { '@id': url + '#application' } } : {}),
+    },
+    {
+      '@type': 'WebApplication',
+      name: 'Hear Myself & Microphone Monitor',
+      description,
+      inLanguage: 'en',
+      creator: identity,
+      applicationCategory: 'UtilitiesApplication',
+      operatingSystem: 'Web Browser',
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+      ...(url ? { url, '@id': url + '#application' } : {}),
+    },
+    ...(url
+      ? [{
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Home', item: origin + '/' },
+            { '@type': 'ListItem', position: 2, name: 'Hear Myself & Mic Test', item: url },
+          ],
+        }]
+      : []),
+  ],
+};
+---
+<BaseLayout title={title} description={description} canonicalPath={path} schema={schema} signal>
+  <main id="main-content" tabindex="-1" class="ui-site-main max-w-6xl mx-auto px-4 pt-7 md:px-8 md:pt-10">
+    <nav aria-label="Breadcrumb" class="ui-breadcrumb mb-7">
+      <a href="/">Home</a><span aria-hidden="true">/</span><span aria-current="page">Hear Myself &amp; Mic Test</span>
+    </nav>
+    <header class="lab-specialist-hero rounded-2xl border border-[#34433D] bg-[#17221F] px-5 py-7 text-white md:px-9 md:py-10">
+      <p class="text-xs font-bold uppercase tracking-widest text-[#DCEFD0]">Audio Lab / Microphone Check</p>
+      <h1 class="mt-3 text-3xl font-bold tracking-tight md:text-5xl">Hear Myself &amp; Online Microphone Test</h1>
+      <p class="mt-4 max-w-3xl text-base leading-7 text-[#DCE8E0]">Check your mic level, live waveform, and recorded voice directly in your browser. Live headphone monitoring starts muted to prevent speaker feedback.</p>
+    </header>
+
+    <section aria-label="Interactive microphone monitor" class="mt-5 min-w-0 rounded-2xl border border-[#DCE3EA] bg-white p-4 md:p-7">
+      <MicMonitorTest client:only="react" />
+      <noscript>
+        <p class="text-sm text-[#344256]">Enable JavaScript to access your microphone level meter, waveform, local recording, and live monitor.</p>
+      </noscript>
+    </section>
+
+    <section class="mt-8 grid gap-4 md:grid-cols-2">
+      <article class="rounded-xl border border-[#DCE3EA] bg-white p-5">
+        <h2 class="text-xl font-bold">How to hear yourself safely</h2>
+        <ol class="mt-3 list-decimal space-y-2.5 pl-5 text-sm leading-6 text-[#344256]">
+          <li>Put on wired or wireless headphones before enabling live monitoring.</li>
+          <li>Click <strong>Start Microphone Test</strong> and grant browser microphone access.</li>
+          <li>Speak at normal volume and watch the waveform and peak level meter.</li>
+          <li>Check the headphone confirmation box, then click <strong>Enable live monitor</strong> or record a short local clip to play back.</li>
+        </ol>
+      </article>
+      <article class="rounded-xl border border-[#DCE3EA] bg-white p-5">
+        <h2 class="text-xl font-bold">What this cannot prove</h2>
+        <ul class="mt-3 list-disc space-y-2.5 pl-5 text-sm leading-6 text-[#344256]">
+          <li>Browser audio pass-through typically adds <strong>30–150 ms</strong> of buffering delay; it is not zero-latency hardware monitoring.</li>
+          <li>dBFS readings describe digital signal amplitude inside the browser, not calibrated room loudness in SPL decibels.</li>
+          <li>Bluetooth headsets switch from stereo A2DP to mono HFP/SCO when the mic opens, which can make sound muffled regardless of hardware quality.</li>
+        </ul>
+      </article>
+    </section>
+
+    <section class="mt-8 rounded-xl border border-[#DCE3EA] bg-white p-5 space-y-3">
+      <h2 class="text-xl font-bold">Related audio and device checks</h2>
+      <ul class="flex flex-wrap gap-4 text-sm">
+        <li><a class="font-semibold underline text-[#31583F]" href="/tools/speaker-test">Speaker &amp; headphone test</a></li>
+        <li><a class="font-semibold underline text-[#31583F]" href="/bluetooth-delay-test">Bluetooth delay test</a></li>
+        <li><a class="font-semibold underline text-[#31583F]" href="/tools/webcam">Webcam &amp; mic test</a></li>
+        <li><a class="font-semibold underline text-[#31583F]" href="/used-device-check">Used device inspection checklist</a></li>
+      </ul>
+      <p class="pt-3 border-t border-[#DCE3EA] text-xs leading-6 text-[#475569]">
+        Guide by <a href="/about" rel="author" class="font-semibold text-[#125CC9] underline">DeadPixelTest</a>.
+        Updated <time datetime={modifiedDate}>December 26, 2026</time>.
+        Browser API reference: <a class="text-[#125CC9] underline" href="https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getUserMedia" target="_blank" rel="noopener noreferrer">MDN getUserMedia</a>.
+      </p>
+    </section>
+  </main>
+</BaseLayout>

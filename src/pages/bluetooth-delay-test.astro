@@ -1,0 +1,129 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import contentDates from '../../data/contentDates.json';
+import { BluetoothDelayTool } from '../../components/tests/AudioSyncTest';
+
+const preview = process.env.CF_PAGES === '1' && !!process.env.CF_PAGES_BRANCH && process.env.CF_PAGES_BRANCH !== 'main';
+const origin = !preview && import.meta.env.PUBLIC_SITE_URL ? new URL(import.meta.env.PUBLIC_SITE_URL).origin : undefined;
+const path = '/bluetooth-delay-test';
+const title = 'Bluetooth Delay Test – Check Wireless Audio Latency Online | DeadPixelTest';
+const description = 'Estimate perceived Bluetooth headphone and speaker audio lag with an interactive visual beat and offset slider. Compare codecs and check lip-sync delay locally.';
+const modifiedDate = contentDates.modified[path] || '2026-12-26';
+const identity = origin
+  ? { '@type': 'Organization', name: 'DeadPixelTest', '@id': origin + '/#organization', url: origin + '/' }
+  : { '@type': 'Organization', name: 'DeadPixelTest' };
+const url = origin ? origin + path : undefined;
+const schema = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebPage',
+      name: title,
+      description,
+      inLanguage: 'en',
+      author: identity,
+      publisher: identity,
+      dateModified: modifiedDate,
+      citation: 'https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API',
+      ...(url ? { url, '@id': url + '#webpage', isPartOf: { '@id': origin + '/#website' }, mainEntity: { '@id': url + '#application' } } : {}),
+    },
+    {
+      '@type': 'WebApplication',
+      name: 'Bluetooth Delay & Audio Latency Tester',
+      description,
+      inLanguage: 'en',
+      creator: identity,
+      applicationCategory: 'UtilitiesApplication',
+      operatingSystem: 'Web Browser',
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+      ...(url ? { url, '@id': url + '#application' } : {}),
+    },
+    ...(url
+      ? [{
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Home', item: origin + '/' },
+            { '@type': 'ListItem', position: 2, name: 'Bluetooth Delay Test', item: url },
+          ],
+        }]
+      : []),
+  ],
+};
+---
+<BaseLayout title={title} description={description} canonicalPath={path} schema={schema} signal>
+  <main id="main-content" tabindex="-1" class="ui-site-main max-w-6xl mx-auto px-4 pt-7 md:px-8 md:pt-10">
+    <nav aria-label="Breadcrumb" class="ui-breadcrumb mb-7">
+      <a href="/">Home</a><span aria-hidden="true">/</span><span aria-current="page">Bluetooth Delay Test</span>
+    </nav>
+    <header class="lab-specialist-hero rounded-2xl border border-[#34433D] bg-[#17221F] px-5 py-7 text-white md:px-9 md:py-10">
+      <p class="text-xs font-bold uppercase tracking-widest text-[#DCEFD0]">Audio Lab / Wireless Sync</p>
+      <h1 class="mt-3 text-3xl font-bold tracking-tight md:text-5xl">Bluetooth Audio Delay Test</h1>
+      <p class="mt-4 max-w-3xl text-base leading-7 text-[#DCE8E0]">Compare a visual beat against clicks played over your wireless earbuds, headphones, or speaker. Adjust the manual offset slider until picture and sound feel aligned.</p>
+    </header>
+
+    <section aria-label="Interactive Bluetooth delay tester" class="mt-5 min-w-0 rounded-2xl border border-[#DCE3EA] bg-white p-4 md:p-7">
+      <BluetoothDelayTool client:only="react" />
+      <noscript>
+        <p class="text-sm text-[#344256]">Enable JavaScript to launch the visual beat and manual audio offset slider.</p>
+      </noscript>
+    </section>
+
+    <section class="mt-8 grid gap-4 md:grid-cols-2">
+      <article class="rounded-xl border border-[#DCE3EA] bg-white p-5">
+        <h2 class="text-xl font-bold">How to check Bluetooth lag</h2>
+        <ol class="mt-3 list-decimal space-y-2.5 pl-5 text-sm leading-6 text-[#344256]">
+          <li>Pair your Bluetooth headphones or speaker and keep the volume comfortable.</li>
+          <li>Start the test at <strong>0 ms</strong> using the Bar or Radar pattern.</li>
+          <li>If the click sounds <strong>late</strong>, move the slider left (negative ms) or try a preset such as <code>-100 ms</code> or <code>-180 ms</code>.</li>
+          <li>Note the setting that feels aligned, then compare against wired headphones if you want a rough baseline.</li>
+        </ol>
+      </article>
+      <article class="rounded-xl border border-[#DCE3EA] bg-white p-5">
+        <h2 class="text-xl font-bold">What this cannot prove</h2>
+        <ul class="mt-3 list-disc space-y-2.5 pl-5 text-sm leading-6 text-[#344256]">
+          <li>A web browser cannot read the Bluetooth transport stack or driver buffer directly.</li>
+          <li>Your perceived offset includes display latency, OS audio buffering, browser timing, and human perception.</li>
+          <li>This test records manual visual alignment — not a certified oscilloscope or end-to-end hardware measurement.</li>
+        </ul>
+      </article>
+    </section>
+
+    <section class="mt-8 rounded-xl border border-[#DCE3EA] bg-white p-5">
+      <h2 class="text-xl font-bold">Typical published Bluetooth codec latency ranges</h2>
+      <p class="mt-2 text-xs text-[#475569]">General published codec ranges for reference only — not measured results from this website. Actual lag depends on both transmitter, receiver, firmware, and OS.</p>
+      <div class="mt-4 overflow-x-auto">
+        <table class="w-full min-w-[460px] border-collapse text-left text-sm">
+          <thead>
+            <tr class="border-b border-[#DCE3EA] text-xs uppercase tracking-wide text-[#475569]">
+              <th class="py-2 pr-4">Codec</th>
+              <th class="py-2 pr-4">Typical range</th>
+              <th class="py-2">Common observation</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[#E5EBF3] text-[#344256]">
+            <tr><td class="py-2.5 pr-4 font-semibold text-[#101827]">SBC</td><td class="py-2.5 pr-4 font-mono">~150–250 ms</td><td class="py-2.5">Noticeable delay in fast games unless compensated</td></tr>
+            <tr><td class="py-2.5 pr-4 font-semibold text-[#101827]">AAC</td><td class="py-2.5 pr-4 font-mono">~120–220 ms</td><td class="py-2.5">Video apps often compensate automatically; games may lag</td></tr>
+            <tr><td class="py-2.5 pr-4 font-semibold text-[#101827]">aptX</td><td class="py-2.5 pr-4 font-mono">~70–130 ms</td><td class="py-2.5">Lower lag for video and casual play</td></tr>
+            <tr><td class="py-2.5 pr-4 font-semibold text-[#101827]">aptX Low Latency</td><td class="py-2.5 pr-4 font-mono">~35–50 ms</td><td class="py-2.5">Requires compatible transmitter and headset</td></tr>
+            <tr><td class="py-2.5 pr-4 font-semibold text-[#101827]">LE Audio (LC3)</td><td class="py-2.5 pr-4 font-mono">~20–50 ms</td><td class="py-2.5">Depends on modern Bluetooth LE Audio OS &amp; hardware support</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="mt-8 rounded-xl border border-[#DCE3EA] bg-white p-5 space-y-3">
+      <h2 class="text-xl font-bold">Related audio and sync tools</h2>
+      <ul class="flex flex-wrap gap-4 text-sm">
+        <li><a class="font-semibold underline text-[#31583F]" href="/tests/audio-sync">Audio / video sync test</a></li>
+        <li><a class="font-semibold underline text-[#31583F]" href="/tools/speaker-test">Speaker &amp; headphone test</a></li>
+        <li><a class="font-semibold underline text-[#31583F]" href="/hear-myself">Hear myself &amp; mic test</a></li>
+        <li><a class="font-semibold underline text-[#31583F]" href="/used-device-check">Used device inspection checklist</a></li>
+      </ul>
+      <p class="pt-3 border-t border-[#DCE3EA] text-xs leading-6 text-[#475569]">
+        Guide by <a href="/about" rel="author" class="font-semibold text-[#125CC9] underline">DeadPixelTest</a>.
+        Updated <time datetime={modifiedDate}>December 26, 2026</time>.
+        Browser API reference: <a class="text-[#125CC9] underline" href="https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API" target="_blank" rel="noopener noreferrer">MDN Web Audio API</a>.
+      </p>
+    </section>
+  </main>
+</BaseLayout>

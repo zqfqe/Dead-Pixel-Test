@@ -29,14 +29,14 @@ function auditHtml(html,label){
 if(live){
  const xml=(await load('sitemap.xml')).toString();
  const urls=[...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(x=>new URL(x[1]));
- assert.equal(urls.length,54);
+ assert.equal(urls.length,57);
  for(const u of urls){assert.equal(u.origin,origin);const html=(await load(u.pathname.replace(/^\//,''))).toString();auditHtml(html,u.pathname);}
  const home=(await load('')).toString();assert.ok(home.includes(origin+'/logo-512.png'),'Live organization logo missing');
- console.log('PASS live brand: 9 exact assets and 54 locale-specific page metadata checks');
+ console.log('PASS live brand: 9 exact assets and 57 locale-specific page metadata checks');
 }else{
  const files=readdirSync('dist',{recursive:true}).filter(x=>x.endsWith('.html'));
- assert.equal(files.length,56);
+ assert.equal(files.length,59);
  for(const f of files)auditHtml(readFileSync(join('dist',f),'utf8'),f);
  if(origin)assert.ok(readFileSync('dist/index.html','utf8').includes(origin+'/logo-512.png'),'Organization logo missing');
- console.log('PASS static brand: 9 exact assets, 56 generated HTML files, favicon and sharing metadata');
+ console.log('PASS static brand: 9 exact assets, 59 generated HTML files, favicon and sharing metadata');
 }

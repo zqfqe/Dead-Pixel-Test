@@ -1,14 +1,19 @@
 {
   "modified": {
-    "/": "2026-12-11",
+    "/": "2026-12-26",
     "/tests/uniformity": "2026-12-08",
     "/tests/gamma": "2026-12-08",
     "/tests/color-gradient": "2026-12-08",
     "/tests/response-time": "2026-12-08",
     "/tools/input-lag": "2026-12-08",
+    "/tools/speaker-test": "2026-12-26",
+    "/tools/touch": "2026-12-26",
     "/monitor-color-calibration": "2026-12-08",
     "/oled-screen-test": "2026-12-08",
     "/hdr-test": "2026-12-08",
-    "/display-size-planner": "2026-12-11"
+    "/display-size-planner": "2026-12-11",
+    "/used-device-check": "2026-12-26",
+    "/bluetooth-delay-test": "2026-12-26",
+    "/hear-myself": "2026-12-26"
   }
 }

@@ -1412,6 +1412,50 @@ for(const width of [320,390,768,1440])await check('/display-size-planner',async 
  }
 },{width});
 
+await check('/used-device-check',async page=>{
+ const h1=await page.locator('h1').textContent();
+ if(!h1?.includes('Used Device Inspection'))throw Error('Missing used-device-check H1');
+ const section=page.locator('#device-inspection');
+ await section.scrollIntoViewIfNeeded();
+ if(await section.getByLabel('Device type').inputValue()!=='used-phone')throw Error('Expected default used-phone profile');
+ await section.getByRole('button',{name:'Start inspection'}).click();
+ await section.getByLabel('Device alias').fill('Used Phone Check');
+ const downloadPromise=page.waitForEvent('download');
+ await section.getByRole('button',{name:'Export summary PNG'}).click();
+ const dl=await downloadPromise;
+ if(dl.suggestedFilename()!=='device-inspection-summary.png')throw Error('Wrong PNG filename: '+dl.suggestedFilename());
+ await section.getByRole('button',{name:'Run in this tab'}).first().click();
+ const returnLink=page.getByRole('link',{name:'Return to inspection'});
+ await returnLink.waitFor({timeout:8000});
+ const href=await returnLink.getAttribute('href');
+ if(!href?.startsWith('/used-device-check?resumeInspection='))throw Error('Guided return link did not point back to /used-device-check: '+href);
+ if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1))throw Error('Used device check overflows desktop');
+});
+await check('/bluetooth-delay-test',async page=>{
+ const h1=await page.locator('h1').textContent();
+ if(!h1?.includes('Bluetooth Audio Delay Test'))throw Error('Missing bluetooth-delay-test H1');
+ if(!(await page.textContent('body'))?.includes('aptX Low Latency'))throw Error('Missing Bluetooth codec table');
+ await page.getByRole('button',{name:/Start|Begin/i}).first().waitFor({timeout:8000});
+ if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1))throw Error('Bluetooth delay page overflows desktop');
+});
+await check('/hear-myself',async page=>{
+ const h1=await page.locator('h1').textContent();
+ if(!h1?.includes('Hear Myself'))throw Error('Missing hear-myself H1');
+ const monitorBtn=page.locator('#toggle-live-monitor');
+ await monitorBtn.waitFor({timeout:8000});
+ if(await monitorBtn.isEnabled())throw Error('Live monitor must be disabled before mic starts and headphones confirmed');
+ await page.locator('#headphones-confirm').check();
+ if(await monitorBtn.isEnabled())throw Error('Live monitor must remain disabled until microphone is active');
+ if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1))throw Error('Hear myself page overflows desktop');
+});
+await check('/tools/speaker-test',async page=>{
+ const slider=page.locator('#speaker-balance-slider');
+ await slider.waitFor({timeout:8000});
+ await slider.fill('0.5');
+ if(await slider.inputValue()!=='0.5')throw Error('Balance slider did not update');
+ await page.getByText('Right 50%').waitFor();
+});
+
 await browser.close();
 if(failures.length){console.error(failures.join('\n'));process.exit(1);}
 console.log('PASS all '+checksPassed+' Chromium browser scenarios, including orientation/resize rechecks and compact controls');

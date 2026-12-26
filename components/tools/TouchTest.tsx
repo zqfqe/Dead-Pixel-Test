@@ -37,6 +37,7 @@ const TouchTest: React.FC = () => {
   const eventStats=useRef({count:0,starts:0,cancels:0,lastMove:0,intervalCount:0,intervalSum:0});
   const [eventView,setEventView]=useState({...eventStats.current});
   const [notice,setNotice] = useState('Trace each cell to check observed touch coverage.');
+  const [copyStatus, setCopyStatus] = useState('');
   
   // Persistent tracking for drawing paths
   // Map<TouchIdentifier, {x,y}[]>
@@ -51,6 +52,7 @@ const TouchTest: React.FC = () => {
     setPeak(0);
     eventStats.current={count:0,starts:0,cancels:0,lastMove:0,intervalCount:0,intervalSum:0};setEventView({...eventStats.current});
     setTouches([]);
+    setCopyStatus('');
     setNotice('Trace each cell to check observed touch coverage.');
   }, []);
   const { isActive, startTest, stopTest } = useFullscreenTest(clearTouches);
@@ -146,7 +148,7 @@ const TouchTest: React.FC = () => {
   if (isActive) {
     return (
       <div 
-        className="fixed inset-0 z-50 bg-black select-none overflow-hidden"
+        className="fixed inset-0 z-[9999] h-[100dvh] w-screen bg-black select-none overflow-hidden"
       >
         <canvas ref={canvasRef} data-testid="touch-test-canvas" aria-label="Multi-touch tracing area" className="absolute inset-0 w-full h-full touch-none" onTouchStart={handleTouch} onTouchMove={handleTouch} onTouchEnd={handleTouch} onTouchCancel={handleTouch} />
 
@@ -164,7 +166,28 @@ const TouchTest: React.FC = () => {
           {mode==='events'&&<p data-testid="touch-event-stats" className="text-xs font-mono">Events: {eventView.count} · starts: {eventView.starts} · cancels: {eventView.cancels} · mean move-event gap: {eventView.intervalCount?(eventView.intervalSum/eventView.intervalCount).toFixed(1)+' ms':'—'}</p>}
           {mode==='events'&&<p className="text-xs text-neutral-300">Observe unexpected events with hands off the test area. This is not automatic ghost-touch diagnosis or hardware polling rate.</p>}
           <p className="text-xs text-neutral-300">{notice} Controls and OS gestures may block some areas. Coverage is not a hardware pass score.</p>
-          {inspectionId()&&<button type="button" disabled={!eventView.count} className="pointer-events-auto mt-2 rounded border border-white/30 px-3 py-2 disabled:opacity-50" onClick={()=>setNotice(attachEvidence('touch',`Observed ${coverage}/100 cells; peak ${peak} simultaneous contacts; ${mode} mode; ${eventView.count} browser events; ${eventView.cancels} cancelled contacts; mean move-event gap ${eventView.intervalCount?(eventView.intervalSum/eventView.intervalCount).toFixed(1)+' ms':'not sampled'}`)?'Attached to inspection.':'Could not attach evidence.')}>Attach to inspection</button>}
+          <div className="mt-2 flex flex-wrap items-center justify-center gap-2 pointer-events-auto">
+            {(coverage > 0 || eventView.count > 0) && (
+              <button
+                type="button"
+                className="min-h-[36px] rounded border border-white/30 px-3 py-1.5 text-xs font-semibold text-white hover:bg-white/10"
+                onClick={async () => {
+                  const untouched = 100 - coverage;
+                  const summary = `Touch screen check: ${coverage}/100 cells observed (${untouched} untouched), peak ${peak} simultaneous contacts, mode ${mode}, events ${eventView.count}, cancels ${eventView.cancels}. User-observed browser events only.`;
+                  try {
+                    await navigator.clipboard.writeText(summary);
+                    setCopyStatus('Summary copied.');
+                  } catch {
+                    setCopyStatus('Clipboard unavailable.');
+                  }
+                }}
+              >
+                Copy coverage summary
+              </button>
+            )}
+            {inspectionId()&&<button type="button" disabled={!eventView.count} className="min-h-[36px] rounded border border-white/30 px-3 py-1.5 text-xs font-semibold disabled:opacity-50" onClick={()=>setNotice(attachEvidence('touch',`Observed ${coverage}/100 cells; peak ${peak} simultaneous contacts; ${mode} mode; ${eventView.count} browser events; ${eventView.cancels} cancelled contacts; mean move-event gap ${eventView.intervalCount?(eventView.intervalSum/eventView.intervalCount).toFixed(1)+' ms':'not sampled'}`)?'Attached to inspection.':'Could not attach evidence.')}>Attach to inspection</button>}
+          </div>
+          {copyStatus && <p role="status" className="mt-1 text-xs text-emerald-300">{copyStatus}</p>}
         </div>
         {/* Active Touch Bubbles (React Overlay for crisp text) */}
         {touches.map(t => (
@@ -261,6 +284,10 @@ const TouchTest: React.FC = () => {
       />
       <div className="flex flex-col">
         <fieldset className="mb-4 rounded-xl border border-white/15 p-3"><legend className="px-2 text-sm font-semibold">Touch test mode</legend><div className="grid grid-cols-2 sm:grid-cols-4 gap-2">{(['coverage','multi','trace','events'] as const).map(m=><button key={m} type="button" aria-pressed={mode===m} onClick={()=>setMode(m)} className={'min-h-[44px] rounded-lg border px-2 text-sm font-semibold '+(mode===m?'bg-[#DDF58A] text-[#172419] border-[#DDF58A]':'border-white/20 text-white')}>{({coverage:'Grid coverage',multi:'Multi-touch',trace:'Trace paths',events:'Event observation'})[m]}</button>)}</div><p className="mt-2 text-xs text-neutral-300">{({coverage:'Trace the grid to check observed input coverage.',multi:'Compare simultaneous touches and peak contact count.',trace:'Follow straight and curved paths without the grid.',events:'Observe delivered touch events, cancellations and timing gaps.'})[mode]}</p></fieldset>
+        <div role="note" className="mb-4 rounded-xl border border-white/15 bg-neutral-900/70 p-3.5 text-xs leading-5 text-neutral-200">
+          <p className="font-semibold text-white mb-1">iPhone / iOS Safari tip</p>
+          <p>iPhone Safari does not support the web Fullscreen API, so this test opens as a full-height <code>100dvh</code> overlay. Swipe slowly near the left and right edges to avoid triggering browser back/forward navigation. For a distraction-free check, use Safari <strong>Share → Add to Home Screen</strong>.</p>
+        </div>
         <TestIntro
           title="Touch Screen Test"
           description="Inspect touch paths, possible blind spots and simultaneous contacts. A 100-cell grid records browser-received events, not hardware health."

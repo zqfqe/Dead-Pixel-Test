@@ -5,16 +5,34 @@ import { ChevronLeft, ChevronUp, RotateCcw, Activity, Radar, Zap, MoveVertical, 
 import { TestIntro, InfoCard } from '../common/TestIntro';
 import { SEO } from '../common/SEO';
 import { TestResultControls } from '../common/TestResultControls';
+import { TestReportProvider } from '../../contexts/TestReportContext';
+import { attachEvidence, inspectionId } from '../../data/inspectionEvidence';
 
 type Pattern = 'bar' | 'radar' | 'flash';
 
-const AudioSyncTest: React.FC = () => {
+export interface AudioSyncTestProps {
+  variant?: 'av-sync' | 'bluetooth';
+  embedded?: boolean;
+}
+
+const bluetoothHint = (offsetMs: number) => {
+  const abs = Math.abs(offsetMs);
+  if (abs < 60) return 'Under 60 ms: tight alignment for most video and casual gaming.';
+  if (abs <= 150) return '60–150 ms: common wireless / lip-sync compensation range.';
+  return 'Over 150 ms: noticeable in fast games; check codec or low-latency mode.';
+};
+
+const AudioSyncTest: React.FC<AudioSyncTestProps> = ({ variant = 'av-sync', embedded = false }) => {
+  const isBluetooth = variant === 'bluetooth';
   const { enterFullscreen, exitFullscreen } = useFullscreen();
   const [isActive, setIsActive] = useState(false);
   
   // Persistent State
-  const [offsetMs, setOffsetMs] = useLocalStorage('audiosync-offset', 0);
-  const [pattern, setPattern] = useLocalStorage<Pattern>('audiosync-pattern', 'bar');
+  const [offsetMs, setOffsetMs] = useLocalStorage(isBluetooth ? 'btdelay-offset' : 'audiosync-offset', 0);
+  const [pattern, setPattern] = useLocalStorage<Pattern>(isBluetooth ? 'btdelay-pattern' : 'audiosync-pattern', 'bar');
+  const [hasInspection, setHasInspection] = useState(false);
+  const [evidenceNotice, setEvidenceNotice] = useState('');
+  useEffect(() => { setHasInspection(Boolean(inspectionId())); }, []);
   
   // Local State
   const [bpm, setBpm] = useState(60);
@@ -312,7 +330,7 @@ const AudioSyncTest: React.FC = () => {
            {isSidebarOpen && (
              <div className="flex-1 bg-white/95 backdrop-blur-xl text-neutral-900 rounded-xl shadow-2xl overflow-y-auto flex flex-col animate-in slide-in-from-right-10 duration-200 border border-white/20">
                 <div className="p-5 border-b border-neutral-200/50 flex justify-between items-center sticky top-0 bg-white/50 backdrop-blur z-20">
-                   <div className="font-bold text-sm tracking-wider text-neutral-800">A/V SYNC</div>
+                   <div className="font-bold text-sm tracking-wider text-neutral-800">{isBluetooth ? 'BLUETOOTH DELAY' : 'A/V SYNC'}</div>
                    <button onClick={() => setIsSidebarOpen(false)} className="text-neutral-400 hover:text-neutral-800">
                      <ChevronUp size={20} className="rotate-90" />
                    </button>
@@ -374,6 +392,24 @@ const AudioSyncTest: React.FC = () => {
                       >
                          Reset Offset to 0ms
                       </button>
+                      {isBluetooth && (
+                        <div className="space-y-2">
+                          <p className="text-[11px] font-semibold text-neutral-600">Quick wireless presets</p>
+                          <div className="grid grid-cols-4 gap-1.5">
+                            {[0, -100, -180, -250].map((preset) => (
+                              <button
+                                key={preset}
+                                type="button"
+                                onClick={() => setOffsetMs(preset)}
+                                className={`py-1.5 text-[11px] font-mono rounded border ${offsetMs === preset ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-neutral-700 border-neutral-300 hover:bg-neutral-50'}`}
+                              >
+                                {preset}ms
+                              </button>
+                            ))}
+                          </div>
+                          <p className="text-[11px] text-neutral-600 leading-relaxed">{bluetoothHint(offsetMs)}</p>
+                        </div>
+                      )}
                    </div>
 
                    {/* 3. Tempo */}
@@ -398,7 +434,22 @@ const AudioSyncTest: React.FC = () => {
                 {/* Footer Report Actions */}
                 <div className="p-5 border-t border-neutral-100 bg-neutral-50 space-y-4">
                   
-                  <TestResultControls testId="audiosync" testName="Audio / Video Sync" />
+                  <TestResultControls testId={isBluetooth ? 'bluetooth-delay' : 'audiosync'} testName={isBluetooth ? 'Bluetooth Audio Delay' : 'Audio / Video Sync'} />
+                  {hasInspection && isBluetooth && (
+                    <div className="space-y-1.5">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const ok = attachEvidence('bluetooth-delay', `Manual Bluetooth offset alignment: ${offsetMs > 0 ? '+' : ''}${offsetMs} ms (${pattern} pattern, ${bpm} BPM).`);
+                          setEvidenceNotice(ok ? 'Attached to inspection.' : 'Could not attach evidence.');
+                        }}
+                        className="w-full py-2 text-xs font-semibold border border-emerald-700 text-emerald-900 bg-emerald-50 rounded-lg hover:bg-emerald-100"
+                      >
+                        Attach to inspection
+                      </button>
+                      {evidenceNotice && <p role="status" className="text-[11px] text-emerald-800">{evidenceNotice}</p>}
+                    </div>
+                  )}
 
                   <button 
                     onClick={resetSettings}
@@ -417,7 +468,7 @@ const AudioSyncTest: React.FC = () => {
 
   return (
     <>
-      <SEO 
+      {!embedded && <SEO 
         title="Audio Video Sync Test - Lip Sync Latency" 
         description="Compare a visual cue with a click and adjust the scheduled audio offset to check apparent lip sync."
         canonical="/tests/audio-sync"
@@ -468,15 +519,17 @@ const AudioSyncTest: React.FC = () => {
             }
           ]
         }}
-      />
+      />}
       <div className="flex flex-col">
         {audioError && <p role="alert" className="mx-auto max-w-xl p-4 text-red-300">{audioError}</p>}
         <TestIntro
-          title="Audio/Video Sync Test"
-          description="Compare a visual cue and a click, then adjust when the browser schedules the sound."
+          title={isBluetooth ? 'Bluetooth Audio Delay Test' : 'Audio/Video Sync Test'}
+          description={isBluetooth
+            ? 'Connect your wireless headphones or speaker, start the visual beat, and slide the offset until the click feels aligned with the marker.'
+            : 'Compare a visual cue and a click, then adjust when the browser schedules the sound.'}
           onStart={startTest}
         >
-          <InfoCard title="How to compare sound and picture">
+          <InfoCard title={isBluetooth ? 'How to estimate wireless delay' : 'How to compare sound and picture'}>
             <p>
               1. Listen to the click and watch the visual marker.
               <br/>
@@ -501,5 +554,17 @@ const AudioSyncTest: React.FC = () => {
     </>
   );
 };
+
+export const BluetoothDelayTool: React.FC = () => (
+  <TestReportProvider>
+    <div className="rounded-xl bg-[#0b1110] p-4 sm:p-6 text-white">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2 text-xs text-neutral-300">
+        <span>Interactive visual beat · Manual offset (-500 to +500 ms)</span>
+        <span>Bar / Radar / Flash</span>
+      </div>
+      <AudioSyncTest variant="bluetooth" embedded />
+    </div>
+  </TestReportProvider>
+);
 
 export default AudioSyncTest;

@@ -81,6 +81,21 @@ export const DISPLAY_TOPICS: {title:string;links:[string,string,string][]}[] = [
         "/tests/local-dimming",
         "Local dimming test",
         "Observe halos near bright shapes"
+      ],
+      [
+        "/bluetooth-delay-test",
+        "Bluetooth delay test",
+        "Estimate wireless audio lag with beat alignment"
+      ],
+      [
+        "/hear-myself",
+        "Hear myself & mic test",
+        "Local mic monitor, level meter and playback"
+      ],
+      [
+        "/used-device-check",
+        "Used device inspection",
+        "Multi-step phone, laptop and monitor checklist"
       ]
     ]
   }

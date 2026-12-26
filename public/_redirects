@@ -22,3 +22,6 @@
 /tests/color-gradient/ /tests/color-gradient 301
 /tests/audio-sync/ /tests/audio-sync 301
 /tests/test-patterns/ /tests/test-patterns 301
+/used-device-check/ /used-device-check 301
+/bluetooth-delay-test/ /bluetooth-delay-test 301
+/hear-myself/ /hear-myself 301
