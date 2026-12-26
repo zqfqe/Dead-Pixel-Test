@@ -33,6 +33,98 @@ const navigation = lang==='pt-BR'
       {href:'/dead-pixel-line-test/',label:'Screen Lines'}, {href:'/image-retention-test/',label:'Retention'},
       {href:'/tests/refresh-rate',label:'Refresh Rate'}, {href:'/tests/local-dimming',label:'Local Dimming'}
     ];
+const allToolGroups: Array<{ title: string; items: Array<{ href: string; label: string }> }> = lang==='pt-BR'
+  ? [
+      {
+        title: 'Testes em português',
+        items: [
+          { href: '/pt-br', label: 'Teste de pixel morto' },
+          { href: '/pt-br/pixel-morto-notebook', label: 'Pixel morto no notebook' },
+          { href: '/pt-br/pixel-morto-iphone', label: 'Pixel morto no iPhone' },
+          { href: '/pt-br/reparar-pixel-preso', label: 'Verificar pixel preso' },
+          { href: '/pt-br/teste-de-cores', label: 'Teste de cores e contraste' },
+          { href: '/pt-br/o-que-e-dead-pixel', label: 'O que é dead pixel?' },
+        ],
+      },
+      {
+        title: 'Mais ferramentas (EN)',
+        items: [
+          { href: '/used-device-check', label: 'Used Device Inspection' },
+          { href: '/tools/keyboard', label: 'Keyboard Test' },
+          { href: '/tools/double-click-test', label: 'Mouse Double Click' },
+          { href: '/tools/speaker-test', label: 'Speaker / Headphone Test' },
+          { href: '/hear-myself', label: 'Hear Myself / Mic Test' },
+          { href: '/bluetooth-delay-test', label: 'Bluetooth Delay Test' },
+          { href: '/#tool-library-heading', label: 'Ver catálogo completo →' },
+        ],
+      },
+    ]
+  : [
+      {
+        title: 'Display & Color',
+        items: [
+          { href: '/', label: 'Dead Pixel Test' },
+          { href: '/oled-screen-test', label: 'OLED Screen Test' },
+          { href: '/hdr-test', label: 'HDR Test' },
+          { href: '/monitor-color-calibration', label: 'Monitor Calibration' },
+          { href: '/tests/uniformity', label: 'Uniformity / Bleed' },
+          { href: '/tests/local-dimming', label: 'Local Dimming' },
+          { href: '/tests/refresh-rate', label: 'Refresh Rate' },
+          { href: '/tests/response-time', label: 'Response Time / Ghosting' },
+          { href: '/tests/color-gradient', label: 'Color Gradient' },
+          { href: '/tests/color-distance', label: 'Color Distance' },
+          { href: '/tests/gamma', label: 'Gamma' },
+          { href: '/tests/brightness', label: 'Brightness' },
+          { href: '/tests/contrast', label: 'White Level / Clipping' },
+          { href: '/tests/text-clarity', label: 'Text Clarity' },
+          { href: '/tests/viewing-angle', label: 'Viewing Angle' },
+          { href: '/tests/test-patterns', label: 'Test Patterns' },
+          { href: '/tests/matrix', label: 'Matrix Rain' },
+          { href: '/tools/burn-in-wiper', label: 'OLED Pattern Demo' },
+        ],
+      },
+      {
+        title: 'Input & Gaming',
+        items: [
+          { href: '/tools/keyboard', label: 'Keyboard Test' },
+          { href: '/tools/double-click-test', label: 'Mouse Double Click' },
+          { href: '/tools/mouse-polling', label: 'Mouse Polling Rate' },
+          { href: '/tools/controller', label: 'Controller Test' },
+          { href: '/tools/touch', label: 'Touch Screen Test' },
+          { href: '/tools/input-lag', label: 'Input Lag (Camera)' },
+          { href: '/tools/reaction-time', label: 'Reaction Time' },
+        ],
+      },
+      {
+        title: 'Audio, Cam & Size',
+        items: [
+          { href: '/tools/speaker-test', label: 'Speaker / Headphone Test' },
+          { href: '/hear-myself', label: 'Hear Myself / Mic Test' },
+          { href: '/bluetooth-delay-test', label: 'Bluetooth Delay Test' },
+          { href: '/tests/audio-sync', label: 'Audio/Video Sync' },
+          { href: '/tools/webcam', label: 'Webcam & Mic' },
+          { href: '/tools/color-blindness', label: 'Color Blindness Sim' },
+          { href: '/display-size-planner', label: 'Display Size Planner' },
+          { href: '/tools/ppi-calculator', label: 'PPI Calculator' },
+          { href: '/tools/ruler', label: 'Physical Ruler' },
+        ],
+      },
+      {
+        title: 'Inspection & Guides',
+        items: [
+          { href: '/used-device-check', label: 'Used Device Inspection' },
+          { href: '/laptop-screen-dead-pixel-test', label: 'Laptop Dead Pixel Test' },
+          { href: '/phone-screen-dead-pixel-test', label: 'Phone Screen Pixel Test' },
+          { href: '/dead-pixel-fixer', label: 'Stuck Pixel Check' },
+          { href: '/dead-pixel-line-test', label: 'Screen Line Test' },
+          { href: '/image-retention-test', label: 'Image Retention Test' },
+          { href: '/screen-resolution-test', label: 'Screen Resolution Checker' },
+          { href: '/screen-contrast-test', label: 'Screen Contrast & Grayscale' },
+          { href: '/what-is-a-dead-pixel', label: 'What Is a Dead Pixel?' },
+          { href: '/blog', label: 'Articles & Guides' },
+        ],
+      },
+    ];
 const hasSchema=Boolean(schema);
 const googleVerification=import.meta.env.PUBLIC_GOOGLE_SITE_VERIFICATION?.trim();
 const currentPath=normalizePath(canonicalPath);
@@ -82,19 +174,57 @@ const languageFallback=!matchedLocalePair;
   <body data-surface={legacy?'dark':'light'} class:list={[legacy?'min-h-screen bg-[#08090c] text-white antialiased':'min-h-screen bg-[#F6F8FB] text-[#101827] antialiased',signal?'signal-page':'']}>
     {!legacy && <a href="#main-content" class="skip-link">{lang==="pt-BR"?"Pular para o conteúdo principal":"Skip to main content"}</a>}
     {!legacy && <header class="ui-topbar sticky top-0 z-40 border-b border-[#DCE3EA] bg-white/95 backdrop-blur-lg">
-      <div class="mx-auto max-w-7xl flex flex-wrap items-center gap-x-4 gap-y-0 px-4 md:min-h-16 md:flex-nowrap md:px-8">
+      <div class="relative mx-auto max-w-7xl flex flex-wrap items-center gap-x-4 gap-y-0 px-4 md:min-h-16 md:flex-nowrap md:px-8">
         <a href={lang==='pt-BR'?'/pt-br':'/'} aria-label={lang==="pt-BR"?"Página inicial DeadPixelTest":"DeadPixelTest Home"} class="ui-brand order-1 flex min-h-14 items-center gap-2 font-bold text-[#101827] shrink-0 md:min-h-16">
           <img src="/logo.svg" alt={lang==="pt-BR"?"Página inicial DeadPixelTest":"DeadPixelTest home"} width="28" height="28" /><span aria-hidden="true">DeadPixelTest</span>
         </a>
-        <nav aria-label={lang==='pt-BR'?'Ferramentas':'Tools'} class="ui-main-nav order-3 flex min-w-0 max-w-full w-full gap-1 overflow-x-auto whitespace-nowrap border-t border-[#E5EBF3] text-sm text-[#344256] md:order-2 md:ml-auto md:w-auto md:border-t-0">
+        <nav aria-label={lang==='pt-BR'?'Ferramentas':'Tools'} class="ui-main-nav order-4 flex min-w-0 max-w-full w-full gap-1 overflow-x-auto whitespace-nowrap border-t border-[#E5EBF3] text-sm text-[#344256] md:order-2 md:ml-auto md:w-auto md:border-t-0">
           {navigation.map(n=><a href={normalizePath(n.href)} aria-current={isNavCurrent(n.href)?"page":undefined} class:list={["ui-nav-link flex min-h-11 shrink-0 items-center rounded-lg px-3 py-2 font-medium",isNavCurrent(n.href)?"text-[#125CC9] font-bold":""]}>{n.label}</a>)}
         </nav>
-        <div class="ui-language-switch order-2 ml-auto flex min-h-14 shrink-0 items-center gap-2 text-xs md:order-3 md:ml-0 md:min-h-11 md:border-l md:border-[#DCE3EA] md:pl-3">
+        <details class="ui-all-tools order-2 ml-auto shrink-0 md:order-3 md:ml-0">
+          <summary class="ui-all-tools-trigger">{lang==='pt-BR'?'Todos':'All Tools'} <span class="ui-all-tools-caret" aria-hidden="true">▾</span></summary>
+          <div class="ui-all-tools-panel" role="region" aria-label={lang==='pt-BR'?'Todos os testes':'All tools menu'}>
+            <div class={lang==='pt-BR'?'grid gap-5 sm:grid-cols-2':'grid gap-5 sm:grid-cols-2 lg:grid-cols-4'}>
+              {allToolGroups.map(group=>(
+                <section aria-label={group.title}>
+                  <h2 class="ui-all-tools-heading">{group.title}</h2>
+                  <ul class="space-y-0.5">
+                    {group.items.map(item=>{
+                      const active=!item.href.includes('#') && isNavCurrent(item.href);
+                      const featured=item.href==='/used-device-check';
+                      return <li><a href={item.href} class:list={["ui-all-tools-link",active?"is-active":"",featured?"is-featured":""]}>{item.label}</a></li>;
+                    })}
+                  </ul>
+                </section>
+              ))}
+            </div>
+          </div>
+        </details>
+        <div class="ui-language-switch order-3 flex min-h-14 shrink-0 items-center gap-2 text-xs md:order-4 md:ml-0 md:min-h-11 md:border-l md:border-[#DCE3EA] md:pl-3">
           <a href={englishHref} lang="en" title={languageFallback?'English home page':'English counterpart'} aria-label={languageFallback?'English home page':'English version of this topic'} class:list={["ui-lang-link",lang==='en'?"ui-lang-current":""]}>EN</a>
           <a href={portugueseHref} lang="pt-BR" title={languageFallback?'Página inicial em português':'Versão em português deste assunto'} aria-label={languageFallback?'Portuguese home page':'Portuguese version of this topic'} class:list={["ui-lang-link",lang==='pt-BR'?"ui-lang-current":""]}>PT-BR</a>
         </div>
       </div>
     </header>}
+    <script>
+      const setupAllToolsMenu=()=>{
+        const menu=document.querySelector<HTMLDetailsElement>('details.ui-all-tools');
+        if(!menu)return;
+        const summary=menu.querySelector('summary');
+        document.addEventListener('click',(event)=>{
+          if(menu.open && event.target instanceof Node && !menu.contains(event.target)){
+            menu.open=false;
+          }
+        });
+        document.addEventListener('keydown',(event)=>{
+          if(event.key==='Escape' && menu.open){
+            menu.open=false;
+            summary?.focus();
+          }
+        });
+      };
+      setupAllToolsMenu();
+    </script>
     <div id="guided-inspection-return" hidden class="mx-auto max-w-7xl px-4 pt-3">
       <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#A5BBA9] bg-[#EDF5E9] p-3 text-[#23452F]">
         <p class="text-sm font-medium">Guided device inspection · complete the test, then record your observation.</p>

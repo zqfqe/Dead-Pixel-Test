@@ -54,3 +54,30 @@ body[data-surface=light].signal-page{background:#0b0c0e;color:#fafafa;color-sche
 .signal-page .signal-pattern-controls button{min-height:48px;font-size:20px;border:1px solid #323746;background:#1a1d25;border-radius:10px;color:#fafafa}
 .signal-page .signal-pattern-controls button:hover{background:#252a35;border-color:#f97316}
 @media(max-width:760px){.signal-page .signal-specialist .signal-preview{height:140px}.signal-page .signal-pattern-controls{grid-template-columns:minmax(0,1fr) 44px 44px;gap:6px}}
+
+/* Header "All Tools" categorized dropdown menu (<details>, works without JS). */
+.ui-all-tools{position:static}
+.ui-all-tools-trigger{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border-radius:9px;border:1px solid #323746;background:#1a1d25;color:#fafafa;font-size:13px;font-weight:700;cursor:pointer;list-style:none;white-space:nowrap;transition:border-color .15s,background-color .15s,color .15s}
+.ui-all-tools-trigger::-webkit-details-marker{display:none}
+.ui-all-tools-trigger:hover,.ui-all-tools[open]>.ui-all-tools-trigger{border-color:#f97316;background:#1e1712;color:#fb923c}
+.ui-all-tools-caret{display:inline-block;font-size:11px;transition:transform .15s}
+.ui-all-tools[open] .ui-all-tools-caret{transform:rotate(180deg)}
+.ui-all-tools-panel{position:absolute;right:32px;top:calc(100% + 8px);width:min(980px,calc(100vw - 48px));max-height:min(78vh,620px);overflow-y:auto;background:#13151b;border:1px solid #2a2e3b;border-radius:16px;padding:22px 24px;box-shadow:0 24px 64px rgba(0,0,0,.72),inset 0 1px 0 rgba(255,255,255,.05);z-index:60}
+.ui-all-tools-heading{font:700 11px/1.4 ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:#fb923c;margin:0 0 10px;padding-bottom:6px;border-bottom:1px solid #242833}
+.ui-all-tools-link{display:flex;align-items:center;justify-content:space-between;padding:6px 8px;border-radius:7px;font-size:13px;line-height:1.35;color:#d4d4d8;text-decoration:none;min-height:34px;transition:background-color .12s,color .12s}
+.ui-all-tools-link:hover{background:#1a1d25;color:#fafafa}
+.ui-all-tools-link.is-active,.ui-all-tools-link.is-featured{background:#1e1712;color:#fb923c;font-weight:700}
+.ui-all-tools-trigger:focus-visible,.ui-all-tools-link:focus-visible{outline:3px solid #f97316;outline-offset:2px}
+@media(max-width:767px){
+ .ui-all-tools-panel{position:fixed;left:12px;right:12px;top:60px;width:auto;max-height:calc(100dvh - 76px);border-radius:14px;padding:16px;box-shadow:0 24px 64px rgba(0,0,0,.8)}
+ .ui-all-tools-link{min-height:40px;font-size:14px}
+}
+@media(max-width:420px){
+ .ui-topbar>div{gap:.5rem;padding-inline:12px}
+ .ui-topbar .ui-brand{font-size:14px;gap:6px}
+ .ui-topbar .ui-brand img{width:28px;height:28px}
+ .ui-all-tools-trigger{padding:0 9px;font-size:12px;min-height:38px;gap:4px}
+ .ui-topbar .ui-language-switch{gap:4px}
+ .ui-topbar .ui-lang-link{min-width:34px;min-height:36px;padding:0 6px;font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){.ui-all-tools-trigger,.ui-all-tools-caret,.ui-all-tools-link{transition:none!important}}

@@ -1455,6 +1455,23 @@ await check('/tools/speaker-test',async page=>{
  if(await slider.inputValue()!=='0.5')throw Error('Balance slider did not update');
  await page.getByText('Right 50%').waitFor();
 });
+await check('/',async page=>{
+ const menu=page.locator('details.ui-all-tools');
+ const trigger=menu.locator('summary.ui-all-tools-trigger');
+ await trigger.waitFor({timeout:8000});
+ await trigger.click();
+ if(!(await menu.evaluate(el=>el.open)))throw Error('All Tools dropdown failed to open');
+ for(const href of ['/tools/keyboard','/hear-myself','/bluetooth-delay-test','/used-device-check']){
+  if((await menu.locator(`a[href="${href}"]`).count())!==1)throw Error('All Tools dropdown missing '+href);
+ }
+ await page.keyboard.press('Escape');
+ if(await menu.evaluate(el=>el.open))throw Error('All Tools dropdown failed to close on Escape');
+ await page.setViewportSize({width:360,height:780});
+ if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2))throw Error('Header All Tools overflows 360px mobile');
+ await trigger.click();
+ if(!(await menu.evaluate(el=>el.open)))throw Error('All Tools dropdown failed to open on mobile');
+ await page.keyboard.press('Escape');
+});
 
 await browser.close();
 if(failures.length){console.error(failures.join('\n'));process.exit(1);}
